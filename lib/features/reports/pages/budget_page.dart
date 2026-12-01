@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
 import '../../../core/utils/budget_period.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../core/utils/error_formatter.dart';
+import '../../../core/widgets/app_confirm_dialog.dart';
+import '../../../core/widgets/app_segmented_control.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/nominal_quick_keys.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../models/budget.dart';
@@ -87,15 +93,23 @@ class _BudgetPageState extends State<BudgetPage> {
     }
   }
 
-  void _showAddBudgetModal(BuildContext context) {
-    final amountController = TextEditingController();
+  void _showAddBudgetModal(BuildContext context, {BudgetItem? existingItem}) {
+    final isEditing = existingItem != null;
+    final amountController = TextEditingController(
+      text: isEditing
+          ? CurrencyFormatter.formatNumber(existingItem.allocatedAmount)
+          : '',
+    );
     final state = AppStateScope.of(context);
     final availableCategories = state.expenseCategories
         .map((c) => c.name)
         .toList();
-    String? selectedCategory = availableCategories.isNotEmpty
-        ? availableCategories.first
-        : null;
+    if (isEditing && !availableCategories.contains(existingItem.categoryName)) {
+      availableCategories.insert(0, existingItem.categoryName);
+    }
+    String? selectedCategory = isEditing
+        ? existingItem.categoryName
+        : (availableCategories.isNotEmpty ? availableCategories.first : null);
 
     final isYearly = _selectedPeriodTab == 1;
     final targetPeriodLabel = isYearly
@@ -143,9 +157,11 @@ class _BudgetPageState extends State<BudgetPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Tetapkan Budget Kategori',
-                          style: TextStyle(
+                        Text(
+                          isEditing
+                              ? 'Ubah Budget Kategori'
+                              : 'Tetapkan Budget Kategori',
+                          style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
@@ -204,9 +220,9 @@ class _BudgetPageState extends State<BudgetPage> {
                 ),
               ],
               const SizedBox(height: 14),
-              const Text(
-                'Pilih Kategori',
-                style: TextStyle(
+              Text(
+                isEditing ? 'Kategori' : 'Pilih Kategori',
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textSecondary,
@@ -226,7 +242,7 @@ class _BudgetPageState extends State<BudgetPage> {
                     items: availableCategories
                         .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                         .toList(),
-                    onChanged: isSaving
+                    onChanged: (isSaving || isEditing)
                         ? null
                         : (val) {
                             if (val != null) {
@@ -334,40 +350,25 @@ class _BudgetPageState extends State<BudgetPage> {
                           );
 
                           if (!modalCtx.mounted) return;
+                          HapticFeedback.mediumImpact();
                           Navigator.of(ctx).pop();
 
                           _fetchProgress(force: true);
 
                           if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              behavior: SnackBarBehavior.floating,
-                              backgroundColor: result.isSyncedOnline
-                                  ? AppColors.income
-                                  : AppColors.primary,
-                              content: Row(
-                                children: [
-                                  Icon(
-                                    result.isSyncedOnline
-                                        ? Icons.check_circle_rounded
-                                        : Icons.cloud_queue_rounded,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(child: Text(result.feedbackMessage)),
-                                ],
-                              ),
-                            ),
-                          );
+                          if (result.isSyncedOnline) {
+                            AppToast.showSuccess(
+                              context,
+                              result.feedbackMessage,
+                            );
+                          } else {
+                            AppToast.showInfo(context, result.feedbackMessage);
+                          }
                         } catch (e) {
                           if (!modalCtx.mounted) return;
                           setModalState(() {
                             isSaving = false;
-                            errorMessage = e.toString().replaceFirst(
-                              'ApiFailure: ',
-                              '',
-                            );
+                            errorMessage = formatUserError(e);
                           });
                         }
                       },
@@ -393,12 +394,152 @@ class _BudgetPageState extends State<BudgetPage> {
           ),
         ),
       ),
+    ).whenComplete(amountController.dispose);
+  }
+
+  void _showBudgetActionsSheet(BuildContext context, BudgetItem item) {
+    final state = AppStateScope.of(context);
+    final isYearly = _selectedPeriodTab == 1;
+    final expectedType = isYearly ? 'ANNUAL' : 'MONTHLY';
+    final canDelete =
+        state.repository?.rows('budgets').any(
+          (b) =>
+              b['id'] == item.id &&
+              b['deleted_at'] == null &&
+              b['period_type'] == expectedType,
+        ) ??
+        false;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 14),
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Text(
+                item.categoryName,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                state.isBalanceHidden
+                    ? 'Alokasi: ••••••'
+                    : 'Alokasi: ${CurrencyFormatter.formatRupiah(item.allocatedAmount)}',
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 14),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.edit_outlined,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
+                ),
+                title: Text(
+                  canDelete ? 'Ubah Nominal Budget' : 'Tetapkan Budget Tahunan',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text(
+                  'Sesuaikan batas alokasi untuk kategori ini',
+                  style: TextStyle(fontSize: 12),
+                ),
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  _showAddBudgetModal(context, existingItem: item);
+                },
+              ),
+              if (canDelete) ...[
+                const Divider(height: 1),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.expenseLight,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: AppColors.expense,
+                      size: 20,
+                    ),
+                  ),
+                  title: const Text(
+                    'Hapus Budget',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.expense,
+                    ),
+                  ),
+                  subtitle: const Text(
+                    'Hapus batas anggaran kategori ini',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  onTap: () async {
+                    Navigator.of(sheetCtx).pop();
+                    final confirmed = await AppConfirmDialog.showDestructive(
+                      context,
+                      title: 'Hapus Budget?',
+                      message:
+                          'Hapus budget kategori "${item.categoryName}"?',
+                      confirmLabel: 'Hapus',
+                    );
+                    if (!confirmed || !context.mounted) return;
+                    await state.deleteCategoryBudget(item.id);
+                    _fetchProgress(force: true);
+                    if (!context.mounted) return;
+                    AppToast.showInfo(
+                      context,
+                      'Budget "${item.categoryName}" dihapus.',
+                    );
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final isHidden = state.isBalanceHidden;
     final isYearly = _selectedPeriodTab == 1;
 
     final List<BudgetItem> displayedBudgets;
@@ -453,81 +594,18 @@ class _BudgetPageState extends State<BudgetPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Segmented Toggle: Bulanan vs Tahunan (contoh-2.png)
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          if (_selectedPeriodTab == 0) return;
-                          setState(() => _selectedPeriodTab = 0);
-                          _fetchProgress();
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: BoxDecoration(
-                            color: !isYearly
-                                ? AppColors.primary
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Center(
-                            child: Text(
-                              'Bulanan',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: !isYearly
-                                    ? Colors.white
-                                    : AppColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          if (_selectedPeriodTab == 1) return;
-                          setState(() => _selectedPeriodTab = 1);
-                          _fetchProgress();
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: BoxDecoration(
-                            color: isYearly
-                                ? AppColors.primary
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Center(
-                            child: Text(
-                              'Tahunan',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: isYearly
-                                    ? Colors.white
-                                    : AppColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              // Segmented Toggle: Bulanan vs Tahunan
+              AppSegmentedControl<int>(
+                selectedValue: _selectedPeriodTab,
+                borderRadius: 16,
+                onChanged: (tab) {
+                  setState(() => _selectedPeriodTab = tab);
+                  _fetchProgress();
+                },
+                options: const [
+                  AppSegmentOption(value: 0, label: 'Bulanan'),
+                  AppSegmentOption(value: 1, label: 'Tahunan'),
+                ],
               ),
 
               const SizedBox(height: 16),
@@ -647,8 +725,10 @@ class _BudgetPageState extends State<BudgetPage> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      CurrencyFormatter.formatRupiah(totalAllocated),
-                      style: const TextStyle(
+                      isHidden
+                          ? '••••••'
+                          : CurrencyFormatter.formatRupiah(totalAllocated),
+                      style: AppTextStyles.money(
                         fontSize: 26,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -675,11 +755,17 @@ class _BudgetPageState extends State<BudgetPage> {
                       children: [
                         Expanded(
                           child: Text(
-                            isOverBudget
-                                ? 'Terlampaui: ${CurrencyFormatter.formatRupiah(totalSpent - totalAllocated)}'
-                                : (isYearly
-                                      ? 'Sisa Tahun Ini: ${CurrencyFormatter.formatCompact(totalRemaining)} (${remainingPct.toStringAsFixed(0)}%)'
-                                      : 'Tersisa: ${CurrencyFormatter.formatRupiah(totalRemaining)} (${remainingPct.toStringAsFixed(0)}%)'),
+                            isHidden
+                                ? (isOverBudget
+                                      ? 'Terlampaui: ••••••'
+                                      : (isYearly
+                                            ? 'Sisa Tahun Ini: ••••••'
+                                            : 'Tersisa: ••••••'))
+                                : (isOverBudget
+                                      ? 'Terlampaui: ${CurrencyFormatter.formatRupiah(totalSpent - totalAllocated)}'
+                                      : (isYearly
+                                            ? 'Sisa Tahun Ini: ${CurrencyFormatter.formatCompact(totalRemaining)} (${remainingPct.toStringAsFixed(0)}%)'
+                                            : 'Tersisa: ${CurrencyFormatter.formatRupiah(totalRemaining)} (${remainingPct.toStringAsFixed(0)}%)')),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -693,9 +779,11 @@ class _BudgetPageState extends State<BudgetPage> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          isYearly
-                              ? 'YTD: ${CurrencyFormatter.formatCompact(totalSpent)}'
-                              : 'Terpakai: ${CurrencyFormatter.formatCompact(totalSpent)}',
+                          isHidden
+                              ? (isYearly ? 'YTD: ••••••' : 'Terpakai: ••••••')
+                              : (isYearly
+                                    ? 'YTD: ${CurrencyFormatter.formatCompact(totalSpent)}'
+                                    : 'Terpakai: ${CurrencyFormatter.formatCompact(totalSpent)}'),
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.textMuted,
@@ -832,103 +920,121 @@ class _BudgetPageState extends State<BudgetPage> {
                               statusColor = AppColors.warning;
                             }
 
-                            return Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
+                            return Material(
+                              color: Colors.white,
+                              shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: AppColors.border),
+                                side: const BorderSide(color: AppColors.border),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onTap: () =>
+                                    _showBudgetActionsSheet(context, item),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Container(
-                                        width: 40,
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                          color: statusColor.withValues(
-                                            alpha: 0.1,
+                                      Row(
+                                        children: [
+                                          Container(
+                                            width: 40,
+                                            height: 40,
+                                            decoration: BoxDecoration(
+                                              color: statusColor.withValues(
+                                                alpha: 0.1,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                            child: Icon(
+                                              _getCategoryIcon(item.icon),
+                                              color: statusColor,
+                                              size: 20,
+                                            ),
                                           ),
-                                          borderRadius: BorderRadius.circular(
-                                            12,
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  item.categoryName,
+                                                  style: const TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w700,
+                                                    color:
+                                                        AppColors.textPrimary,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  isHidden
+                                                      ? '•••••• / ••••••'
+                                                      : (isYearly
+                                                            ? 'YTD: ${CurrencyFormatter.formatCompact(spent)} / Thn: ${CurrencyFormatter.formatCompact(allocated)}'
+                                                            : '${CurrencyFormatter.formatRupiah(spent)} / ${CurrencyFormatter.formatRupiah(allocated)}'),
+                                                  style: const TextStyle(
+                                                    fontSize: 11,
+                                                    color:
+                                                        AppColors.textSecondary,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                        child: Icon(
-                                          _getCategoryIcon(item.icon),
-                                          color: statusColor,
-                                          size: 20,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              item.categoryName,
-                                              style: const TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w700,
-                                                color: AppColors.textPrimary,
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 4,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: statusColor.withValues(
+                                                alpha: 0.1,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              isExceeded && allocated > 0
+                                                  ? '$pct%'
+                                                  : (allocated == 0 && spent > 0
+                                                        ? '>100%'
+                                                        : '$pct%'),
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w800,
+                                                color: statusColor,
                                               ),
                                             ),
-                                            const SizedBox(height: 2),
-                                            Text(
-                                              isYearly
-                                                  ? 'YTD: ${CurrencyFormatter.formatCompact(spent)} / Thn: ${CurrencyFormatter.formatCompact(allocated)}'
-                                                  : '${CurrencyFormatter.formatRupiah(spent)} / ${CurrencyFormatter.formatRupiah(allocated)}',
-                                              style: const TextStyle(
-                                                fontSize: 11,
-                                                color: AppColors.textSecondary,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          const Icon(
+                                            Icons.more_vert_rounded,
+                                            size: 18,
+                                            color: AppColors.textMuted,
+                                          ),
+                                        ],
                                       ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 4,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: statusColor.withValues(
-                                            alpha: 0.1,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          isExceeded && allocated > 0
-                                              ? '$pct%'
-                                              : (allocated == 0 && spent > 0
-                                                    ? '>100%'
-                                                    : '$pct%'),
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w800,
-                                            color: statusColor,
-                                          ),
+                                      const SizedBox(height: 12),
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(6),
+                                        child: LinearProgressIndicator(
+                                          value: progress,
+                                          minHeight: 8,
+                                          backgroundColor:
+                                              AppColors.surfaceVariant,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                                statusColor,
+                                              ),
                                         ),
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 12),
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(6),
-                                    child: LinearProgressIndicator(
-                                      value: progress,
-                                      minHeight: 8,
-                                      backgroundColor: AppColors.surfaceVariant,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        statusColor,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
                             );
                           },
@@ -962,7 +1068,7 @@ class _BudgetPageState extends State<BudgetPage> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Target Tabungan Tahunan $_currentYear',
+                            'Ringkasan Budget Tahunan $_currentYear',
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -973,7 +1079,9 @@ class _BudgetPageState extends State<BudgetPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Total alokasi budget tahunan yang direncanakan: ${CurrencyFormatter.formatRupiah(totalAllocated)}. Terpakai aktual: ${CurrencyFormatter.formatRupiah(totalSpent)}.',
+                        isHidden
+                            ? 'Total alokasi budget tahunan yang direncanakan: ••••••. Terpakai aktual: ••••••.'
+                            : 'Total alokasi budget tahunan yang direncanakan: ${CurrencyFormatter.formatRupiah(totalAllocated)}. Terpakai aktual: ${CurrencyFormatter.formatRupiah(totalSpent)}.',
                         style: const TextStyle(
                           fontSize: 12,
                           height: 1.4,

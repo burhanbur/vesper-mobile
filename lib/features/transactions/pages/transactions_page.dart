@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/transaction_period.dart';
 import '../../../core/utils/app_time_zone.dart';
+import '../../../core/widgets/app_bottom_sheet_scaffold.dart';
 import '../../../core/widgets/month_selector.dart';
 import '../../../database/transaction_query.dart';
 import '../../accounts/models/account.dart';
@@ -71,117 +74,73 @@ class _TransactionsPageState extends State<TransactionsPage> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => SafeArea(
-        top: false,
-        child: Material(
-          color: Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: AppColors.border,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Filter Akun',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close_rounded, size: 20),
-                      onPressed: () => Navigator.of(ctx).pop(),
-                    ),
-                  ],
-                ),
-                const Divider(height: 12, color: AppColors.divider),
-                Flexible(
-                  child: ListView(
-                    shrinkWrap: true,
-                    children: [
-                      ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                        ),
-                        leading: const Icon(
-                          Icons.layers_outlined,
-                          color: AppColors.primary,
-                        ),
-                        title: const Text(
-                          'Semua Akun',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        trailing: activeAccountId == null
-                            ? const Icon(
-                                Icons.check_circle_rounded,
-                                color: AppColors.primary,
-                              )
-                            : null,
-                        onTap: () {
-                          setState(() {
-                            _selectedAccountId = null;
-                            _resetPages();
-                          });
-                          Navigator.of(ctx).pop();
-                        },
-                      ),
-                      for (final acc in accounts)
-                        ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                          ),
-                          leading: const Icon(
-                            Icons.account_balance_wallet_outlined,
-                            color: AppColors.textSecondary,
-                          ),
-                          title: Text(
-                            AppStateScope.of(context).accountDisplayName(acc),
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          subtitle: Text(
-                            acc.institution,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                          trailing: activeAccountId == acc.id
-                              ? const Icon(
-                                  Icons.check_circle_rounded,
-                                  color: AppColors.primary,
-                                )
-                              : null,
-                          onTap: () {
-                            setState(() {
-                              _selectedAccountId = acc.id;
-                              _resetPages();
-                            });
-                            Navigator.of(ctx).pop();
-                          },
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+      builder: (ctx) => AppBottomSheetScaffold(
+        title: 'Filter Akun',
+        subtitle: 'Tampilkan transaksi untuk akun tertentu',
+        maxHeightFraction: 0.78,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              leading: const Icon(
+                Icons.layers_outlined,
+                color: AppColors.primary,
+              ),
+              title: const Text(
+                'Semua Akun',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              trailing: activeAccountId == null
+                  ? const Icon(
+                      Icons.check_circle_rounded,
+                      color: AppColors.primary,
+                    )
+                  : null,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                setState(() {
+                  _selectedAccountId = null;
+                  _resetPages();
+                });
+                Navigator.of(ctx).pop();
+              },
             ),
-          ),
+            const Divider(height: 1, color: AppColors.borderSubtle),
+            for (final acc in accounts)
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                leading: const Icon(
+                  Icons.account_balance_wallet_outlined,
+                  color: AppColors.textSecondary,
+                ),
+                title: Text(
+                  AppStateScope.of(context).accountDisplayName(acc),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(
+                  acc.institution,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+                trailing: activeAccountId == acc.id
+                    ? const Icon(
+                        Icons.check_circle_rounded,
+                        color: AppColors.primary,
+                      )
+                    : null,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() {
+                    _selectedAccountId = acc.id;
+                    _resetPages();
+                  });
+                  Navigator.of(ctx).pop();
+                },
+              ),
+          ],
         ),
       ),
     );
@@ -252,16 +211,21 @@ class _TransactionsPageState extends State<TransactionsPage> {
         ? AppColors.income
         : AppColors.textSecondary;
 
-    // Each header and transaction is a separate lazy row, not a nested list.
-    final rows = <Object>[];
-    DateTime? previousDay;
+    // Group transactions by local day so each day renders in a single crisp card.
+    final nowLocal = state.timeZone.at(DateTime.now());
+    final todayDay = DateTime.utc(nowLocal.year, nowLocal.month, nowLocal.day);
+    final yesterdayDay = todayDay.subtract(const Duration(days: 1));
+    final dayGroups = <_DayTransactionGroup>[];
     for (final tx in filtered) {
       final local = state.timeZone.at(tx.date);
       final day = DateTime.utc(local.year, local.month, local.day);
-      if (day != previousDay) rows.add(day);
-      rows.add(tx);
-      previousDay = day;
+      if (dayGroups.isEmpty || dayGroups.last.day != day) {
+        dayGroups.add(_DayTransactionGroup(day: day, items: [tx]));
+      } else {
+        dayGroups.last.items.add(tx);
+      }
     }
+    final showPagination = _page > 0 || page.next != null || filtered.isEmpty;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -272,66 +236,75 @@ class _TransactionsPageState extends State<TransactionsPage> {
             Center(
               child: Padding(
                 padding: const EdgeInsets.only(right: 4),
-                child: GestureDetector(
+                child: InkWell(
                   key: const ValueKey('transaction_account_filter'),
+                  borderRadius: BorderRadius.circular(18),
                   onTap: () => _openAccountFilterSheet(
                     context,
                     accountOptions,
                     activeAccountId,
                   ),
-                  child: Container(
-                    constraints: const BoxConstraints(maxWidth: 150),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
                     ),
-                    decoration: BoxDecoration(
-                      color: activeAccount != null
-                          ? AppColors.primary.withValues(alpha: 0.1)
-                          : AppColors.surfaceVariant,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: activeAccount != null
-                            ? AppColors.primary
-                            : AppColors.border.withValues(alpha: 0.7),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.account_balance_wallet_outlined,
-                          size: 13,
-                          color: activeAccount != null
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
+                    child: Center(
+                      child: Container(
+                        constraints: const BoxConstraints(maxWidth: 150),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
                         ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            activeAccount?.name ?? 'Semua Akun',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: activeAccount != null
-                                  ? FontWeight.w700
-                                  : FontWeight.w600,
+                        decoration: BoxDecoration(
+                          color: activeAccount != null
+                              ? AppColors.primary.withValues(alpha: 0.1)
+                              : AppColors.surfaceVariant,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: activeAccount != null
+                                ? AppColors.primary
+                                : AppColors.border.withValues(alpha: 0.7),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.account_balance_wallet_outlined,
+                              size: 13,
                               color: activeAccount != null
                                   ? AppColors.primary
                                   : AppColors.textSecondary,
                             ),
-                          ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                activeAccount?.name ?? 'Semua Akun',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: activeAccount != null
+                                      ? FontWeight.w700
+                                      : FontWeight.w600,
+                                  color: activeAccount != null
+                                      ? AppColors.primary
+                                      : AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 1),
+                            Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              size: 15,
+                              color: activeAccount != null
+                                  ? AppColors.primary
+                                  : AppColors.textSecondary,
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 1),
-                        Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: 15,
-                          color: activeAccount != null
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -422,7 +395,9 @@ class _TransactionsPageState extends State<TransactionsPage> {
                           },
                         ),
                         const SizedBox(height: 8),
-                        Row(
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
                           children: [
                             _buildScopePill(
                               label: 'Bulan ini',
@@ -432,7 +407,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
                                 _resetPages();
                               }),
                             ),
-                            const SizedBox(width: 8),
                             _buildScopePill(
                               label: 'Semua periode',
                               selected: _searchAllPeriods,
@@ -450,10 +424,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 // Type Filter Chips
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 8,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
                   child: Row(
                     children: [
                       _buildFilterChip('Semua'),
@@ -471,11 +442,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 if (_selectedFilter != 'Transfer' && categoryOptions.isNotEmpty)
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.only(
-                      left: 20,
-                      right: 20,
-                      bottom: 6,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
                     child: Row(
                       children: [
                         _buildCategoryChip(
@@ -591,7 +558,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                     ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
-                      vertical: 10,
+                      vertical: 8,
                     ),
                     child: Column(
                       children: [
@@ -605,7 +572,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           child: Divider(
-                            height: 16,
+                            height: 10,
                             thickness: 1,
                             color: AppColors.border.withValues(alpha: 0.5),
                           ),
@@ -613,7 +580,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                         Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 6,
-                            vertical: 4,
+                            vertical: 2,
                           ),
                           child: Row(
                             children: [
@@ -629,7 +596,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                                 ),
                               ),
                               Container(
-                                height: 32,
+                                height: 28,
                                 width: 1,
                                 margin: const EdgeInsets.symmetric(
                                   horizontal: 8,
@@ -653,8 +620,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
                         Container(
                           key: const ValueKey('transaction_period_net'),
                           width: double.infinity,
-                          margin: const EdgeInsets.fromLTRB(6, 10, 6, 2),
-                          padding: const EdgeInsets.all(12),
+                          margin: const EdgeInsets.fromLTRB(4, 8, 4, 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
                             color: isHidden || periodNet == 0
                                 ? AppColors.surfaceVariant
@@ -667,7 +637,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                             alignment: WrapAlignment.spaceBetween,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             spacing: 12,
-                            runSpacing: 6,
+                            runSpacing: 4,
                             children: [
                               Text(
                                 isHidden
@@ -678,7 +648,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                                     ? 'Surplus bulan ini'
                                     : 'Seimbang bulan ini',
                                 style: const TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.textPrimary,
                                 ),
@@ -690,8 +660,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
                                         periodNet,
                                         withSign: true,
                                       ),
-                                style: TextStyle(
-                                  fontSize: 15,
+                                style: AppTextStyles.money(
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w800,
                                   color: isHidden
                                       ? AppColors.textSecondary
@@ -801,62 +771,136 @@ class _TransactionsPageState extends State<TransactionsPage> {
             )
           else
             SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
               sliver: SliverList.builder(
-                itemCount: rows.length,
+                itemCount: dayGroups.length,
                 itemBuilder: (context, index) {
-                  final row = rows[index];
-                  if (row is DateTime) {
-                    return Padding(
-                      padding: const EdgeInsets.only(
-                        top: 14,
-                        bottom: 8,
-                        left: 2,
-                        right: 2,
-                      ),
-                      child: Row(
-                        children: [
-                          Flexible(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.surfaceVariant,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
+                  final group = dayGroups[index];
+                  final dayLabel = group.day == todayDay
+                      ? 'Hari ini'
+                      : group.day == yesterdayDay
+                      ? 'Kemarin'
+                      : DateFormatter.formatShort(group.day);
+                  var dailyNet = 0;
+                  var hasCashflow = false;
+                  for (final tx in group.items) {
+                    if (tx.type == TransactionType.income) {
+                      dailyNet += tx.amount;
+                      hasCashflow = true;
+                    } else if (tx.type == TransactionType.expense) {
+                      dailyNet -= tx.amount;
+                      hasCashflow = true;
+                    }
+                  }
+                  return Padding(
+                    padding: EdgeInsets.only(top: index == 0 ? 4 : 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 2,
+                            children: [
+                              Wrap(
+                                spacing: 6,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  const Icon(
-                                    Icons.calendar_today_rounded,
-                                    size: 13,
-                                    color: AppColors.primary,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      DateFormatter.formatShort(row),
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.primary,
-                                      ),
+                                  Text(
+                                    dayLabel,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
+                                  if (group.day == todayDay ||
+                                      group.day == yesterdayDay)
+                                    Text(
+                                      DateFormatter.formatShort(group.day),
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        color: AppColors.textMuted,
+                                      ),
+                                    ),
                                 ],
                               ),
+                              if (hasCashflow)
+                                Text(
+                                  isHidden
+                                      ? '••••••'
+                                      : CurrencyFormatter.formatRupiah(
+                                          dailyNet,
+                                          withSign: dailyNet != 0,
+                                        ),
+                                  style: AppTextStyles.money(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: isHidden
+                                        ? AppColors.textMuted
+                                        : dailyNet < 0
+                                        ? AppColors.expense
+                                        : dailyNet > 0
+                                        ? AppColors.income
+                                        : AppColors.textMuted,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        Material(
+                          color: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
+                            side: BorderSide(
+                              color: AppColors.border.withValues(alpha: 0.7),
                             ),
                           ),
-                        ],
-                      ),
-                    );
-                  }
-                  final tx = row as TransactionItem;
-                  return Container(
-                    key: ValueKey(tx.id),
-                    margin: const EdgeInsets.only(bottom: 8),
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < group.items.length; i++) ...[
+                                KeyedSubtree(
+                                  key: ValueKey(group.items[i].id),
+                                  child: TransactionItemTile(
+                                    transaction: group.items[i],
+                                    showDate: false,
+                                  ),
+                                ),
+                                if (i < group.items.length - 1)
+                                  const Divider(
+                                    height: 1,
+                                    indent: 66,
+                                    endIndent: 14,
+                                    color: AppColors.borderSubtle,
+                                  ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          if (showPagination)
+            SliverToBoxAdapter(
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
@@ -864,83 +908,59 @@ class _TransactionsPageState extends State<TransactionsPage> {
                         color: AppColors.border.withValues(alpha: 0.6),
                         width: 1,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.02),
-                          blurRadius: 4,
-                          offset: const Offset(0, 1),
+                    ),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          tooltip: 'Halaman transaksi sebelumnya',
+                          icon: const Icon(Icons.chevron_left_rounded),
+                          onPressed: _page == 0
+                              ? null
+                              : () {
+                                  HapticFeedback.selectionClick();
+                                  setState(() => _page--);
+                                },
+                        ),
+                        Expanded(
+                          child: Text(
+                            'Halaman ${_page + 1} · ${filtered.length} ditampilkan',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Halaman transaksi berikutnya',
+                          icon: const Icon(Icons.chevron_right_rounded),
+                          onPressed: page.next == null
+                              ? null
+                              : () {
+                                  HapticFeedback.selectionClick();
+                                  setState(() {
+                                    if (_pages.length > _page + 1) {
+                                      _pages.removeRange(
+                                        _page + 1,
+                                        _pages.length,
+                                      );
+                                    }
+                                    _pages.add(page.next);
+                                    _page++;
+                                  });
+                                },
                         ),
                       ],
                     ),
-                    clipBehavior: Clip.antiAlias,
-                    child: TransactionItemTile(
-                      transaction: tx,
-                      showDate: false,
-                    ),
-                  );
-                },
-              ),
-            ),
-          SliverToBoxAdapter(
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
-                ),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: AppColors.border.withValues(alpha: 0.6),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: 'Halaman transaksi sebelumnya',
-                        icon: const Icon(Icons.chevron_left_rounded),
-                        onPressed: _page == 0
-                            ? null
-                            : () => setState(() => _page--),
-                      ),
-                      Expanded(
-                        child: Text(
-                          'Halaman ${_page + 1} · ${filtered.length} ditampilkan',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Halaman transaksi berikutnya',
-                        icon: const Icon(Icons.chevron_right_rounded),
-                        onPressed: page.next == null
-                            ? null
-                            : () => setState(() {
-                                if (_pages.length > _page + 1) {
-                                  _pages.removeRange(_page + 1, _pages.length);
-                                }
-                                _pages.add(page.next);
-                                _page++;
-                              }),
-                      ),
-                    ],
                   ),
                 ),
               ),
+            )
+          else
+            const SliverToBoxAdapter(
+              child: SafeArea(top: false, child: SizedBox(height: 16)),
             ),
-          ),
         ],
       ),
     );
@@ -992,7 +1012,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                       ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: AppTextStyles.money(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: color,
@@ -1102,4 +1122,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
       onSelected: (_) => onSelected(),
     );
   }
+}
+
+class _DayTransactionGroup {
+  final DateTime day;
+  final List<TransactionItem> items;
+  const _DayTransactionGroup({required this.day, required this.items});
 }

@@ -31,7 +31,7 @@ void main() {
 
     // 1. Verify Home elements
     expect(find.text('Kekayaan Bersih'), findsOneWidget);
-    expect(find.text('Surplus/Defisit Bulan Ini'), findsOneWidget);
+    expect(find.text('Surplus Bulan ini'), findsOneWidget);
     expect(find.byIcon(Icons.receipt_outlined), findsOneWidget);
     expect(find.byIcon(Icons.receipt_rounded), findsNothing);
 
@@ -50,7 +50,7 @@ void main() {
     // 3. Tap Grup Tab (Highlight Ruang Bersama & Pasangan)
     await tester.tap(find.text('Grup'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('bukan saldo nol'), findsOneWidget);
+    expect(find.textContaining('tidak memindahkan dana'), findsOneWidget);
     expect(
       find.text('Daftar anggota belum tersedia di perangkat.'),
       findsOneWidget,
@@ -63,8 +63,15 @@ void main() {
     expect(find.text('Budget & Perencanaan'), findsOneWidget);
     expect(find.text('Kelola Akun & Kantong (Pockets)'), findsOneWidget);
 
-    // 5. Tap Center Action Button (+)
-    await tester.tap(find.byIcon(Icons.add_rounded));
+    // 5. Tap Center Action Button (+) opens AddTransactionModal directly
+    await tester.tap(find.byKey(const ValueKey('shell_quick_action')));
+    await tester.pumpAndSettle();
+    expect(find.text('Tambah Transaksi'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+
+    // 6. Long-press Center Action Button (+) opens Quick Action Sheet
+    await tester.longPress(find.byKey(const ValueKey('shell_quick_action')));
     await tester.pumpAndSettle();
     expect(find.text('Aksi Cepat'), findsOneWidget);
     expect(find.text('Catat Pengeluaran'), findsOneWidget);

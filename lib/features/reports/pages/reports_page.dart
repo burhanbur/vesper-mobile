@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/transaction_period.dart';
 import '../../../core/utils/app_time_zone.dart';
+import '../../../core/widgets/app_segmented_control.dart';
 import '../../../core/widgets/month_selector.dart';
 import '../../transactions/models/transaction.dart';
 import '../../transactions/widgets/transaction_item_tile.dart';
@@ -288,53 +290,27 @@ class _ReportsPageState extends State<ReportsPage> {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         children: [
           // Segmented Tab Bar
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceVariant,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                for (final (index, label) in [
-                  'Ringkasan',
-                  'Pengeluaran',
-                  'Pemasukan',
-                ].indexed)
-                  Expanded(
-                    child: TextButton(
-                      key: ValueKey('reports_tab_$index'),
-                      style: TextButton.styleFrom(
-                        backgroundColor: _selectedTab == index
-                            ? AppColors.primary
-                            : Colors.transparent,
-                        foregroundColor: _selectedTab == index
-                            ? Colors.white
-                            : AppColors.textSecondary,
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      onPressed: () => setState(() => _selectedTab = index),
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: _selectedTab == index
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                          color: _selectedTab == index
-                              ? Colors.white
-                              : AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+          AppSegmentedControl<int>(
+            selectedValue: _selectedTab,
+            borderRadius: 16,
+            onChanged: (index) => setState(() => _selectedTab = index),
+            options: const [
+              AppSegmentOption(
+                value: 0,
+                label: 'Ringkasan',
+                key: ValueKey('reports_tab_0'),
+              ),
+              AppSegmentOption(
+                value: 1,
+                label: 'Pengeluaran',
+                key: ValueKey('reports_tab_1'),
+              ),
+              AppSegmentOption(
+                value: 2,
+                label: 'Pemasukan',
+                key: ValueKey('reports_tab_2'),
+              ),
+            ],
           ),
           const SizedBox(height: 14),
 
@@ -473,13 +449,15 @@ class _ReportsPageState extends State<ReportsPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    money(income - expense),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
-                    ),
+                    state.isBalanceHidden
+                        ? 'Rp •••••'
+                        : (income - expense) < 0
+                        ? CurrencyFormatter.formatRupiah(
+                            income - expense,
+                            withSign: true,
+                          )
+                        : CurrencyFormatter.formatRupiah(income - expense),
+                    style: AppTextStyles.heroMoney(fontSize: 26),
                   ),
                 ],
               ),
@@ -834,6 +812,22 @@ class _ReportsPageState extends State<ReportsPage> {
               ),
             ),
 
+          if (_selectedTab == 0 &&
+              (income > 0 ||
+                  expense > 0 ||
+                  prevIncome > 0 ||
+                  prevExpense > 0)) ...[
+            const SizedBox(height: 16),
+            _IncomeExpenseComparisonChart(
+              income: income,
+              expense: expense,
+              prevIncome: prevIncome,
+              prevExpense: prevExpense,
+              isHidden: state.isBalanceHidden,
+              money: money,
+            ),
+          ],
+
           // Error banner if any
           if (state.dataError != null)
             Container(
@@ -975,11 +969,10 @@ class _SummaryCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             money(amount),
-            style: TextStyle(
+            style: AppTextStyles.money(
               fontSize: 15,
               fontWeight: FontWeight.w800,
               color: amountColor,
-              letterSpacing: -0.3,
             ),
           ),
           const SizedBox(height: 6),
@@ -1053,11 +1046,12 @@ class _DonutChartState extends State<_DonutChart> {
       }
     }
     if (otherTotal > 0) {
+      final isOtherTouched = _touchedIndex == maxSlices;
       sections.add(
         PieChartSectionData(
           value: otherTotal.toDouble(),
           color: AppColors.textMuted.withValues(alpha: 0.4),
-          radius: 48,
+          radius: isOtherTouched ? 56 : 48,
           title: 'Lainnya',
           titleStyle: const TextStyle(
             fontSize: 10,
@@ -1069,9 +1063,14 @@ class _DonutChartState extends State<_DonutChart> {
       );
     }
 
-    final touched = _touchedIndex >= 0 && _touchedIndex < widget.sorted.length
-        ? widget.sorted[_touchedIndex]
-        : null;
+    final MapEntry<String, int>? touched;
+    if (_touchedIndex >= 0 && _touchedIndex < maxSlices) {
+      touched = widget.sorted[_touchedIndex];
+    } else if (_touchedIndex == maxSlices && otherTotal > 0) {
+      touched = MapEntry('Lainnya', otherTotal);
+    } else {
+      touched = null;
+    }
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -1104,32 +1103,80 @@ class _DonutChartState extends State<_DonutChart> {
             child: Row(
               children: [
                 Expanded(
-                  child: PieChart(
-                    PieChartData(
-                      sections: sections,
-                      centerSpaceRadius: 52,
-                      sectionsSpace: 2,
-                      pieTouchData: PieTouchData(
-                        touchCallback: (event, response) {
-                          setState(() {
-                            if (!event.isInterestedForInteractions ||
-                                response == null ||
-                                response.touchedSection == null) {
-                              _touchedIndex = -1;
-                              return;
-                            }
-                            _touchedIndex =
-                                response.touchedSection!.touchedSectionIndex;
-                          });
-                        },
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      PieChart(
+                        PieChartData(
+                          sections: sections,
+                          centerSpaceRadius: 50,
+                          sectionsSpace: 2,
+                          pieTouchData: PieTouchData(
+                            touchCallback: (event, response) {
+                              setState(() {
+                                if (!event.isInterestedForInteractions ||
+                                    response == null ||
+                                    response.touchedSection == null) {
+                                  _touchedIndex = -1;
+                                  return;
+                                }
+                                _touchedIndex = response
+                                    .touchedSection!
+                                    .touchedSectionIndex;
+                              });
+                            },
+                          ),
+                        ),
                       ),
-                    ),
+                      IgnorePointer(
+                        child: SizedBox(
+                          width: 84,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                touched != null
+                                    ? (widget.breakdownTotal > 0
+                                          ? '${(touched.value / widget.breakdownTotal * 100).toStringAsFixed(0)}%'
+                                          : '0%')
+                                    : '${widget.sorted.length}',
+                                style: AppTextStyles.money(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: touched != null
+                                      ? (widget.isIncome
+                                            ? AppColors.income
+                                            : AppColors.expense)
+                                      : AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                touched != null
+                                    ? (touched.key.isEmpty
+                                          ? 'Lainnya'
+                                          : touched.key)
+                                    : 'kategori',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 16),
-                // Center label overlay
+                const SizedBox(width: 14),
+                // Side detail or legend with percentages
                 SizedBox(
-                  width: 130,
+                  width: 136,
                   child: touched != null
                       ? Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -1154,7 +1201,7 @@ class _DonutChartState extends State<_DonutChart> {
                                   : CurrencyFormatter.formatRupiah(
                                       touched.value,
                                     ),
-                              style: TextStyle(
+                              style: AppTextStyles.money(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
                                 color: widget.isIncome
@@ -1167,10 +1214,10 @@ class _DonutChartState extends State<_DonutChart> {
                               widget.breakdownTotal > 0
                                   ? '${(touched.value / widget.breakdownTotal * 100).toStringAsFixed(1)}%'
                                   : '0%',
-                              style: const TextStyle(
+                              style: AppTextStyles.money(
                                 fontSize: 11,
                                 color: AppColors.textMuted,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -1180,39 +1227,57 @@ class _DonutChartState extends State<_DonutChart> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: List.generate(
                             maxSlices > 5 ? 5 : maxSlices,
-                            (i) => Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 3),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 10,
-                                    height: 10,
-                                    decoration: BoxDecoration(
-                                      color: widget.getCategoryColor(
-                                        i,
-                                        widget.isIncome,
+                            (i) {
+                              final pct = widget.breakdownTotal > 0
+                                  ? (widget.sorted[i].value /
+                                        widget.breakdownTotal *
+                                        100)
+                                  : 0.0;
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 3,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 9,
+                                      height: 9,
+                                      decoration: BoxDecoration(
+                                        color: widget.getCategoryColor(
+                                          i,
+                                          widget.isIncome,
+                                        ),
+                                        shape: BoxShape.circle,
                                       ),
-                                      shape: BoxShape.circle,
                                     ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Text(
-                                      widget.sorted[i].key.isEmpty
-                                          ? 'Tanpa kategori'
-                                          : widget.sorted[i].key,
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.textSecondary,
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        widget.sorted[i].key.isEmpty
+                                            ? 'Tanpa kategori'
+                                            : widget.sorted[i].key,
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '${pct.toStringAsFixed(0)}%',
+                                      style: AppTextStyles.money(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
                         ),
                 ),
@@ -1221,6 +1286,264 @@ class _DonutChartState extends State<_DonutChart> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _IncomeExpenseComparisonChart extends StatelessWidget {
+  final int income;
+  final int expense;
+  final int prevIncome;
+  final int prevExpense;
+  final bool isHidden;
+  final String Function(int) money;
+
+  const _IncomeExpenseComparisonChart({
+    required this.income,
+    required this.expense,
+    required this.prevIncome,
+    required this.prevExpense,
+    required this.isHidden,
+    required this.money,
+  });
+
+  String _axisCompact(double v) {
+    final abs = v.abs();
+    if (abs >= 1000000000) {
+      return '${(v / 1000000000).toStringAsFixed(1).replaceAll('.0', '').replaceAll('.', ',')}M';
+    }
+    if (abs >= 1000000) {
+      return '${(v / 1000000).toStringAsFixed(1).replaceAll('.0', '').replaceAll('.', ',')}jt';
+    }
+    if (abs >= 1000) {
+      return '${(v / 1000).toStringAsFixed(0)}rb';
+    }
+    return v.toStringAsFixed(0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rawMax = [
+      income,
+      expense,
+      prevIncome,
+      prevExpense,
+    ].reduce((a, b) => a > b ? a : b);
+    final maxY = rawMax <= 0 ? 100.0 : (rawMax * 1.25);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              const Text(
+                'Pemasukan vs Pengeluaran',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _legendDot(AppColors.income, 'Masuk'),
+                  const SizedBox(width: 10),
+                  _legendDot(AppColors.expense, 'Keluar'),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (isHidden)
+            const SizedBox(
+              height: 120,
+              child: Center(
+                child: Text(
+                  'Grafik disembunyikan saat mode privasi aktif',
+                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                ),
+              ),
+            )
+          else
+            SizedBox(
+              height: 148,
+              child: BarChart(
+                BarChartData(
+                  maxY: maxY,
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    horizontalInterval: maxY / 3,
+                    getDrawingHorizontalLine: (_) => FlLine(
+                      color: AppColors.border.withValues(alpha: 0.55),
+                      strokeWidth: 1,
+                      dashArray: [4, 4],
+                    ),
+                  ),
+                  borderData: FlBorderData(show: false),
+                  barTouchData: BarTouchData(
+                    touchTooltipData: BarTouchTooltipData(
+                      fitInsideHorizontally: true,
+                      fitInsideVertically: true,
+                      getTooltipColor: (_) => AppColors.primaryDark,
+                      tooltipRoundedRadius: 8,
+                      getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                        final periodLabel = group.x == 0
+                            ? 'Bulan Lalu'
+                            : 'Bulan Ini';
+                        final typeLabel = rodIndex == 0
+                            ? 'Pemasukan'
+                            : 'Pengeluaran';
+                        return BarTooltipItem(
+                          '$periodLabel • $typeLabel\n${money(rod.toY.round())}',
+                          const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 40,
+                        interval: maxY / 3,
+                        getTitlesWidget: (value, meta) {
+                          if (value == meta.max) return const SizedBox.shrink();
+                          return Text(
+                            _axisCompact(value),
+                            style: AppTextStyles.money(
+                              fontSize: 10,
+                              color: AppColors.textMuted,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 24,
+                        getTitlesWidget: (value, meta) {
+                          final label = value.toInt() == 0
+                              ? 'Bulan Lalu'
+                              : 'Bulan Ini';
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              label,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  barGroups: [
+                    BarChartGroupData(
+                      x: 0,
+                      barsSpace: 6,
+                      barRods: [
+                        BarChartRodData(
+                          toY: prevIncome.toDouble(),
+                          color: AppColors.income.withValues(alpha: 0.45),
+                          width: 18,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(6),
+                          ),
+                        ),
+                        BarChartRodData(
+                          toY: prevExpense.toDouble(),
+                          color: AppColors.expense.withValues(alpha: 0.45),
+                          width: 18,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(6),
+                          ),
+                        ),
+                      ],
+                    ),
+                    BarChartGroupData(
+                      x: 1,
+                      barsSpace: 6,
+                      barRods: [
+                        BarChartRodData(
+                          toY: income.toDouble(),
+                          color: AppColors.income,
+                          width: 18,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(6),
+                          ),
+                        ),
+                        BarChartRodData(
+                          toY: expense.toDouble(),
+                          color: AppColors.expense,
+                          width: 18,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(6),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _legendDot(Color color, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
     );
   }
 }

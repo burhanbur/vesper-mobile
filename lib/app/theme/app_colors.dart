@@ -52,4 +52,12 @@ class AppColors {
 
   // Gold / Asset Badge
   static const Color gold = Color(0xFFEAB308);
+
+  // Dark Mode Surface Foundation
+  static const Color darkBackground = Color(0xFF0A1412);
+  static const Color darkSurface = Color(0xFF11201C);
+  static const Color darkSurfaceVariant = Color(0xFF182C27);
+  static const Color darkBorder = Color(0xFF233C35);
+  static const Color darkTextPrimary = Color(0xFFF0F6F3);
+  static const Color darkTextSecondary = Color(0xFFA7BDB4);
 }

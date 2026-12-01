@@ -385,7 +385,7 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                                 );
                               }
                             },
-                            child: const Text('Simpan lokal'),
+                            child: const Text('Simpan'),
                           ),
                         ),
                       ],

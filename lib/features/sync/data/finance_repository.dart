@@ -1913,24 +1913,28 @@ class FinanceRepository {
         rows('budgets')
             .where(
               (b) =>
+                  b['deleted_at'] == null &&
                   b['category_id'] == categoryId &&
                   b['period_type'] == periodType,
             )
             .firstOrNull;
-    final budgetId = existing?['id'] as String? ?? id;
+    final activeExisting =
+        existing != null && existing['deleted_at'] == null ? existing : null;
+    final budgetId = activeExisting?['id'] as String? ?? id;
     final now = DateTime.now().toUtc();
     final effectiveAnchor =
         anchorDate ??
-        (existing?['anchor_date'] as String?) ??
+        (activeExisting?['anchor_date'] as String?) ??
         now.toIso8601String().substring(0, 10);
 
     final record = <String, dynamic>{
-      ...?existing,
+      ...?activeExisting,
       'id': budgetId,
       'category_id': categoryId,
       'anchor_date': effectiveAnchor,
       'period_type': periodType,
       'current_amount': '$allocatedAmount.00',
+      'deleted_at': null,
       'sync_status': 'pending',
       'updated_at': now.toIso8601String(),
     };
@@ -1957,9 +1961,40 @@ class FinanceRepository {
     }
   }
 
+  void deleteBudgetLocal(String id) {
+    final b = row('budgets', id);
+    if (b == null) return;
+    final now = DateTime.now().toUtc().toIso8601String();
+    atomic(() {
+      _put('budgets', id, {
+        ...b,
+        'deleted_at': now,
+        'sync_status': 'pending_delete',
+        'updated_at': now,
+      });
+    });
+  }
+
   Future<void> syncPendingBudgets() async {
+    final pendingDeletes = rows('budgets')
+        .where((b) => b['sync_status'] == 'pending_delete')
+        .toList();
+    for (final b in pendingDeletes) {
+      final id = b['id'] as String;
+      try {
+        await writeOnline('DELETE', '/budgets/$id', const {});
+        markBudgetSynced(id);
+      } on ApiFailure catch (e) {
+        if (e.statusCode == 404) {
+          markBudgetSynced(id);
+        }
+      } catch (_) {
+        // Leave pending_delete for future sync
+      }
+    }
+
     final pending = rows('budgets')
-        .where((b) => b['sync_status'] == 'pending')
+        .where((b) => b['sync_status'] == 'pending' && b['deleted_at'] == null)
         .toList();
     for (final b in pending) {
       final id = b['id'] as String;

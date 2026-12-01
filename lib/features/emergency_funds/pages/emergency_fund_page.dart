@@ -212,27 +212,29 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                                 ],
                                 onChanged: (v) => update(() => mode = v!),
                               ),
-                              const SizedBox(height: 12),
-                              TextField(
-                                controller: manual,
-                                inputFormatters: const [CurrencyAmountInput()],
-                                enabled: mode == 'MANUAL',
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                decoration: _fieldDecoration(
-                                  label: 'Pengeluaran wajib per bulan (IDR)',
-                                  icon: Icons.payments_rounded,
-                                  prefixText: 'Rp ',
+                              if (mode == 'MANUAL') ...[
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: manual,
+                                  inputFormatters: const [
+                                    CurrencyAmountInput(),
+                                  ],
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                  decoration: _fieldDecoration(
+                                    label: 'Pengeluaran wajib per bulan (IDR)',
+                                    icon: Icons.payments_rounded,
+                                    prefixText: 'Rp ',
+                                  ),
                                 ),
-                              ),
-                              if (mode == 'MANUAL')
                                 NominalQuickKeys(
                                   controller: manual,
                                   mode: NominalFormatMode.currencyAmountInput,
                                   keyPrefix: 'emergency_manual',
                                 ),
+                              ],
                               const SizedBox(height: 12),
                               Row(
                                 children: [
@@ -248,26 +250,56 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 12),
-                              DropdownButtonFormField<int>(
-                                initialValue: history,
-                                isExpanded: true,
-                                decoration: _fieldDecoration(
-                                  label: 'Jendela histori',
-                                  icon: Icons.history_rounded,
-                                ),
-                                items: [
-                                  for (final n in [3, 6, 12])
-                                    DropdownMenuItem(
-                                      value: n,
-                                      child: Text(
-                                        '$n bulan kalender penuh',
-                                        overflow: TextOverflow.ellipsis,
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  for (final preset in const [3, 6, 12])
+                                    ChoiceChip(
+                                      label: Text('$preset bln'),
+                                      selected:
+                                          int.tryParse(months.text.trim()) ==
+                                          preset,
+                                      showCheckmark: false,
+                                      selectedColor: AppColors.primary,
+                                      labelStyle: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color:
+                                            int.tryParse(months.text.trim()) ==
+                                                preset
+                                            ? Colors.white
+                                            : AppColors.textSecondary,
                                       ),
+                                      onSelected: (_) => update(() {
+                                        months.text = '$preset';
+                                      }),
                                     ),
                                 ],
-                                onChanged: (v) => update(() => history = v!),
                               ),
+                              if (mode == 'HISTORY') ...[
+                                const SizedBox(height: 12),
+                                DropdownButtonFormField<int>(
+                                  initialValue: history,
+                                  isExpanded: true,
+                                  decoration: _fieldDecoration(
+                                    label: 'Periode rata-rata',
+                                    icon: Icons.history_rounded,
+                                  ),
+                                  items: [
+                                    for (final n in [3, 6, 12])
+                                      DropdownMenuItem(
+                                        value: n,
+                                        child: Text(
+                                          '$n bulan kalender penuh',
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                  ],
+                                  onChanged: (v) => update(() => history = v!),
+                                ),
+                              ],
                               const SizedBox(height: 16),
                               _SheetSectionTitle(
                                 title: 'Kategori pengeluaran wajib',
@@ -514,7 +546,7 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                                           update(() => error = active.error);
                                         }
                                       },
-                                child: const Text('Simpan lokal'),
+                                child: const Text('Simpan'),
                               ),
                             ),
                           ],

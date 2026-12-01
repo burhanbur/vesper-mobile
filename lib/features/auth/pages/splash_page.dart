@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../core/constants/app_assets.dart';
@@ -12,7 +13,7 @@ class SplashPage extends StatefulWidget {
   const SplashPage({
     super.key,
     required this.onFinish,
-    this.duration = const Duration(milliseconds: 2200),
+    this.duration = const Duration(milliseconds: 550),
   });
 
   @override
@@ -26,13 +27,21 @@ class _SplashPageState extends State<SplashPage>
   late final Animation<double> _fadeAnimation;
   late final Animation<Offset> _slideAnimation;
   Timer? _timer;
+  bool _finished = false;
+
+  void _complete() {
+    if (_finished || !mounted) return;
+    _finished = true;
+    _timer?.cancel();
+    widget.onFinish();
+  }
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: const Duration(milliseconds: 450),
     );
 
     _scaleAnimation = Tween<double>(
@@ -57,11 +66,7 @@ class _SplashPageState extends State<SplashPage>
 
     _controller.forward();
 
-    _timer = Timer(widget.duration, () {
-      if (mounted) {
-        widget.onFinish();
-      }
-    });
+    _timer = Timer(widget.duration, _complete);
   }
 
   @override
@@ -72,13 +77,14 @@ class _SplashPageState extends State<SplashPage>
   }
 
   void _handleTapToSkip() {
-    _timer?.cancel();
-    widget.onFinish();
+    _complete();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
       backgroundColor: AppColors.primaryDark,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -291,6 +297,7 @@ class _SplashPageState extends State<SplashPage>
             ],
           ),
         ),
+      ),
       ),
     );
   }

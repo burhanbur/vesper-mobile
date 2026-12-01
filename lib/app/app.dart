@@ -103,6 +103,8 @@ class _VesperAppState extends State<VesperApp> {
           title: 'Vesper Finance',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: ThemeMode.light,
           builder: (context, child) => LifecyclePrivacyShield(
             child: AppLockGate(
               controller: _appLock,

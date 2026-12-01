@@ -38,7 +38,7 @@ void main() {
         'Pengeluaran wajib per bulan (IDR)',
       );
       await tester.enterText(baseline, '0');
-      await tester.tap(find.text('Simpan lokal'));
+      await tester.tap(find.text('Simpan'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Baseline harus positif'), findsOneWidget);
       expect(source.outbox, isEmpty);
@@ -48,7 +48,7 @@ void main() {
         '1.000.000,001',
       );
       expect(tester.widget<TextField>(baseline).decoration!.prefixText, 'Rp ');
-      await tester.tap(find.text('Simpan lokal'));
+      await tester.tap(find.text('Simpan'));
       await tester.pumpAndSettle();
       expect(source.outbox, isEmpty);
       expect(find.byType(BottomSheet), findsOneWidget);
@@ -63,7 +63,7 @@ void main() {
       await tester.enterText(baseline, '300');
       await tester.tap(find.widgetWithText(CheckboxListTile, 'Cash'));
       await tester.tap(find.widgetWithText(CheckboxListTile, 'Food'));
-      await tester.tap(find.text('Simpan lokal'));
+      await tester.tap(find.text('Simpan'));
       await tester.pumpAndSettle();
       expect(find.text('Cakupan saat ini: 3.33 bulan'), findsOneWidget);
       expect(find.text('Kekurangan target: Rp 800'), findsOneWidget);
@@ -95,7 +95,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Estimasi dari histori').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Simpan lokal'));
+      await tester.tap(find.text('Simpan'));
       await tester.pumpAndSettle();
       expect(find.text('Baseline estimasi — histori lokal'), findsOneWidget);
       expect(find.text('Cakupan saat ini: Belum tersedia'), findsOneWidget);

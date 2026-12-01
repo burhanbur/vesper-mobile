@@ -196,7 +196,7 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Pembagian Akun Grup (online)',
+                              'Pembagian Akun Grup',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,

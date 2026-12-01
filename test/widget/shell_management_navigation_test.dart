@@ -97,7 +97,9 @@ void main() {
       (tester) async {
         await pumpShell(tester);
         await openManagement(tester, entry.key);
-        await tester.tap(find.byKey(const ValueKey('shell_quick_action')));
+        await tester.longPress(
+          find.byKey(const ValueKey('shell_quick_action')),
+        );
         await tester.pumpAndSettle();
         expect(find.text('Aksi Cepat'), findsOneWidget);
         expect(find.text('Catat Pengeluaran'), findsOneWidget);

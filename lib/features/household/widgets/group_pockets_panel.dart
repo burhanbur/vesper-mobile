@@ -148,7 +148,7 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Seluruh saldo akun ditautkan, bukan dipindahkan atau dicadangkan (bukan saldo nol). Semua anggota aktif dapat membuat kantong.',
+                    'Saldo akun hanya ditautkan untuk dipantau bersama, tidak memindahkan dana. Semua anggota aktif dapat membuat kantong.',
                     style: TextStyle(
                       fontSize: 11,
                       color: AppColors.textSecondary,
@@ -220,7 +220,7 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
                   ),
                   const SizedBox(height: 10),
                   const Text(
-                    'Belum ada kantong tujuan (bukan saldo nol).',
+                    'Belum ada kantong tujuan.',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -1105,7 +1105,7 @@ class _PocketDetails extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        'Belum ada akun tertaut, bukan saldo nol.',
+                        'Belum ada akun tertaut.',
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,

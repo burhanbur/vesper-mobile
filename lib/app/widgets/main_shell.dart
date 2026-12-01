@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../features/dashboard/pages/dashboard_page.dart';
 import '../../features/household/widgets/household_unavailable_view.dart';
@@ -277,7 +278,6 @@ class _MainShellState extends State<MainShell> {
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
           border: const Border(
             top: BorderSide(color: AppColors.borderSubtle, width: 1),
           ),
@@ -289,77 +289,87 @@ class _MainShellState extends State<MainShell> {
             ),
           ],
         ),
-        padding: const EdgeInsets.only(top: 8, bottom: 12),
-        child: SafeArea(
-          top: false,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              // Tab 1: Beranda (contoh-1.png & contoh-2.png)
-              _buildNavButton(
-                index: 0,
-                icon: Icons.home_outlined,
-                activeIcon: Icons.home_filled,
-                label: 'Beranda',
-              ),
+        child: Material(
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 12),
+            child: SafeArea(
+              top: false,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  // Tab 1: Beranda (contoh-1.png & contoh-2.png)
+                  _buildNavButton(
+                    index: 0,
+                    icon: Icons.home_outlined,
+                    activeIcon: Icons.home_filled,
+                    label: 'Beranda',
+                  ),
 
-              // Tab 2: Transaksi
-              _buildNavButton(
-                index: 1,
-                icon: Icons.receipt_outlined,
-                activeIcon: Icons.receipt_rounded,
-                label: 'Transaksi',
-              ),
+                  // Tab 2: Transaksi
+                  _buildNavButton(
+                    index: 1,
+                    icon: Icons.receipt_outlined,
+                    activeIcon: Icons.receipt_rounded,
+                    label: 'Transaksi',
+                  ),
 
-              // Center Floating Action Button (+) matching contoh-1.png & contoh-2.png
-              Semantics(
-                label: 'Aksi cepat',
-                button: true,
-                child: GestureDetector(
-                  key: const ValueKey('shell_quick_action'),
-                  onTap: () => _showQuickActionSheet(context),
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.35),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
+                  // Center Floating Action Button (+) matching contoh-1.png & contoh-2.png
+                  Semantics(
+                    label: 'Aksi cepat',
+                    button: true,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Material(
+                        color: AppColors.primary,
+                        shape: const CircleBorder(),
+                        elevation: 4,
+                        shadowColor: AppColors.primary.withValues(alpha: 0.35),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          key: const ValueKey('shell_quick_action'),
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            AddTransactionModal.show(context);
+                          },
+                          onLongPress: () {
+                            HapticFeedback.mediumImpact();
+                            _showQuickActionSheet(context);
+                          },
+                          child: const SizedBox(
+                            width: 48,
+                            height: 48,
+                            child: Center(
+                              child: Icon(
+                                Icons.add_rounded,
+                                color: Colors.white,
+                                size: 28,
+                              ),
+                            ),
+                          ),
                         ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.add_rounded,
-                        color: Colors.white,
-                        size: 28,
                       ),
                     ),
                   ),
-                ),
-              ),
 
-              // Tab 3: Grup (Ruang Bersama Pasangan & Grup)
-              _buildNavButton(
-                index: 2,
-                icon: Icons.groups_outlined,
-                activeIcon: Icons.groups_rounded,
-                label: 'Grup',
-              ),
+                  // Tab 3: Grup (Ruang Bersama Pasangan & Grup)
+                  _buildNavButton(
+                    index: 2,
+                    icon: Icons.groups_outlined,
+                    activeIcon: Icons.groups_rounded,
+                    label: 'Grup',
+                  ),
 
-              // Tab 4: Lainnya
-              _buildNavButton(
-                index: 3,
-                icon: Icons.grid_view_outlined,
-                activeIcon: Icons.grid_view_rounded,
-                label: 'Lainnya',
+                  // Tab 4: Lainnya
+                  _buildNavButton(
+                    index: 3,
+                    icon: Icons.grid_view_outlined,
+                    activeIcon: Icons.grid_view_rounded,
+                    label: 'Lainnya',
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -381,7 +391,10 @@ class _MainShellState extends State<MainShell> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
           child: InkWell(
-            onTap: () => _onTabSelected(index),
+            onTap: () {
+              HapticFeedback.selectionClick();
+              _onTabSelected(index);
+            },
             borderRadius: BorderRadius.circular(16),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),

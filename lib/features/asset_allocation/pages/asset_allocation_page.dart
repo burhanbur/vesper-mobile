@@ -2,9 +2,10 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/currency_formatter.dart';
-import '../../../app/theme/app_colors.dart';
 import '../data/asset_allocation_repository.dart';
 import '../data/asset_allocation_controller.dart';
 
@@ -1100,31 +1101,60 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
             children: [
               if (!hidden && activeClasses.isNotEmpty) ...[
                 SizedBox(
-                  height: 165,
-                  child: PieChart(
-                    PieChartData(
-                      sectionsSpace: 2,
-                      centerSpaceRadius: 42,
-                      sections: [
-                        for (final c in activeClasses)
-                          PieChartSectionData(
-                            value:
-                                allocationMinor(
-                                  c['weight_percent'] as String,
-                                ).toDouble() /
-                                100.0,
-                            color: _classColor(c['asset_class'] as String?),
-                            radius: 34,
-                            showTitle: false,
-                          ),
-                      ],
-                    ),
+                  height: 170,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      PieChart(
+                        PieChartData(
+                          sectionsSpace: 2,
+                          centerSpaceRadius: 44,
+                          sections: [
+                            for (final c in activeClasses)
+                              PieChartSectionData(
+                                value:
+                                    allocationMinor(
+                                      c['weight_percent'] as String,
+                                    ).toDouble() /
+                                    100.0,
+                                color: _classColor(c['asset_class'] as String?),
+                                radius: 34,
+                                showTitle: false,
+                              ),
+                          ],
+                        ),
+                      ),
+                      IgnorePointer(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${activeClasses.length}',
+                              style: AppTextStyles.money(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const Text(
+                              'kelas aset',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 14),
+              ] else ...[
+                _buildMultiSegmentBar(data, hidden, percent),
+                const SizedBox(height: 14),
               ],
-              _buildMultiSegmentBar(data, hidden, percent),
-              const SizedBox(height: 14),
               if (activeClasses.isEmpty)
                 const Text(
                   'Belum ada alokasi aset yang terdeteksi.',
@@ -1462,32 +1492,37 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
   }
 
   Widget _buildDeviationBadge(String deviationStr) {
-    final devValue = double.tryParse(deviationStr) ?? 0.0;
-    final isOver = devValue > 0.001;
-    final isUnder = devValue < -0.001;
+    final trimmed = deviationStr.trim();
+    final negative = trimmed.startsWith('-');
+    final digits = trimmed.replaceAll(RegExp(r'[^0-9]'), '');
+    final absMinor = BigInt.tryParse(digits) ?? BigInt.zero;
+    final devMinor = negative ? -absMinor : absMinor;
+    final isOver = devMinor > BigInt.zero;
+    final isUnder = devMinor < BigInt.zero;
 
+    // Semantic colors: On target = green, Overweight = info/blue (not profit!), Underweight = amber
     final badgeColor = isOver
-        ? AppColors.income
+        ? AppColors.info
         : isUnder
         ? AppColors.warning
-        : AppColors.textSecondary;
+        : AppColors.income;
     final label = isOver
-        ? 'Di atas'
+        ? 'Di atas target'
         : isUnder
-        ? 'Di bawah'
-        : 'Sesuai';
+        ? 'Di bawah target'
+        : 'Sesuai target';
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
       decoration: BoxDecoration(
-        color: badgeColor.withValues(alpha: 0.1),
+        color: badgeColor.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
           color: badgeColor,
         ),
       ),

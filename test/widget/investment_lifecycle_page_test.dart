@@ -65,12 +65,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tambah instrumen'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Simpan lokal'));
+    await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'Kode'), 'NEW');
     await tester.enterText(find.widgetWithText(TextField, 'Nama'), 'New asset');
-    await tester.tap(find.text('Simpan lokal'));
+    await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
     expect(repo.pendingInvestmentCatalog, hasLength(1));
     expect(repo.rows('instruments'), hasLength(2));
@@ -92,7 +92,7 @@ void main() {
       find.widgetWithText(TextField, 'Harga IDR (maks. 8 desimal)'),
       '12.34567890',
     );
-    await tester.tap(find.text('Simpan lokal'));
+    await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
     expect(repo.pendingInvestmentCatalog, hasLength(2));
 
@@ -128,7 +128,7 @@ void main() {
     expect(
       tester
           .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'Simpan lokal'),
+            find.widgetWithText(FilledButton, 'Simpan'),
           )
           .onPressed,
       isNotNull,
@@ -139,8 +139,8 @@ void main() {
           .map((t) => t.data)
           .join('\n'),
     );
-    await tester.ensureVisible(find.text('Simpan lokal'));
-    await tester.tap(find.text('Simpan lokal'));
+    await tester.ensureVisible(find.text('Simpan'));
+    await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
     expect(repo.outbox.single['payload']['type'], 'DIVIDEND');
     expect(repo.row('accounts', cash)!['balance'], '102.01');

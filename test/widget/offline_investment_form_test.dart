@@ -195,8 +195,8 @@ void main() {
     await tester.enterText(find.byType(TextField).at(0), '1');
     await tester.enterText(find.byType(TextField).at(1), '10.005');
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Simpan lokal'));
-    await tester.tap(find.text('Simpan lokal'));
+    await tester.ensureVisible(find.text('Simpan'));
+    await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     final restarted = FinanceRepository(ApiClient(), store, 'actor');

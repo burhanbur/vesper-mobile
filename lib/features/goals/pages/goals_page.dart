@@ -391,7 +391,7 @@ class _GoalsPageState extends State<GoalsPage> {
                                           update(() => error = active.error);
                                         }
                                       },
-                                child: const Text('Simpan lokal'),
+                                child: const Text('Simpan'),
                               ),
                             ),
                           ],
@@ -631,6 +631,76 @@ class _GoalsPageState extends State<GoalsPage> {
                                 mode: NominalFormatMode.currencyAmountInput,
                                 keyPrefix: 'goal_allocation',
                               ),
+                              if (currencyCode == 'IDR') ...[
+                                const SizedBox(height: 8),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 6,
+                                  children: [
+                                    for (final delta in const [100000, 500000])
+                                      ActionChip(
+                                        visualDensity: VisualDensity.compact,
+                                        backgroundColor: AppColors.accentLight,
+                                        side: BorderSide(
+                                          color: AppColors.primary.withValues(
+                                            alpha: 0.25,
+                                          ),
+                                        ),
+                                        label: Text(
+                                          '+${CurrencyFormatter.formatCompact(delta)}',
+                                          style: const TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.primary,
+                                          ),
+                                        ),
+                                        onPressed: () {
+                                          final raw =
+                                              CurrencyAmountInput.toDecimal(
+                                                amount.text.trim(),
+                                              );
+                                          BigInt cur;
+                                          try {
+                                            cur = raw.isEmpty
+                                                ? BigInt.zero
+                                                : goalMinor(raw);
+                                          } catch (_) {
+                                            cur = BigInt.zero;
+                                          }
+                                          final next =
+                                              cur + BigInt.from(delta * 100);
+                                          update(() {
+                                            amount.text =
+                                                CurrencyAmountInput.fromDecimal(
+                                                  goalMoney(next),
+                                                );
+                                          });
+                                        },
+                                      ),
+                                    if (existing != null)
+                                      ActionChip(
+                                        visualDensity: VisualDensity.compact,
+                                        backgroundColor: AppColors.expenseLight,
+                                        side: BorderSide(
+                                          color: AppColors.expense.withValues(
+                                            alpha: 0.25,
+                                          ),
+                                        ),
+                                        label: const Text(
+                                          'Tarik semua',
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.expense,
+                                          ),
+                                        ),
+                                        onPressed: () => update(() {
+                                          amount.text = '0';
+                                        }),
+                                      ),
+                                  ],
+                                ),
+                              ],
                               const SizedBox(height: 12),
                               Container(
                                 padding: const EdgeInsets.all(12),

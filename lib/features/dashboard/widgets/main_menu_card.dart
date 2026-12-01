@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/widgets/shell_management_scope.dart';
@@ -31,7 +32,10 @@ class MainMenuCard extends StatelessWidget {
       button: true,
       label: label,
       child: InkWell(
-        onTap: onTap,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
@@ -102,13 +106,8 @@ class MainMenuCard extends StatelessWidget {
 
           // Menu Grid Card Container
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
             decoration: BoxDecoration(
-              color: Colors.white,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: AppColors.border.withValues(alpha: 0.8),
-              ),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.025),
@@ -117,7 +116,21 @@ class MainMenuCard extends StatelessWidget {
                 ),
               ],
             ),
-            child: Column(
+            child: Material(
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(
+                  color: AppColors.border.withValues(alpha: 0.8),
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 14,
+                  horizontal: 10,
+                ),
+                child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // 4x2 Grid of Main Menu Items
@@ -229,6 +242,8 @@ class MainMenuCard extends StatelessWidget {
                   ],
                 ),
               ],
+            ),
+          ),
             ),
           ),
         ],

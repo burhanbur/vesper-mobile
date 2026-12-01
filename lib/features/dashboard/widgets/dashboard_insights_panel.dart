@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../models/dashboard_insights.dart';
@@ -67,6 +69,8 @@ class DashboardInsightsPanel extends StatelessWidget {
                 _InsightRow(
                   id: 'bills',
                   icon: Icons.event_note_outlined,
+                  iconColor: const Color(0xFF6D28D9),
+                  iconBg: const Color(0xFFEDE9FE),
                   title: 'Tagihan 7 hari ke depan',
                   value: billsUnavailable
                       ? 'Periksa jadwal tagihan'
@@ -91,6 +95,8 @@ class DashboardInsightsPanel extends StatelessWidget {
                 _InsightRow(
                   id: 'spending',
                   icon: Icons.receipt_long_outlined,
+                  iconColor: AppColors.primary,
+                  iconBg: AppColors.accentLight,
                   title: 'Laju pengeluaran',
                   value: spending == null
                       ? 'Belum dapat dibandingkan'
@@ -119,16 +125,22 @@ class DashboardInsightsPanel extends StatelessWidget {
                 _InsightRow(
                   id: 'budgets',
                   icon: Icons.donut_large_outlined,
+                  iconColor: !hidden && budget != null
+                      ? AppColors.warning
+                      : AppColors.income,
+                  iconBg: !hidden && budget != null
+                      ? AppColors.warningLight
+                      : AppColors.incomeLight,
                   title: 'Budget perlu perhatian',
                   value: budgets == null
                       ? 'Belum dapat dihitung'
                       : budget == null
-                      ? 'Belum ada budget mencapai 80%'
+                      ? 'Semua budget aman'
                       : '${budget.name} · ${hidden ? '••••••' : '${budget.percent}% terpakai'}',
                   detail: budgets == null
                       ? 'Histori transaksi belum selesai dimuat'
                       : budget == null
-                      ? 'Lihat atau atur budget bulanan'
+                      ? 'Belum ada kategori mendekati batas bulanan'
                       : '${budget.remaining.isNegative ? 'Lewat' : 'Sisa'} ${_money(budget.remaining.abs())}'
                             '${budget.isEstimated ? ' · perkiraan' : ''}'
                             '${budgets.length > 1 ? ' · +${budgets.length - 1} kategori' : ''}',
@@ -145,6 +157,8 @@ class DashboardInsightsPanel extends StatelessWidget {
                   _InsightRow(
                     id: 'valuation',
                     icon: Icons.insights_rounded,
+                    iconColor: AppColors.info,
+                    iconBg: AppColors.infoLight,
                     title: 'Rincian valuasi',
                     value: 'Lihat rincian valuasi',
                     detail: 'Analisis aset, portofolio, dan liabilitas',
@@ -172,6 +186,8 @@ class DashboardInsightsPanel extends StatelessWidget {
 class _InsightRow extends StatelessWidget {
   final String id, title, value, detail;
   final IconData icon;
+  final Color iconColor;
+  final Color iconBg;
   final VoidCallback onTap;
   final bool attention;
   const _InsightRow({
@@ -181,26 +197,31 @@ class _InsightRow extends StatelessWidget {
     required this.detail,
     required this.icon,
     required this.onTap,
+    this.iconColor = AppColors.accentDark,
+    this.iconBg = AppColors.surfaceVariant,
     this.attention = false,
   });
 
   @override
   Widget build(BuildContext context) => InkWell(
     key: ValueKey('dashboard_insight_$id'),
-    onTap: onTap,
+    onTap: () {
+      HapticFeedback.selectionClick();
+      onTap();
+    },
     child: Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(15),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 34,
-            height: 34,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color: AppColors.surfaceVariant,
-              borderRadius: BorderRadius.circular(10),
+              color: iconBg,
+              borderRadius: BorderRadius.circular(11),
             ),
-            child: Icon(icon, size: 18, color: AppColors.accentDark),
+            child: Icon(icon, size: 18, color: iconColor),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -215,23 +236,25 @@ class _InsightRow extends StatelessWidget {
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Text(
                   value,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
+                    fontFeatures: AppTextStyles.tabular,
                     color: attention
                         ? AppColors.warning
                         : AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Text(
                   detail,
                   style: const TextStyle(
                     fontSize: 12,
-                    height: 1.4,
+                    height: 1.38,
+                    fontFeatures: AppTextStyles.tabular,
                     color: AppColors.textMuted,
                   ),
                 ),

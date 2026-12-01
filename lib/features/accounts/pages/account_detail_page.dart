@@ -7,9 +7,12 @@ import '../widgets/credit_card_info.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
 import '../../../app/widgets/shell_management_scope.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/error_formatter.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../database/transaction_query.dart';
 import '../../obligations/data/obligations_repository.dart';
 import '../../obligations/pages/obligations_page.dart';
@@ -368,7 +371,7 @@ class _AccountDetailPageState extends State<AccountDetailPage> {
                     account.creditSummary.debt,
                   )
                 : CurrencyFormatter.formatRupiah(account.balance),
-            style: TextStyle(
+            style: AppTextStyles.money(
               fontSize: 28,
               fontWeight: FontWeight.w800,
               color: isCreditCard ? Colors.white : AppColors.textPrimary,
@@ -540,46 +543,29 @@ class _AccountDetailPageState extends State<AccountDetailPage> {
     bool mapped,
   ) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: account.isIncludeTotal && !hasChildren
               ? AppColors.accent.withValues(alpha: 0.3)
               : AppColors.border.withValues(alpha: 0.7),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Row(
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: account.isIncludeTotal && !hasChildren
-                  ? AppColors.accent.withValues(alpha: 0.12)
-                  : AppColors.surfaceVariant,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              account.isIncludeTotal && !hasChildren
-                  ? Icons.visibility_rounded
-                  : Icons.visibility_off_rounded,
-              color: account.isIncludeTotal && !hasChildren
-                  ? AppColors.accentDark
-                  : AppColors.textMuted,
-              size: 20,
-            ),
+          Icon(
+            account.isIncludeTotal && !hasChildren
+                ? Icons.visibility_rounded
+                : Icons.visibility_off_rounded,
+            color: account.isIncludeTotal && !hasChildren
+                ? AppColors.accentDark
+                : AppColors.textMuted,
+            size: 18,
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -587,53 +573,54 @@ class _AccountDetailPageState extends State<AccountDetailPage> {
                 const Text(
                   'Sertakan dalam Total Saldo',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  hasChildren
-                      ? 'Akun induk otomatis dikecualikan agar saldo kantong tidak ganda.'
-                      : account.isIncludeTotal
-                      ? 'Saldo akun ini dihitung dalam ringkasan total saldo.'
-                      : 'Saldo akun ini diabaikan dari ringkasan total saldo.',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: hasChildren
-                        ? const Color(0xFFD97706)
-                        : AppColors.textMuted,
+                if (hasChildren) ...[
+                  const SizedBox(height: 1),
+                  const Text(
+                    'Akun induk otomatis dikecualikan agar saldo kantong tidak ganda.',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.warning,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
           const SizedBox(width: 8),
-          CupertinoSwitch(
-            key: const ValueKey('account_include_total_switch'),
-            value: account.isIncludeTotal && !hasChildren,
-            activeTrackColor: AppColors.primary,
-            onChanged:
-                (account.ownerUserId != state.currentUserId &&
-                        state.currentUserId.isNotEmpty) ||
-                    hasChildren ||
-                    mapped
-                ? null
-                : (val) async {
-                    try {
-                      await state.updateAccountIncludeTotal(
-                        accountId: account.id,
-                        isIncludeTotal: val,
-                      );
-                    } catch (e) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Gagal memperbarui: $e')),
+          Transform.scale(
+            scale: 0.85,
+            alignment: Alignment.centerRight,
+            child: CupertinoSwitch(
+              key: const ValueKey('account_include_total_switch'),
+              value: account.isIncludeTotal && !hasChildren,
+              activeTrackColor: AppColors.primary,
+              onChanged:
+                  (account.ownerUserId != state.currentUserId &&
+                          state.currentUserId.isNotEmpty) ||
+                      hasChildren ||
+                      mapped
+                  ? null
+                  : (val) async {
+                      try {
+                        await state.updateAccountIncludeTotal(
+                          accountId: account.id,
+                          isIncludeTotal: val,
                         );
+                      } catch (e) {
+                        if (context.mounted) {
+                          AppToast.showError(
+                            context,
+                            'Gagal memperbarui: ${formatUserError(e)}',
+                          );
+                        }
                       }
-                    }
-                  },
+                    },
+            ),
           ),
         ],
       ),

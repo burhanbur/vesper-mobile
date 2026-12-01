@@ -90,7 +90,7 @@ void main() {
 
       // Confirm dialog
       expect(find.text('Hapus Transaksi?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Hapus'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Hapus'));
       await tester.pumpAndSettle();
 
       // After deletion: transactions list empty and account balance refunded
@@ -171,7 +171,7 @@ void main() {
 
       // Confirm dialog for transfer
       expect(find.text('Hapus Transfer?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Hapus'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Hapus'));
       await tester.pumpAndSettle();
 
       // After deletion: both transfer legs deleted and both account balances restored!
@@ -424,16 +424,23 @@ void main() {
       await tester.tap(find.text('Buka Modal'));
       await tester.pumpAndSettle();
 
-      // Default tab is Pengeluaran: fee input should be visible
-      expect(find.byKey(const ValueKey('transfer_fee_input')), findsOneWidget);
-
-      // Switching to Pemasukan hides the admin fee input
-      await tester.tap(find.text('Pemasukan'));
-      await tester.pumpAndSettle();
+      // Default tab is Pengeluaran: fee toggle is collapsed until tapped
+      expect(find.byKey(const ValueKey('expense_fee_toggle')), findsOneWidget);
       expect(find.byKey(const ValueKey('transfer_fee_input')), findsNothing);
 
-      // Switch back to Pengeluaran
+      // Switching to Pemasukan hides the admin fee toggle
+      await tester.tap(find.text('Pemasukan'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('expense_fee_toggle')), findsNothing);
+      expect(find.byKey(const ValueKey('transfer_fee_input')), findsNothing);
+
+      // Switch back to Pengeluaran and expand admin fee field
       await tester.tap(find.text('Pengeluaran'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('expense_fee_toggle')),
+      );
+      await tester.tap(find.byKey(const ValueKey('expense_fee_toggle')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('transfer_fee_input')), findsOneWidget);
 
@@ -442,11 +449,15 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Rp 2.500 preset chip for admin fee
+      await tester.ensureVisible(find.widgetWithText(ActionChip, 'Rp 2.500'));
       await tester.tap(find.widgetWithText(ActionChip, 'Rp 2.500'));
       await tester.pumpAndSettle();
 
-      // Enter description/note (3rd TextField: amount, fee, description)
-      await tester.enterText(find.byType(TextField).at(2), 'Bayar listrik');
+      // Enter description/note
+      await tester.enterText(
+        find.byKey(const ValueKey('transaction_description_input')),
+        'Bayar listrik',
+      );
       await tester.pumpAndSettle();
 
       // Save expense

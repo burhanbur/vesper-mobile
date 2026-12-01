@@ -663,6 +663,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       }
       for (final budget in repo.rows('budgets')) {
         if (!active()) return;
+        if (budget['deleted_at'] != null) continue;
         final now = DateTime.now().toUtc();
         final period = switch (budget['period_type']) {
           'ANNUAL' => '${now.year}',
@@ -2612,6 +2613,36 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       categoryName: categoryName,
       allocatedAmount: allocatedAmount,
     );
+  }
+
+  Future<bool> deleteCategoryBudget(String budgetId) async {
+    final existing = _repo.row('budgets', budgetId);
+    if (existing == null || existing['deleted_at'] != null) {
+      return false;
+    }
+
+    _repo.deleteBudgetLocal(budgetId);
+    _notify();
+
+    var isSyncedOnline = false;
+    if (!_repo.offline) {
+      try {
+        await _repo.writeOnline('DELETE', '/budgets/$budgetId', const {});
+        _repo.markBudgetSynced(budgetId);
+        isSyncedOnline = true;
+        try {
+          await refresh();
+        } catch (_) {}
+      } on ApiFailure catch (e) {
+        if (e.statusCode == 404) {
+          _repo.markBudgetSynced(budgetId);
+          isSyncedOnline = true;
+        }
+      } catch (_) {
+        // Keep pending_delete locally for future sync.
+      }
+    }
+    return isSyncedOnline;
   }
 
   // No fabricated holdings. Portfolio integration requires account-scoped snapshots.

@@ -1,16 +1,21 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/credit_card_summary.dart';
+import '../../../core/widgets/app_hero_card.dart';
 import '../../../core/widgets/currency_amount_input.dart';
 import '../../../core/widgets/nominal_quick_keys.dart';
 import '../../obligations/pages/obligations_page.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
 import '../../../app/widgets/shell_management_scope.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../core/utils/error_formatter.dart';
 import '../../../core/utils/string_formatter.dart';
+import '../../../core/widgets/app_confirm_dialog.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../asset_allocation/data/asset_allocation_repository.dart'
     show allocationClasses, allocationLabels;
@@ -1142,6 +1147,9 @@ class _AccountsPageState extends State<AccountsPage> {
                                 ),
                                 child: DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
+                                    key: const ValueKey(
+                                      'account_sharing_group_dropdown',
+                                    ),
                                     value:
                                         validHouseholdIds.contains(
                                           modalSelectedHouseholdId,
@@ -1311,41 +1319,27 @@ class _AccountsPageState extends State<AccountsPage> {
                               AppToast.showError(context, problem);
                               return;
                             }
-                            final confirmed = await showDialog<bool>(
-                              context: ctx,
-                              builder: (dialog) => AlertDialog(
-                                title: const Text('Hapus akun ini?'),
-                                content: Text(
-                                  'Hapus akun kosong "${account.name}"?',
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.pop(dialog, false),
-                                    child: const Text('Batal'),
-                                  ),
-                                  FilledButton(
-                                    onPressed: () =>
-                                        Navigator.pop(dialog, true),
-                                    child: const Text('Hapus akun'),
-                                  ),
-                                ],
-                              ),
-                            );
-                            if (confirmed != true || !ctx.mounted) return;
+                            final confirmed =
+                                await AppConfirmDialog.showDestructive(
+                                  ctx,
+                                  title: 'Hapus akun ini?',
+                                  message:
+                                      'Hapus akun kosong "${account.name}"?',
+                                  confirmLabel: 'Hapus akun',
+                                );
+                            if (!confirmed || !ctx.mounted) return;
                             try {
                               state.deleteAccount(account.id);
                               Navigator.of(ctx).pop();
                               if (context.mounted) {
                                 AppToast.showSuccess(context, 'Akun dihapus.');
-                                ShellManagementScope.open(
-                                  context,
-                                  const AccountsPage(),
-                                );
                               }
                             } catch (error) {
                               if (context.mounted) {
-                                AppToast.showError(context, error.toString());
+                                AppToast.showError(
+                                  context,
+                                  formatUserError(error),
+                                );
                               }
                             }
                           },
@@ -1451,8 +1445,8 @@ class _AccountsPageState extends State<AccountsPage> {
 
     if (_activeFilter == 'all') {
       filteredAccounts = allAccounts;
-      heroBalance = state.totalLiquidCash;
-      heroTitle = 'Total Saldo Kas & Bank';
+      heroBalance = state.totalNetWorth;
+      heroTitle = 'Kekayaan Bersih';
     } else if (_activeFilter == 'personal') {
       filteredAccounts = personalAccounts;
       heroBalance = totalPersonalBalance;
@@ -1552,12 +1546,28 @@ class _AccountsPageState extends State<AccountsPage> {
       int subtotal = 0;
       for (final group in section.groups) {
         for (final entry in group.entries) {
-          subtotal += entry.account.balance;
+          final children = state.getChildrenForAccount(entry.account.id);
+          subtotal +=
+              entry.account.balance +
+              children.fold<int>(0, (sum, c) => sum + c.balance);
         }
       }
       categorySubtotals[section.category] =
           (categorySubtotals[section.category] ?? 0) + subtotal;
     }
+
+    final displayedHeroTitle = switch (_assetPerspective) {
+      'liquid' => 'Dana Likuid',
+      'investment' => 'Portofolio Investasi',
+      'debt' => 'Hutang & Kewajiban',
+      _ => heroTitle,
+    };
+    final displayedHeroBalance = switch (_assetPerspective) {
+      'liquid' => totalLiquid,
+      'investment' => totalInvest,
+      'debt' => totalDebt,
+      _ => _activeFilter == 'all' ? totalNetWorth : heroBalance,
+    };
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -1579,33 +1589,60 @@ class _AccountsPageState extends State<AccountsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. HERO WEALTH & CASH CARD (Dual-Tier Breakdown)
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.border),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.02),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
+              // 1. UNIFIED HERO WEALTH CARD (Consolidates Hero + Perspective Breakdown + Allocation Bar)
+              AppHeroCard(
+                padding: const EdgeInsets.all(18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          heroTitle,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  displayedHeroTitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.sageMuted,
+                                  ),
+                                ),
+                              ),
+                              if (_assetPerspective != 'all') ...[
+                                const SizedBox(width: 8),
+                                GestureDetector(
+                                  onTap: () {
+                                    HapticFeedback.selectionClick();
+                                    setState(() => _assetPerspective = 'all');
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.16,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Text(
+                                      'Reset',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                         IconButton(
@@ -1616,9 +1653,12 @@ class _AccountsPageState extends State<AccountsPage> {
                                 ? Icons.visibility_off_outlined
                                 : Icons.visibility_outlined,
                             size: 20,
-                            color: AppColors.textSecondary,
+                            color: AppColors.sageMuted,
                           ),
-                          onPressed: () => state.toggleHideBalance(),
+                          onPressed: () {
+                            HapticFeedback.selectionClick();
+                            state.toggleHideBalance();
+                          },
                         ),
                       ],
                     ),
@@ -1626,286 +1666,175 @@ class _AccountsPageState extends State<AccountsPage> {
                     Text(
                       isHidden
                           ? 'Rp •••••••••'
-                          : CurrencyFormatter.formatRupiah(heroBalance),
-                      style: const TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                        letterSpacing: -0.5,
-                      ),
+                          : CurrencyFormatter.formatRupiah(
+                              displayedHeroBalance,
+                            ),
+                      style: AppTextStyles.heroMoney(fontSize: 26),
                     ),
-                    const SizedBox(height: 14),
-                    const Divider(height: 1, color: AppColors.divider),
-                    const SizedBox(height: 10),
-                    // Mini distribution summary
-                    Row(
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.primary,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              const Text(
-                                'Pribadi: ',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  isHidden
-                                      ? '••••••'
-                                      : CurrencyFormatter.formatRupiah(
-                                          totalPersonalBalance,
-                                        ),
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
+                        Text(
+                          'Pribadi: ${isHidden ? '••••••' : CurrencyFormatter.formatCompact(totalPersonalBalance)}',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: AppTextStyles.tabular,
+                            color: Colors.white.withValues(alpha: 0.8),
                           ),
                         ),
-                        Container(
-                          width: 1,
-                          height: 14,
-                          color: AppColors.border,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.accent,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              const Text(
-                                'Grup: ',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  isHidden
-                                      ? '••••••'
-                                      : CurrencyFormatter.formatRupiah(
-                                          totalSharedBalance,
-                                        ),
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
+                        if (totalSharedBalance != 0)
+                          Text(
+                            'Grup: ${isHidden ? '••••••' : CurrencyFormatter.formatCompact(totalSharedBalance)}',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: AppTextStyles.tabular,
+                              color: AppColors.accent,
+                            ),
                           ),
-                        ),
+                        if (totalDebt == 0)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent.withValues(alpha: 0.22),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Text(
+                              'Bebas Hutang',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // 2. WEB-PARITY 4 CORE METRIC CARDS (Multi-Perspective Carousel)
-              SizedBox(
-                height: 122,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    _buildMetricCard(
-                      id: 'all',
-                      title: 'Kekayaan Bersih',
-                      value: totalNetWorth,
-                      subtitle: 'Kas + Investasi − Utang',
-                      badge: 'Semua',
-                      icon: Icons.account_balance_rounded,
-                      accentColor: AppColors.primary,
-                      isSelected: _assetPerspective == 'all',
-                      isHidden: isHidden,
-                      onTap: () => setState(() => _assetPerspective = 'all'),
+                    const SizedBox(height: 12),
+                    // Interactive 3-Perspective Breakdown Strip (Likuid / Investasi / Utang)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.1),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _buildCompactPerspectiveStat(
+                              label: 'Likuid',
+                              value: isHidden
+                                  ? '••••••'
+                                  : CurrencyFormatter.formatCompact(totalLiquid),
+                              dotColor: const Color(0xFF34D399),
+                              isSelected: _assetPerspective == 'liquid',
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                setState(() {
+                                  _assetPerspective =
+                                      _assetPerspective == 'liquid'
+                                      ? 'all'
+                                      : 'liquid';
+                                });
+                              },
+                            ),
+                          ),
+                          Container(
+                            width: 1,
+                            height: 26,
+                            color: Colors.white.withValues(alpha: 0.14),
+                          ),
+                          Expanded(
+                            child: _buildCompactPerspectiveStat(
+                              label: 'Portofolio',
+                              value: isHidden
+                                  ? '••••••'
+                                  : CurrencyFormatter.formatCompact(totalInvest),
+                              dotColor: const Color(0xFFA78BFA),
+                              isSelected: _assetPerspective == 'investment',
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                setState(() {
+                                  _assetPerspective =
+                                      _assetPerspective == 'investment'
+                                      ? 'all'
+                                      : 'investment';
+                                });
+                              },
+                            ),
+                          ),
+                          Container(
+                            width: 1,
+                            height: 26,
+                            color: Colors.white.withValues(alpha: 0.14),
+                          ),
+                          Expanded(
+                            child: _buildCompactPerspectiveStat(
+                              label: 'Utang',
+                              value: isHidden
+                                  ? '••••••'
+                                  : CurrencyFormatter.formatCompact(totalDebt),
+                              dotColor: const Color(0xFFF87171),
+                              isSelected: _assetPerspective == 'debt',
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                setState(() {
+                                  _assetPerspective =
+                                      _assetPerspective == 'debt'
+                                      ? 'all'
+                                      : 'debt';
+                                });
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(width: 10),
-                    _buildMetricCard(
-                      id: 'liquid',
-                      title: 'Dana Likuid',
-                      value: totalLiquid,
-                      subtitle: 'Kas, Bank & Dompet Digital',
-                      badge: 'Siap Pakai',
-                      icon: Icons.wallet_rounded,
-                      accentColor: const Color(0xFF10B981),
-                      isSelected: _assetPerspective == 'liquid',
-                      isHidden: isHidden,
-                      onTap: () => setState(() {
-                        _assetPerspective = _assetPerspective == 'liquid'
-                            ? 'all'
-                            : 'liquid';
-                      }),
-                    ),
-                    const SizedBox(width: 10),
-                    _buildMetricCard(
-                      id: 'investment',
-                      title: 'Portofolio Investasi',
-                      value: totalInvest,
-                      subtitle: 'Saham, Reksadana & Aset',
-                      badge: 'Investasi Aktif',
-                      icon: Icons.trending_up_rounded,
-                      accentColor: const Color(0xFF8B5CF6),
-                      isSelected: _assetPerspective == 'investment',
-                      isHidden: isHidden,
-                      onTap: () => setState(() {
-                        _assetPerspective = _assetPerspective == 'investment'
-                            ? 'all'
-                            : 'investment';
-                      }),
-                    ),
-                    const SizedBox(width: 10),
-                    _buildMetricCard(
-                      id: 'debt',
-                      title: 'Hutang & Kewajiban',
-                      value: totalDebt,
-                      subtitle: 'Kartu Kredit & Pinjaman',
-                      badge: totalDebt > 0 ? 'Perlu Dilunasi' : 'Bebas Hutang',
-                      icon: Icons.credit_card_rounded,
-                      accentColor: const Color(0xFFF43F5E),
-                      isSelected: _assetPerspective == 'debt',
-                      isHidden: isHidden,
-                      onTap: () => setState(() {
-                        _assetPerspective = _assetPerspective == 'debt'
-                            ? 'all'
-                            : 'debt';
-                      }),
-                    ),
+                    if (liquidPercent > 0 || investPercent > 0) ...[
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: SizedBox(
+                          height: 5,
+                          child: Row(
+                            children: [
+                              if (liquidPercent > 0)
+                                Expanded(
+                                  flex: liquidPercent.toInt().clamp(1, 100),
+                                  child: Container(
+                                    color: const Color(0xFF34D399),
+                                  ),
+                                ),
+                              if (investPercent > 0)
+                                Expanded(
+                                  flex: investPercent.toInt().clamp(1, 100),
+                                  child: Container(
+                                    color: const Color(0xFFA78BFA),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
 
               const SizedBox(height: 12),
-
-              // 3. WEALTH ALLOCATION PROGRESS BAR
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Alokasi Kekayaan',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: SizedBox(
-                        height: 8,
-                        child: Row(
-                          children: [
-                            if (liquidPercent > 0)
-                              Expanded(
-                                flex: liquidPercent.toInt().clamp(1, 100),
-                                child: Container(
-                                  color: const Color(0xFF10B981),
-                                ),
-                              ),
-                            if (investPercent > 0)
-                              Expanded(
-                                flex: investPercent.toInt().clamp(1, 100),
-                                child: Container(
-                                  color: const Color(0xFF8B5CF6),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 14,
-                      runSpacing: 4,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF10B981),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Dana Likuid: ${liquidPercent.toStringAsFixed(1)}%',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF8B5CF6),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Portofolio Investasi: ${investPercent.toStringAsFixed(1)}%',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 14),
 
               // 4. HORIZONTAL PILL SELECTOR (Semua, Pribadi, & Semua Grup Pengguna)
               SizedBox(
@@ -2499,103 +2428,70 @@ class _AccountsPageState extends State<AccountsPage> {
     );
   }
 
-  Widget _buildMetricCard({
-    required String id,
-    required String title,
-    required int value,
-    required String subtitle,
-    required String badge,
-    required IconData icon,
-    required Color accentColor,
+  Widget _buildCompactPerspectiveStat({
+    required String label,
+    required String value,
+    required Color dotColor,
     required bool isSelected,
-    required bool isHidden,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 215,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? accentColor.withValues(alpha: 0.08)
-              : Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: isSelected ? accentColor : AppColors.border,
-            width: isSelected ? 1.5 : 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: isSelected
-                  ? accentColor.withValues(alpha: 0.15)
-                  : Colors.black.withValues(alpha: 0.02),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 16, color: accentColor),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: isSelected ? accentColor : AppColors.textSecondary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    badge,
-                    style: TextStyle(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
-                      color: accentColor,
+    return Material(
+      color: isSelected
+          ? Colors.white.withValues(alpha: 0.14)
+          : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: dotColor,
+                      shape: BoxShape.circle,
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              isHidden ? '••••••' : CurrencyFormatter.formatRupiah(value),
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: isSelected ? accentColor : AppColors.textPrimary,
-                letterSpacing: -0.3,
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: isSelected
+                            ? Colors.white
+                            : AppColors.sageMuted,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            Text(
-              subtitle,
-              style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+              const SizedBox(height: 2),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.money(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

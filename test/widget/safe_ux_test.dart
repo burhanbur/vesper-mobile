@@ -125,7 +125,8 @@ void main() {
       final state = cachedFinanceState();
       seed(state);
       await tester.pumpWidget(host(state, const ReportsPage()));
-      expect(find.text('Rp 123'), findsAtLeastNWidgets(2));
+      expect(find.text('-Rp 123'), findsOneWidget);
+      expect(find.text('Rp 123'), findsAtLeastNWidgets(1));
       expect(find.text('Rp 456'), findsNothing);
       await tester.tap(find.byTooltip('Bulan sebelumnya'));
       await tester.pump();

@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
+import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../app/theme/app_colors.dart';
 import '../models/net_worth_assessment.dart';
@@ -21,18 +22,35 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
   DateTime? _date;
   Object? _session;
   int _request = 0;
+  bool _didInitialAutoLoad = false;
+
+  bool _canAutoLoad(AppState state) =>
+      !state.isOfflineMode &&
+      state.repository != null &&
+      !state.repository!.offline;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final session = AppStateScope.of(context).netWorthSessionKey;
+    final state = AppStateScope.of(context);
+    final session = state.netWorthSessionKey;
     if (_session != session) {
+      final isFirstMount = !_didInitialAutoLoad;
+      _didInitialAutoLoad = true;
       _session = session;
       ++_request;
       _data = null;
       _error = null;
       _loading = false;
       _date = null;
+      if (isFirstMount && _canAutoLoad(state)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _session != state.netWorthSessionKey) return;
+          if (_canAutoLoad(state) && !_loading && _data == null) {
+            _load();
+          }
+        });
+      }
     }
   }
 
@@ -73,31 +91,6 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
       default:
         return raw.replaceAll('_', ' ');
     }
-  }
-
-  static String _formatAmount(String? raw) {
-    if (raw == null) return 'Belum tersedia';
-    final trimmed = raw.trim();
-    if (trimmed.isEmpty) return 'Belum tersedia';
-
-    final isNegative = trimmed.startsWith('-');
-    final clean = isNegative ? trimmed.substring(1) : trimmed;
-    final parts = clean.split('.');
-    final intPart = parts[0];
-    final decPart = parts.length > 1 ? parts[1] : null;
-
-    final buffer = StringBuffer();
-    for (int i = 0; i < intPart.length; i++) {
-      if (i > 0 && (intPart.length - i) % 3 == 0) {
-        buffer.write('.');
-      }
-      buffer.write(intPart[i]);
-    }
-    final formattedInt = (isNegative ? '-' : '') + buffer.toString();
-    if (decPart != null && decPart.isNotEmpty) {
-      return '$formattedInt.$decPart';
-    }
-    return formattedInt;
   }
 
   static BigInt _parseCents(String? raw) {
@@ -144,7 +137,7 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
         ? '••••••'
         : data?.amounts[key] == null
         ? 'Belum tersedia'
-        : 'Rp ${_formatAmount(data!.amounts[key])}';
+        : CurrencyFormatter.formatCurrency(data!.amounts[key]);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -267,6 +260,9 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                                       _data = null;
                                       _error = null;
                                     });
+                                    if (_canAutoLoad(state)) {
+                                      _load();
+                                    }
                                   }
                                 },
                           icon: const Icon(
@@ -328,11 +324,16 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                           ),
                           onPressed: _loading
                               ? null
-                              : () => setState(() {
-                                  _date = null;
-                                  _data = null;
-                                  _error = null;
-                                }),
+                              : () {
+                                  setState(() {
+                                    _date = null;
+                                    _data = null;
+                                    _error = null;
+                                  });
+                                  if (_canAutoLoad(state)) {
+                                    _load();
+                                  }
+                                },
                           icon: const Icon(Icons.replay_rounded, size: 13),
                           label: const Text(
                             'Gunakan tanggal terbaru',
@@ -1159,7 +1160,9 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                             state.isBalanceHidden
                                 ? '••••••'
                                 : row.marketValue != null
-                                ? 'Rp ${_formatAmount(row.marketValue)}'
+                                ? CurrencyFormatter.formatCurrency(
+                                    row.marketValue,
+                                  )
                                 : 'Tidak dinilai',
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,

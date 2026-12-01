@@ -12,7 +12,6 @@ class AppToast {
   const AppToast._();
 
   static OverlayEntry? _activeEntry;
-  static Timer? _dismissTimer;
 
   /// Shows an error toast with crimson styling.
   static void showError(
@@ -37,7 +36,7 @@ class AppToast {
     );
   }
 
-  /// Shows a warning toast with amber styling.
+  /// Shows a warning toast with WCAG AA high-contrast amber styling.
   static void showWarning(
     BuildContext context,
     String message, {
@@ -51,7 +50,7 @@ class AppToast {
     );
   }
 
-  /// Shows an info toast with neutral dark styling.
+  /// Shows an info toast with deep emerald styling.
   static void showInfo(
     BuildContext context,
     String message, {
@@ -60,15 +59,21 @@ class AppToast {
     show(context, message: message, type: ToastType.info, duration: duration);
   }
 
-  /// Immediately dismisses any active toast.
+  /// Immediately dismisses any active toast without waiting for exit animation.
   static void dismiss() {
-    _dismissTimer?.cancel();
-    _dismissTimer = null;
-    if (_activeEntry != null) {
-      if (_activeEntry!.mounted) {
-        _activeEntry!.remove();
-      }
+    final entry = _activeEntry;
+    _activeEntry = null;
+    if (entry != null && entry.mounted) {
+      entry.remove();
+    }
+  }
+
+  static void _removeEntry(OverlayEntry entry) {
+    if (_activeEntry == entry) {
       _activeEntry = null;
+    }
+    if (entry.mounted) {
+      entry.remove();
     }
   }
 
@@ -99,27 +104,28 @@ class AppToast {
       return;
     }
 
-    final entry = OverlayEntry(
-      builder: (ctx) =>
-          _ToastOverlayWidget(message: message, type: type, onDismiss: dismiss),
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (ctx) => _ToastOverlayWidget(
+        message: message,
+        type: type,
+        duration: duration,
+        onDismissed: () => _removeEntry(entry),
+      ),
     );
 
     _activeEntry = entry;
     overlay.insert(entry);
-
-    _dismissTimer = Timer(duration, () {
-      dismiss();
-    });
   }
 
   static Color _bgColor(ToastType type) {
     switch (type) {
       case ToastType.error:
-        return const Color(0xFFDC2626); // Crimson red
+        return AppColors.expense;
       case ToastType.success:
-        return const Color(0xFF16A34A); // Emerald green
+        return AppColors.income;
       case ToastType.warning:
-        return const Color(0xFFD97706); // Amber
+        return AppColors.warning;
       case ToastType.info:
         return AppColors.primaryDark;
     }
@@ -129,12 +135,14 @@ class AppToast {
 class _ToastOverlayWidget extends StatefulWidget {
   final String message;
   final ToastType type;
-  final VoidCallback onDismiss;
+  final Duration duration;
+  final VoidCallback onDismissed;
 
   const _ToastOverlayWidget({
     required this.message,
     required this.type,
-    required this.onDismiss,
+    required this.duration,
+    required this.onDismissed,
   });
 
   @override
@@ -143,19 +151,22 @@ class _ToastOverlayWidget extends StatefulWidget {
 
 class _ToastOverlayWidgetState extends State<_ToastOverlayWidget>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<Offset> _offsetAnimation;
-  late Animation<double> _fadeAnimation;
+  late final AnimationController _controller;
+  late final Animation<Offset> _offsetAnimation;
+  late final Animation<double> _fadeAnimation;
+  Timer? _autoDismissTimer;
+  bool _dismissing = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 260),
+      duration: const Duration(milliseconds: 240),
+      reverseDuration: const Duration(milliseconds: 180),
     );
     _offsetAnimation = Tween<Offset>(
-      begin: const Offset(0, -0.6),
+      begin: const Offset(0, -0.55),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
     _fadeAnimation = CurvedAnimation(
@@ -163,32 +174,29 @@ class _ToastOverlayWidgetState extends State<_ToastOverlayWidget>
       curve: Curves.easeOut,
     );
     _controller.forward();
+    _autoDismissTimer = Timer(widget.duration, _dismissAnimated);
   }
 
   @override
   void dispose() {
+    _autoDismissTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
-  Future<void> _handleDismiss() async {
-    if (!mounted) return;
-    await _controller.reverse();
-    widget.onDismiss();
+  Future<void> _dismissAnimated() async {
+    if (_dismissing || !mounted) return;
+    _dismissing = true;
+    _autoDismissTimer?.cancel();
+    try {
+      await _controller.reverse();
+    } catch (_) {
+      // Ignore if disposed mid-animation.
+    }
+    widget.onDismissed();
   }
 
-  Color get _backgroundColor {
-    switch (widget.type) {
-      case ToastType.error:
-        return const Color(0xFFDC2626);
-      case ToastType.success:
-        return const Color(0xFF16A34A);
-      case ToastType.warning:
-        return const Color(0xFFD97706);
-      case ToastType.info:
-        return AppColors.primaryDark;
-    }
-  }
+  Color get _backgroundColor => AppToast._bgColor(widget.type);
 
   IconData get _icon {
     switch (widget.type) {
@@ -211,69 +219,74 @@ class _ToastOverlayWidgetState extends State<_ToastOverlayWidget>
       top: topPadding + 10,
       left: 16,
       right: 16,
-      child: SlideTransition(
-        position: _offsetAnimation,
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: Material(
-            color: Colors.transparent,
-            child: GestureDetector(
-              onTap: _handleDismiss,
-              onVerticalDragUpdate: (details) {
-                if (details.primaryDelta != null &&
-                    details.primaryDelta! < -4) {
-                  _handleDismiss();
-                }
-              },
-              child: Center(
-                child: Container(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _backgroundColor,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.22),
-                        blurRadius: 14,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(_icon, color: Colors.white, size: 22),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          widget.message,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.none,
-                          ),
-                          maxLines: 4,
-                          overflow: TextOverflow.ellipsis,
+      child: Semantics(
+        liveRegion: true,
+        container: true,
+        child: SlideTransition(
+          position: _offsetAnimation,
+          child: FadeTransition(
+            opacity: _fadeAnimation,
+            child: Material(
+              color: Colors.transparent,
+              child: GestureDetector(
+                onTap: _dismissAnimated,
+                onVerticalDragUpdate: (details) {
+                  if (details.primaryDelta != null &&
+                      details.primaryDelta! < -4) {
+                    _dismissAnimated();
+                  }
+                },
+                child: Center(
+                  child: Container(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _backgroundColor,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.2),
+                          blurRadius: 16,
+                          offset: const Offset(0, 6),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: _handleDismiss,
-                        behavior: HitTestBehavior.opaque,
-                        child: const Padding(
-                          padding: EdgeInsets.all(4),
-                          child: Icon(
-                            Icons.close_rounded,
-                            color: Colors.white70,
-                            size: 18,
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(_icon, color: Colors.white, size: 20),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            widget.message,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              height: 1.35,
+                              decoration: TextDecoration.none,
+                            ),
+                            maxLines: 4,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        GestureDetector(
+                          onTap: _dismissAnimated,
+                          behavior: HitTestBehavior.opaque,
+                          child: const Padding(
+                            padding: EdgeInsets.all(4),
+                            child: Icon(
+                              Icons.close_rounded,
+                              color: Colors.white70,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

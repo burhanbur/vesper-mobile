@@ -61,7 +61,6 @@ void main() {
         tester,
         snapshot()..['balance_basis'] = 'captured_recorded_ledger',
       );
-      await tester.tap(find.text('Muat penilaian'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Observasi historis pertama'), findsOneWidget);
       expect(find.textContaining('20 Okt 2026, 19:00 WIB'), findsOneWidget);
@@ -69,15 +68,15 @@ void main() {
         find.textContaining('Observasi ini masih parsial'),
         findsOneWidget,
       );
-      expect(find.textContaining('9.007.199.254.740.993.01'), findsOneWidget);
+      expect(find.textContaining('9.007.199.254.740.993,01'), findsOneWidget);
       expect(find.textContaining('IDR '), findsNothing);
       await tester.scrollUntilVisible(find.text('old'), 200);
       expect(find.textContaining('USANG'), findsOneWidget);
-      expect(find.text('Rp 12.34'), findsOneWidget);
+      expect(find.text('Rp 12,34'), findsOneWidget);
       state.toggleHideBalance();
       await tester.pumpAndSettle();
-      expect(find.textContaining('9.007.199.254.740.993.01'), findsNothing);
-      expect(find.text('Rp 12.34'), findsNothing);
+      expect(find.textContaining('9.007.199.254.740.993,01'), findsNothing);
+      expect(find.text('Rp 12,34'), findsNothing);
       await tester.scrollUntilVisible(
         find.textContaining('Subtotal diketahui:'),
         -200,
@@ -188,14 +187,13 @@ void main() {
       );
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Subtotal diketahui:'), findsNothing);
+      // Picking a date auto-loads assessment for that reference date.
+      expect(find.textContaining('Subtotal diketahui:'), findsOneWidget);
       expect(find.textContaining('Tanggal acuan:'), findsOneWidget);
       await tester.tap(find.text('Gunakan tanggal terbaru'));
       await tester.pumpAndSettle();
       expect(find.text('Tanggal acuan: terbaru'), findsOneWidget);
       expect(find.text('Gunakan tanggal terbaru'), findsNothing);
-      await tester.tap(find.text('Muat penilaian'));
-      await tester.pumpAndSettle();
       expect(find.textContaining('Subtotal diketahui:'), findsOneWidget);
     },
   );

@@ -68,6 +68,11 @@ void main() {
         expect(find.text('Kategori sudah dihapus'), findsOneWidget);
         if (status == 'rejected') {
           expect(find.text('Buang perubahan lokal'), findsOneWidget);
+          await tester.tap(find.text('Buang perubahan lokal'));
+          await tester.pumpAndSettle();
+          expect(find.text('Buang perubahan lokal?'), findsOneWidget);
+          await tester.tap(find.text('Batal'));
+          await tester.pumpAndSettle();
         }
         expect(state.pendingSyncCount, 1);
       }

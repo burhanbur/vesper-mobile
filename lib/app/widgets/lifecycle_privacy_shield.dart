@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
+
 /// Conceals application content while inactive. Not an authentication lock.
 class LifecyclePrivacyShield extends StatefulWidget {
   final Widget child;
@@ -48,9 +50,53 @@ class _LifecyclePrivacyShieldState extends State<LifecyclePrivacyShield>
       ),
       if (_concealed)
         Positioned.fill(
-          child: const ColoredBox(
-            color: Color(0xFFF7F8FA),
-            child: Center(child: Icon(Icons.shield_outlined, size: 48)),
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF07211C),
+                  AppColors.primaryDark,
+                  AppColors.primary,
+                ],
+              ),
+            ),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 76,
+                    height: 76,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.accent.withValues(alpha: 0.4),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.shield_outlined,
+                      size: 38,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'VESPER',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 3.5,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
     ],

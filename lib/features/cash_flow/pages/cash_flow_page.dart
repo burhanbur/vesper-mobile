@@ -1,8 +1,10 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../bills/pages/bills_page.dart';
@@ -599,7 +601,7 @@ class _CashFlowPageState extends State<CashFlowPage>
         if (result != null) ...[
           _buildHeroForecastCard(result, money, state),
           const SizedBox(height: 14),
-          _buildTrajectoryChart(result, money, state),
+          _buildTrajectoryChart(result, money, state, config),
           const SizedBox(height: 14),
         ],
         _buildScenarioHeader(context, config),
@@ -1413,10 +1415,34 @@ class _CashFlowPageState extends State<CashFlowPage>
     );
   }
 
+  String _formatAxisCompact(double value) {
+    final sign = value < 0 ? '-' : '';
+    final abs = value.abs();
+    if (abs >= 1000000000) {
+      final s = (abs / 1000000000)
+          .toStringAsFixed(1)
+          .replaceAll('.0', '')
+          .replaceAll('.', ',');
+      return '$sign${s}M';
+    }
+    if (abs >= 1000000) {
+      final s = (abs / 1000000)
+          .toStringAsFixed(1)
+          .replaceAll('.0', '')
+          .replaceAll('.', ',');
+      return '$sign${s}jt';
+    }
+    if (abs >= 1000) {
+      return '$sign${(abs / 1000).toStringAsFixed(0)}rb';
+    }
+    return '$sign${abs.toStringAsFixed(0)}';
+  }
+
   Widget _buildTrajectoryChart(
     CashFlowForecast r,
     String Function(BigInt) money,
     AppState state,
+    Map<String, dynamic> config,
   ) {
     if (state.isBalanceHidden) {
       return Container(
@@ -1467,8 +1493,17 @@ class _CashFlowPageState extends State<CashFlowPage>
     final yRange = maxY - minY;
     final chartMinY = minY - (yRange * 0.15);
     final chartMaxY = maxY + (yRange * 0.15);
-    final isDeficit = r.closing < BigInt.zero;
-    final lineColor = isDeficit ? AppColors.expense : AppColors.primary;
+    final isEndDeficit = r.closing < BigInt.zero;
+    final hasMidPeriodDip = !isEndDeficit && r.minimum < BigInt.zero;
+    final lineColor = isEndDeficit
+        ? AppColors.expense
+        : hasMidPeriodDip
+        ? AppColors.warning
+        : AppColors.primary;
+    final currentDays = config['days'] as int? ?? r.days.length;
+    final lastIndex = r.days.length - 1;
+    final midIndex = lastIndex ~/ 2;
+    final tickIndices = <int>{0, if (lastIndex >= 2) midIndex, lastIndex};
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 14, 16, 12),
@@ -1487,55 +1522,117 @@ class _CashFlowPageState extends State<CashFlowPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: lineColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(Icons.show_chart_rounded, size: 16, color: lineColor),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: lineColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      Icons.show_chart_rounded,
+                      size: 16,
+                      color: lineColor,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Tren Proyeksi Saldo',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              const Text(
-                'Tren Proyeksi Saldo',
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  '${r.days.length} Hari',
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+              if (hasMidPeriodDip)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.warningLight,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    'Sempat defisit',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.warning,
+                    ),
                   ),
                 ),
-              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          // Quick inline horizon selector (7 | 30 | 60 | 90 Hari)
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final d in const [7, 30, 60, 90])
+                InkWell(
+                  key: ValueKey('cash_flow_horizon_$d'),
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () {
+                    final active = controller;
+                    if (active == null || d == currentDays) return;
+                    HapticFeedback.selectionClick();
+                    active.save({...config, 'days': d});
+                    setState(() {});
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: currentDays == d
+                          ? AppColors.primary
+                          : AppColors.surfaceVariant,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '$d Hari',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: currentDays == d
+                            ? Colors.white
+                            : AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 12),
           SizedBox(
-            height: 150,
+            height: 168,
             child: LineChart(
               LineChartData(
                 minY: chartMinY,
                 maxY: chartMaxY,
                 minX: 0,
-                maxX: (r.days.length - 1).toDouble().clamp(1, double.infinity),
+                maxX: lastIndex.toDouble().clamp(1, double.infinity),
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: false,
+                  horizontalInterval: ((chartMaxY - chartMinY) / 3).clamp(
+                    1,
+                    double.infinity,
+                  ),
                   getDrawingHorizontalLine: (_) => FlLine(
                     color: AppColors.border.withValues(alpha: 0.5),
                     strokeWidth: 1,
@@ -1543,23 +1640,54 @@ class _CashFlowPageState extends State<CashFlowPage>
                   ),
                 ),
                 titlesData: FlTitlesData(
-                  leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 44,
+                      interval: ((chartMaxY - chartMinY) / 3).clamp(
+                        1,
+                        double.infinity,
+                      ),
+                      getTitlesWidget: (value, meta) {
+                        if (value == meta.max || value == meta.min) {
+                          return const SizedBox.shrink();
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 4),
+                          child: Text(
+                            _formatAxisCompact(value),
+                            textAlign: TextAlign.right,
+                            style: AppTextStyles.money(
+                              fontSize: 9.5,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 22,
-                      interval: (r.days.length / 3).clamp(1, double.infinity),
+                      interval: 1,
                       getTitlesWidget: (value, meta) {
-                        final idx = value.toInt();
-                        if (idx < 0 || idx >= r.days.length) {
+                        final idx = value.round();
+                        if (!tickIndices.contains(idx) ||
+                            idx < 0 ||
+                            idx >= r.days.length) {
                           return const SizedBox.shrink();
                         }
                         final date = r.days[idx].date;
                         final label = DateFormatter.calendarDayMonth(date);
                         return Padding(
-                          padding: const EdgeInsets.only(top: 4),
+                          padding: const EdgeInsets.only(top: 5),
                           child: Text(
                             label,
                             style: const TextStyle(
@@ -1577,6 +1705,8 @@ class _CashFlowPageState extends State<CashFlowPage>
                 lineTouchData: LineTouchData(
                   enabled: true,
                   touchTooltipData: LineTouchTooltipData(
+                    fitInsideHorizontally: true,
+                    fitInsideVertically: true,
                     getTooltipColor: (_) => AppColors.primaryDark,
                     tooltipRoundedRadius: 8,
                     getTooltipItems: (touchedSpots) {
@@ -1600,9 +1730,23 @@ class _CashFlowPageState extends State<CashFlowPage>
                         horizontalLines: [
                           HorizontalLine(
                             y: 0,
-                            color: AppColors.expense.withValues(alpha: 0.5),
-                            strokeWidth: 1.2,
+                            color: AppColors.expense.withValues(alpha: 0.65),
+                            strokeWidth: 1.3,
                             dashArray: [4, 4],
+                            label: HorizontalLineLabel(
+                              show: true,
+                              alignment: Alignment.topRight,
+                              padding: const EdgeInsets.only(
+                                right: 4,
+                                bottom: 2,
+                              ),
+                              style: const TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.expense,
+                              ),
+                              labelResolver: (_) => 'Rp 0',
+                            ),
                           ),
                         ],
                       )
@@ -1619,11 +1763,11 @@ class _CashFlowPageState extends State<CashFlowPage>
                       show: r.days.length <= 14,
                       getDotPainter: (spot, percent, bar, index) =>
                           FlDotCirclePainter(
-                        radius: 3,
-                        color: lineColor,
-                        strokeWidth: 1.5,
-                        strokeColor: Colors.white,
-                      ),
+                            radius: 3,
+                            color: spot.y < 0 ? AppColors.expense : lineColor,
+                            strokeWidth: 1.5,
+                            strokeColor: Colors.white,
+                          ),
                     ),
                     belowBarData: BarAreaData(
                       show: true,

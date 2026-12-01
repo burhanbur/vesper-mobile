@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
+import '../../../core/utils/error_formatter.dart';
+import '../../../core/widgets/app_bottom_sheet_scaffold.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/currency_amount_input.dart';
+import '../../../core/widgets/nominal_quick_keys.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../models/account.dart';
 import '../models/credit_card_summary.dart';
@@ -36,112 +41,51 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Material(
-        color: Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        clipBehavior: Clip.antiAlias,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(ctx).viewInsets.bottom,
+      builder: (ctx) => AppBottomSheetScaffold(
+        title: 'Ubah Limit Kartu',
+        subtitle: account.name,
+        footer: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Batal'),
+              ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    margin: const EdgeInsets.only(top: 12, bottom: 8),
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 6, 16, 12),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.credit_card_rounded,
-                          color: AppColors.primary,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      const Expanded(
-                        child: Text(
-                          'Ubah Limit Kartu',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 20),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        onPressed: () => Navigator.pop(ctx),
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(height: 1, color: AppColors.border),
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: TextField(
-                    controller: controller,
-                    inputFormatters: const [CurrencyAmountInput()],
-                    keyboardType: TextInputType.number,
-                    autofocus: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Limit kartu (Rp)',
-                      prefixText: 'Rp ',
-                      hintText: '9.000.000',
-                      helperText: 'Kosongkan jika tidak ingin melacak limit.',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    border: Border(top: BorderSide(color: AppColors.border)),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          child: const Text('Batal'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: () => Navigator.pop(ctx, controller.text),
-                          child: const Text('Simpan'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: FilledButton(
+                onPressed: () {
+                  HapticFeedback.mediumImpact();
+                  Navigator.pop(ctx, controller.text);
+                },
+                child: const Text('Simpan'),
+              ),
             ),
-          ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: controller,
+              inputFormatters: const [CurrencyAmountInput()],
+              keyboardType: TextInputType.number,
+              autofocus: true,
+              decoration: const InputDecoration(
+                labelText: 'Limit kartu (Rp)',
+                prefixText: 'Rp ',
+                hintText: '9.000.000',
+                helperText: 'Kosongkan jika tidak ingin melacak limit.',
+              ),
+            ),
+            NominalQuickKeys(
+              controller: controller,
+              mode: NominalFormatMode.currencyAmountInput,
+              keyPrefix: 'credit_limit',
+            ),
+          ],
         ),
       ),
     );
@@ -154,10 +98,48 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
         creditLimitInput(CurrencyAmountInput.toDecimal(result)),
       );
     } catch (error) {
-      if (mounted) AppToast.showError(context, '$error');
+      if (mounted) AppToast.showError(context, formatUserError(error));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  void _showCreditCardGuide() {
+    HapticFeedback.selectionClick();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => AppBottomSheetScaffold(
+        title: 'Panduan Kartu Kredit',
+        subtitle: 'Cara kerja pencatatan kartu kredit di Vesper',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildGuideRow(
+              Icons.shopping_bag_outlined,
+              'Belanja: Pilih kartu ini saat mencatat transaksi pengeluaran.',
+            ),
+            const SizedBox(height: 10),
+            _buildGuideRow(
+              Icons.swap_horiz_rounded,
+              'Bayar Tagihan: Transfer saldo dari rekening bank fisik ke kartu ini.',
+            ),
+            const SizedBox(height: 10),
+            _buildGuideRow(
+              Icons.verified_user_outlined,
+              'Pencatatan ini tidak melakukan debet otomatis ke bank penerbit.',
+            ),
+            const SizedBox(height: 10),
+            _buildGuideRow(
+              Icons.info_outline_rounded,
+              'Kelebihan bayar bukan kas likuid dan tidak menambah limit penerbit.',
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildMetricTile({
@@ -200,7 +182,7 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: TextStyle(
+                  style: AppTextStyles.money(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: color,
@@ -324,25 +306,47 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                         ),
                       ],
                     ),
-                    if (hasLimit)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: barColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          '$percentStr% terpakai',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: barColor,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (hasLimit)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: barColor.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              '$percentStr% terpakai',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: AppTextStyles.tabular,
+                                color: barColor,
+                              ),
+                            ),
                           ),
+                        const SizedBox(width: 4),
+                        IconButton(
+                          tooltip: 'Panduan Kartu Kredit',
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 30,
+                            minHeight: 30,
+                          ),
+                          icon: const Icon(
+                            Icons.help_outline_rounded,
+                            size: 18,
+                            color: AppColors.textSecondary,
+                          ),
+                          onPressed: _showCreditCardGuide,
                         ),
-                      ),
+                      ],
+                    ),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -535,61 +539,6 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                         onPressed: _saving ? null : _editLimit,
                       ),
                   ],
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // 2. Panduan & Edukasi Card
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceVariant.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Row(
-                  children: [
-                    Icon(
-                      Icons.lightbulb_outline_rounded,
-                      size: 16,
-                      color: AppColors.primary,
-                    ),
-                    SizedBox(width: 8),
-                    Text(
-                      'Panduan Kartu Kredit',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                _buildGuideRow(
-                  Icons.shopping_bag_outlined,
-                  'Belanja: Pilih kartu ini saat mencatat transaksi pengeluaran.',
-                ),
-                const SizedBox(height: 6),
-                _buildGuideRow(
-                  Icons.swap_horiz_rounded,
-                  'Bayar Tagihan: Transfer saldo dari rekening bank fisik ke kartu ini.',
-                ),
-                const SizedBox(height: 6),
-                _buildGuideRow(
-                  Icons.verified_user_outlined,
-                  'Pencatatan ini tidak melakukan debet otomatis ke bank penerbit.',
-                ),
-                const SizedBox(height: 6),
-                _buildGuideRow(
-                  Icons.info_outline_rounded,
-                  'Kelebihan bayar bukan kas likuid dan tidak menambah limit penerbit.',
                 ),
               ],
             ),

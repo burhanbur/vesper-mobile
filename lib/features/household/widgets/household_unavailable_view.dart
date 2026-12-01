@@ -144,7 +144,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
     });
     try {
       if (repo == null || state.isOfflineMode) {
-        throw StateError('Koneksi online diperlukan.');
+        throw const ApiFailure('Koneksi online diperlukan.');
       }
       final service = CollaborationRepository(repo.client);
       final data = await service.read(group, period, contributionPage);
@@ -170,8 +170,12 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
       });
     } catch (error) {
       if (mounted && token == _collabToken) {
+        final raw = error is ApiFailure ? error.message : '$error';
         setState(() {
-          _collabError = '$error';
+          _collabError = raw.replaceFirst(
+            RegExp(r'^(ApiFailure|Bad state|StateError|Exception):\s*'),
+            '',
+          );
         });
       }
     } finally {
@@ -536,9 +540,14 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                       child: Text(
                         state.isBalanceHidden
                             ? '••••••'
-                            : totalSharedBalance > 0
-                                ? CurrencyFormatter.formatRupiah(totalSharedBalance)
-                                : 'Rp —',
+                            : totalSharedBalance < 0
+                            ? CurrencyFormatter.formatRupiah(
+                                totalSharedBalance,
+                                withSign: true,
+                              )
+                            : CurrencyFormatter.formatRupiah(
+                                totalSharedBalance,
+                              ),
                         style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w900,
@@ -1634,25 +1643,26 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                       ),
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.incomeLight,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Text(
-                      'ONLINE',
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.income,
-                        letterSpacing: 0.5,
+                  if (state.isOfflineMode)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.warningLight,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Text(
+                        'OFFLINE',
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.warning,
+                          letterSpacing: 0.5,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
               const SizedBox(height: 6),
@@ -1853,7 +1863,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   ),
                   const SizedBox(width: 8),
                   const Text(
-                    'Kontribusi bulanan (halaman ini)',
+                    'Kontribusi Bulanan',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -1949,10 +1959,10 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                               ),
                               foregroundColor: AppColors.primary,
                             ),
-                            onPressed: () => _tabController.animateTo(2),
+                            onPressed: () => _tabController.animateTo(3),
                             icon: const Icon(Icons.link_rounded, size: 14),
                             label: const Text(
-                              'Atur Pemetaan di Kelola',
+                              'Atur Pemetaan Kategori',
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,

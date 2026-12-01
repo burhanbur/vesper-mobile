@@ -403,6 +403,49 @@ class _LoginPageState extends State<LoginPage>
                 ),
               ],
             ),
+            TextButton(
+              onPressed: () {
+                showDialog<void>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    title: const Text(
+                      'Lupa Kata Sandi?',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    content: const Text(
+                      'Hubungi administrator server Vesper Anda atau buka halaman reset kata sandi pada portal web Vesper untuk mengatur ulang akses akun.',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: AppColors.textSecondary,
+                        height: 1.45,
+                      ),
+                    ),
+                    actions: [
+                      FilledButton(
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        child: const Text('Mengerti'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text(
+                'Lupa kata sandi?',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -585,43 +628,55 @@ class _LoginPageState extends State<LoginPage>
           ),
         ),
         const SizedBox(height: 6),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: hasError ? AppColors.expense : AppColors.border,
-              width: hasError ? 1.4 : 1,
+        TextField(
+          controller: controller,
+          keyboardType: keyboardType,
+          textCapitalization: textCapitalization,
+          textInputAction: textInputAction,
+          autofillHints: autofillHints,
+          inputFormatters: inputFormatters,
+          obscureText: obscureText,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: const TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 13,
             ),
-          ),
-          child: TextField(
-            controller: controller,
-            keyboardType: keyboardType,
-            textCapitalization: textCapitalization,
-            textInputAction: textInputAction,
-            autofillHints: autofillHints,
-            inputFormatters: inputFormatters,
-            obscureText: obscureText,
-            onChanged: onChanged,
-            onSubmitted: onSubmitted,
-            style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: const TextStyle(
-                color: AppColors.textMuted,
-                fontSize: 13,
+            filled: true,
+            fillColor: Colors.white,
+            prefixIcon: Icon(
+              icon,
+              color: hasError ? AppColors.expense : AppColors.textSecondary,
+              size: 20,
+            ),
+            suffixIcon: suffixIcon,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(
+                color: hasError ? AppColors.expense : AppColors.border,
+                width: hasError ? 1.4 : 1,
               ),
-              prefixIcon: Icon(
-                icon,
-                color: hasError ? AppColors.expense : AppColors.textSecondary,
-                size: 20,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(
+                color: hasError ? AppColors.expense : AppColors.border,
+                width: hasError ? 1.4 : 1,
               ),
-              suffixIcon: suffixIcon,
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 14,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(
+                color: hasError ? AppColors.expense : AppColors.primary,
+                width: 1.6,
               ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 14,
             ),
           ),
         ),

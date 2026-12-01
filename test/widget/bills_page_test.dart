@@ -64,7 +64,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Riwayat pembayaran / dilewati').last);
       await tester.pumpAndSettle();
-      expect(find.textContaining('PAID'), findsOneWidget);
+      expect(find.textContaining('Lunas'), findsOneWidget);
+      expect(find.text('PAID'), findsNothing);
       expect(find.text('Catat pembayaran'), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -297,6 +298,82 @@ void main() {
             .where((t) => t['description'] == 'Biaya admin: Rent'),
         hasLength(1),
       );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'hero separates expense and income bills and existing expense bill can edit admin fee',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1000, 2200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final store = LocalStore(sqlite3.openInMemory());
+      final source = FinanceRepository(ApiClient(), store, 'owner')
+        ..offline = true;
+      seedBills(source);
+      source.atomic(() {
+        final existing = source.row('bill_schedules', billId)!;
+        source.entities['bill_schedules'][billId] = {
+          ...existing,
+          'frequency': 'ONCE',
+          'amount': '100000.00',
+          'admin_fee': '2500.00',
+        };
+        const incomeBillId = '00000000-0000-4000-8000-000000000099';
+        source.entities['bill_schedules'][incomeBillId] = {
+          ...existing,
+          'id': incomeBillId,
+          'title': 'Gaji Bulanan',
+          'transaction_type': 'INCOME',
+          'category_id': null,
+          'frequency': 'ONCE',
+          'amount': '5000000.00',
+          'admin_fee': '0.00',
+        };
+      });
+      final state = AppState(repository: source)..currentUserId = 'owner';
+      state.toggleOfflineMode();
+      addTearDown(() {
+        state.dispose();
+        store.close();
+      });
+
+      await tester.pumpWidget(
+        AppStateScope(
+          state: state,
+          child: const MaterialApp(home: BillsPage()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Hero shows only EXPENSE total (Rp 100.000), not EXPENSE + INCOME (Rp 5.100.000)
+      expect(find.text('Rp 5.100.000'), findsNothing);
+      expect(find.text('Pemasukan terjadwal: Rp 5.000.000'), findsOneWidget);
+      expect(find.text('Tagihan Aktif'), findsOneWidget);
+      expect(find.text('Kejadian Aktif'), findsNothing);
+
+      // Open schedule editor for Rent (EXPENSE bill) to edit admin fee.
+      // Because 'Gaji Bulanan' sorts alphabetically before 'Rent' on the same day,
+      // check the first card (INCOME) does NOT expose admin fee, then edit Rent (.last).
+      await tester.tap(find.byTooltip('Kelola jadwal').first);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('bill_admin_fee_input')), findsNothing);
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Kelola jadwal').last);
+      await tester.pumpAndSettle();
+
+      final feeInput = find.byKey(const ValueKey('bill_admin_fee_input'));
+      expect(feeInput, findsOneWidget);
+      expect(tester.widget<TextField>(feeInput).controller!.text, '2.500');
+      await tester.tap(find.text('Rp 6.500'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FilledButton).last);
+      await tester.pumpAndSettle();
+
+      expect(source.row('bill_schedules', billId)!['admin_fee'], '6500.00');
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },

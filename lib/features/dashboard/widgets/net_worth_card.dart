@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../accounts/pages/accounts_page.dart';
 import '../models/dashboard_balance_view.dart';
@@ -20,30 +22,40 @@ class NetWorthCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      child: GestureDetector(
-        onTap: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute<void>(builder: (_) => const AccountsPage())),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: const LinearGradient(
-              colors: [
-                AppColors.primaryGradientStart,
-                AppColors.primaryGradientEnd,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.25),
+              blurRadius: 16,
+              offset: const Offset(0, 8),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.25),
-                blurRadius: 16,
-                offset: const Offset(0, 8),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(24),
+          clipBehavior: Clip.antiAlias,
+          child: Ink(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.primaryGradientStart,
+                  AppColors.primaryGradientEnd,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-            ],
-          ),
-          child: Stack(
+            ),
+            child: InkWell(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const AccountsPage()),
+                );
+              },
+              child: Stack(
             children: [
               // Decorative background circles
               Positioned(
@@ -135,12 +147,48 @@ class NetWorthCard extends StatelessWidget {
                               ),
                             ],
                           ),
-                          Text(
-                            view.description,
-                            style: const TextStyle(
-                              color: AppColors.sageMuted,
-                              fontSize: 11,
-                            ),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                view.description,
+                                style: const TextStyle(
+                                  color: AppColors.sageMuted,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2.5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'Akun',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    SizedBox(width: 1),
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 13,
+                                      color: Colors.white70,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -160,12 +208,7 @@ class NetWorthCard extends StatelessWidget {
                             isHidden
                                 ? 'Rp •••••••••'
                                 : CurrencyFormatter.formatRupiah(balance),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 26,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.5,
-                            ),
+                            style: AppTextStyles.heroMoney(fontSize: 26),
                           ),
                         ],
                       ),
@@ -235,7 +278,7 @@ class NetWorthCard extends StatelessWidget {
                                             ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: AppTextStyles.money(
                                         color: Colors.white,
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
@@ -298,7 +341,7 @@ class NetWorthCard extends StatelessWidget {
                                             ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: AppTextStyles.money(
                                         color: Colors.white,
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
@@ -363,7 +406,7 @@ class NetWorthCard extends StatelessWidget {
                                     netSavings,
                                     withSign: true,
                                   ),
-                            style: TextStyle(
+                            style: AppTextStyles.money(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
                               color: isDeficit
@@ -378,6 +421,8 @@ class NetWorthCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+            ),
           ),
         ),
       ),

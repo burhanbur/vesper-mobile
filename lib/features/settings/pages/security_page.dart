@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
@@ -352,7 +353,9 @@ class _SecurityPageState extends State<SecurityPage> {
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Kunci aplikasi memakai keamanan perangkat. Pada browser, kunci ini tidak tersedia dan data lokal tidak terenkripsi. Gunakan profil browser pribadi pada perangkat tepercaya.',
+                    kIsWeb
+                        ? 'Kunci aplikasi memakai keamanan perangkat. Pada browser, kunci ini tidak tersedia dan data lokal tidak terenkripsi. Gunakan profil browser pribadi pada perangkat tepercaya.'
+                        : 'Kunci aplikasi memakai biometrik atau PIN perangkat Anda. Data keuangan disimpan aman di penyimpanan lokal terenkripsi.',
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.45,

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../core/constants/app_assets.dart';
 import '../../core/security/app_lock_controller.dart';
+import '../theme/app_colors.dart';
 
 /// PopScope needs a ModalRoute ancestor. The visual gate sits above Navigator,
 /// so register a pop guard on every root route, including dialogs and sheets.
@@ -133,53 +136,235 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
           if (blocked)
             PopScope(
               canPop: false,
-              child: Scaffold(
-                body: SafeArea(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.lock_outline, size: 48),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Vesper terkunci',
-                            style: TextStyle(fontSize: 24),
+              child: AnnotatedRegion<SystemUiOverlayStyle>(
+                value: SystemUiOverlayStyle.light,
+                child: Scaffold(
+                  backgroundColor: AppColors.primaryDark,
+                  body: Container(
+                    width: double.infinity,
+                    height: double.infinity,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFF07211C),
+                          AppColors.primaryDark,
+                          AppColors.primary,
+                          Color(0xFF134C3F),
+                        ],
+                        stops: [0.0, 0.35, 0.75, 1.0],
+                      ),
+                    ),
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          top: -70,
+                          right: -70,
+                          child: IgnorePointer(
+                            child: Container(
+                              width: 240,
+                              height: 240,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: AppColors.accent.withValues(alpha: 0.1),
+                              ),
+                            ),
                           ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Buka dengan keamanan perangkat Anda.',
-                            textAlign: TextAlign.center,
-                          ),
-                          if (lock.error != null)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              child: Semantics(
-                                liveRegion: true,
-                                child: Text(
-                                  lock.error!,
-                                  textAlign: TextAlign.center,
+                        ),
+                        Positioned(
+                          bottom: -90,
+                          left: -90,
+                          child: IgnorePointer(
+                            child: Container(
+                              width: 280,
+                              height: 280,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: AppColors.primaryLight.withValues(
+                                  alpha: 0.24,
                                 ),
                               ),
                             ),
-                          const SizedBox(height: 16),
-                          if (lock.busy || (!lock.loaded && lock.error == null))
-                            const CircularProgressIndicator(
-                              semanticsLabel: 'Memverifikasi keamanan',
-                            )
-                          else
-                            FilledButton.icon(
-                              onPressed: lock.loaded
-                                  ? lock.unlock
-                                  : lock.initialize,
-                              icon: const Icon(Icons.fingerprint),
-                              label: Text(
-                                lock.loaded ? 'Buka aplikasi' : 'Coba lagi',
+                          ),
+                        ),
+                        SafeArea(
+                          child: Center(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 28,
+                                vertical: 24,
+                              ),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 360,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 84,
+                                      height: 84,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primary,
+                                        borderRadius: BorderRadius.circular(24),
+                                        border: Border.all(
+                                          color: AppColors.accent.withValues(
+                                            alpha: 0.45,
+                                          ),
+                                          width: 1.8,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: AppColors.accent.withValues(
+                                              alpha: 0.24,
+                                            ),
+                                            blurRadius: 28,
+                                            offset: const Offset(0, 8),
+                                          ),
+                                        ],
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(22),
+                                        child: Image.asset(
+                                          AppAssets.logoBg,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) =>
+                                              const Center(
+                                                child: Icon(
+                                                  Icons.lock_outline_rounded,
+                                                  size: 38,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 24),
+                                    const Text(
+                                      'Vesper terkunci',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white,
+                                        letterSpacing: -0.4,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    const Text(
+                                      'Buka dengan keamanan perangkat Anda.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColors.sageMuted,
+                                        height: 1.45,
+                                      ),
+                                    ),
+                                    if (lock.error != null)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 18),
+                                        child: Semantics(
+                                          liveRegion: true,
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 14,
+                                              vertical: 10,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: const Color(
+                                                0xFFEF4444,
+                                              ).withValues(alpha: 0.18),
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                              border: Border.all(
+                                                color: const Color(
+                                                  0xFFFCA5A5,
+                                                ).withValues(alpha: 0.45),
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(
+                                                  Icons.error_outline_rounded,
+                                                  color: Color(0xFFFCA5A5),
+                                                  size: 18,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Flexible(
+                                                  child: Text(
+                                                    lock.error!,
+                                                    textAlign: TextAlign.center,
+                                                    style: const TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 13,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      height: 1.35,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    const SizedBox(height: 28),
+                                    if (lock.busy ||
+                                        (!lock.loaded && lock.error == null))
+                                      const CircularProgressIndicator(
+                                        color: AppColors.accent,
+                                        semanticsLabel:
+                                            'Memverifikasi keamanan',
+                                      )
+                                    else
+                                      SizedBox(
+                                        width: double.infinity,
+                                        child: FilledButton.icon(
+                                          style: FilledButton.styleFrom(
+                                            backgroundColor: Colors.white,
+                                            foregroundColor:
+                                                AppColors.primaryDark,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 24,
+                                              vertical: 15,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                            ),
+                                          ),
+                                          onPressed: () {
+                                            HapticFeedback.selectionClick();
+                                            if (lock.loaded) {
+                                              lock.unlock();
+                                            } else {
+                                              lock.initialize();
+                                            }
+                                          },
+                                          icon: const Icon(
+                                            Icons.lock_open_rounded,
+                                            size: 20,
+                                          ),
+                                          label: Text(
+                                            lock.loaded
+                                                ? 'Buka aplikasi'
+                                                : 'Coba lagi',
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 15,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
-                        ],
-                      ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

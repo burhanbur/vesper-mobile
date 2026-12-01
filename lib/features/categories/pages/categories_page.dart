@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/utils/string_formatter.dart';
+import '../../../core/widgets/app_confirm_dialog.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../models/category.dart';
 
 class CategoriesPage extends StatefulWidget {
@@ -41,6 +44,7 @@ class _CategoriesPageState extends State<CategoriesPage>
             : CategoryType.income);
     IconData selectedIcon = existing?.icon ?? Category.availableIcons.first;
     Color selectedColor = existing?.color ?? Category.availableColors.first;
+    String? nameError;
 
     showModalBottomSheet<void>(
       context: context,
@@ -267,10 +271,11 @@ class _CategoriesPageState extends State<CategoriesPage>
                       autofocus: existing == null,
                       textCapitalization: TextCapitalization.words,
                       inputFormatters: const [CapitalizeWordsInputFormatter()],
-                      onChanged: (_) => setModalState(() {}),
+                      onChanged: (_) => setModalState(() => nameError = null),
                       decoration: InputDecoration(
                         labelText: 'Nama Kategori',
                         hintText: 'Contoh: Kopi & Cafe, Langganan Streaming',
+                        errorText: nameError,
                         filled: true,
                         fillColor: AppColors.surfaceVariant,
                         border: OutlineInputBorder(
@@ -340,38 +345,42 @@ class _CategoriesPageState extends State<CategoriesPage>
                     ),
                     const SizedBox(height: 8),
                     SizedBox(
-                      height: 120,
-                      child: GridView.builder(
-                        itemCount: Category.availableIcons.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 6,
-                              mainAxisSpacing: 8,
-                              crossAxisSpacing: 8,
-                            ),
-                        itemBuilder: (context, i) {
-                          final icon = Category.availableIcons[i];
-                          final isSel = selectedIcon == icon;
-                          return GestureDetector(
-                            onTap: () =>
-                                setModalState(() => selectedIcon = icon),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: isSel
-                                    ? selectedColor
-                                    : AppColors.surfaceVariant,
-                                borderRadius: BorderRadius.circular(12),
+                      height: 164,
+                      child: Scrollbar(
+                        thumbVisibility: true,
+                        child: GridView.builder(
+                          itemCount: Category.availableIcons.length,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 6,
+                                mainAxisSpacing: 8,
+                                crossAxisSpacing: 8,
                               ),
-                              child: Icon(
-                                icon,
-                                size: 20,
-                                color: isSel
-                                    ? Colors.white
-                                    : AppColors.textPrimary,
+                          itemBuilder: (context, i) {
+                            final icon = Category.availableIcons[i];
+                            final isSel = selectedIcon == icon;
+                            return Material(
+                              color: isSel
+                                  ? selectedColor
+                                  : AppColors.surfaceVariant,
+                              borderRadius: BorderRadius.circular(12),
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onTap: () {
+                                  HapticFeedback.selectionClick();
+                                  setModalState(() => selectedIcon = icon);
+                                },
+                                child: Icon(
+                                  icon,
+                                  size: 20,
+                                  color: isSel
+                                      ? Colors.white
+                                      : AppColors.textPrimary,
+                                ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -380,8 +389,14 @@ class _CategoriesPageState extends State<CategoriesPage>
                     ElevatedButton(
                       onPressed: () {
                         final rawName = nameController.text.trim();
-                        if (rawName.isEmpty) return;
+                        if (rawName.isEmpty) {
+                          setModalState(
+                            () => nameError = 'Nama kategori wajib diisi.',
+                          );
+                          return;
+                        }
                         final name = StringFormatter.capitalizeWords(rawName);
+                        HapticFeedback.mediumImpact();
 
                         if (existing != null) {
                           state.updateCategory(
@@ -400,16 +415,11 @@ class _CategoriesPageState extends State<CategoriesPage>
                         }
 
                         Navigator.of(ctx).pop();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            behavior: SnackBarBehavior.floating,
-                            backgroundColor: AppColors.primary,
-                            content: Text(
-                              existing != null
-                                  ? 'Kategori "$name" berhasil diperbarui!'
-                                  : 'Kategori "$name" berhasil ditambahkan!',
-                            ),
-                          ),
+                        AppToast.showSuccess(
+                          context,
+                          existing != null
+                              ? 'Kategori "$name" berhasil diperbarui!'
+                              : 'Kategori "$name" berhasil ditambahkan!',
                         );
                       },
                       style: ElevatedButton.styleFrom(
@@ -440,55 +450,31 @@ class _CategoriesPageState extends State<CategoriesPage>
     );
   }
 
-  void _handleDeleteCategory(Category cat, AppState state) {
+  Future<void> _handleDeleteCategory(Category cat, AppState state) async {
     if (cat.isDefault) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.warning,
-          content: Text('Kategori bawaan sistem tidak dapat dihapus.'),
-        ),
+      AppToast.showWarning(
+        context,
+        'Kategori bawaan sistem tidak dapat dihapus.',
       );
       return;
     }
 
-    showDialog<void>(
-      context: context,
-      builder: (dialogCtx) => AlertDialog(
-        title: Text('Hapus "${cat.name}"?'),
-        content: const Text(
+    final confirmed = await AppConfirmDialog.showDestructive(
+      context,
+      title: 'Hapus "${cat.name}"?',
+      message:
           'Kategori ini akan dihapus dari daftar pilihan. Transaksi lama dengan kategori ini tetap tersimpan.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogCtx).pop(),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.of(dialogCtx).pop();
-              final deleted = state.deleteCategory(cat.id);
-              if (deleted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    behavior: SnackBarBehavior.floating,
-                    backgroundColor: AppColors.primary,
-                    content: Text('Kategori "${cat.name}" berhasil dihapus.'),
-                  ),
-                );
-              }
-            },
-            child: const Text(
-              'Hapus',
-              style: TextStyle(
-                color: AppColors.expense,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
+      confirmLabel: 'Hapus',
     );
+    if (!confirmed || !mounted) return;
+    HapticFeedback.heavyImpact();
+    final deleted = state.deleteCategory(cat.id);
+    if (deleted && mounted) {
+      AppToast.showSuccess(
+        context,
+        'Kategori "${cat.name}" berhasil dihapus.',
+      );
+    }
   }
 
   @override
@@ -665,9 +651,17 @@ class _CategoriesPageState extends State<CategoriesPage>
             borderRadius: BorderRadius.circular(16),
             side: const BorderSide(color: AppColors.border),
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: cat.isDefault
+                ? null
+                : () {
+                    HapticFeedback.selectionClick();
+                    _showAddEditCategoryModal(existing: cat);
+                  },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
               children: [
                 // Icon
                 Container(
@@ -759,6 +753,7 @@ class _CategoriesPageState extends State<CategoriesPage>
                 ],
               ],
             ),
+          ),
           ),
         );
       },

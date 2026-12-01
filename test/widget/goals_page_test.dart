@@ -41,7 +41,7 @@ void main() {
       find.widgetWithText(TextField, 'Target nominal'),
       '1000,001',
     );
-    await tester.tap(find.text('Simpan lokal'));
+    await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(source.outbox, isEmpty);
@@ -54,7 +54,7 @@ void main() {
     );
     expect(targetField.controller!.text, '1.000');
     expect(targetField.decoration!.prefixText, 'Rp ');
-    await tester.tap(find.text('Simpan lokal'));
+    await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
     expect(find.text('Holiday'), findsOneWidget);
     expect(source.rows('goals').single['target_amount'], '1000.00');

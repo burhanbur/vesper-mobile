@@ -1,16 +1,19 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../features/notifications/widgets/notifications_sheet.dart';
 import '../../features/offline/widgets/offline_mode_sheet.dart';
+import '../../features/settings/pages/edit_profile_page.dart';
 import '../app_state.dart';
 import '../theme/app_colors.dart';
 
 class AppHeader extends StatelessWidget {
   final VoidCallback? onHouseholdTap;
+  final VoidCallback? onProfileTap;
 
-  const AppHeader({super.key, this.onHouseholdTap});
+  const AppHeader({super.key, this.onHouseholdTap, this.onProfileTap});
 
   String _getInitials(String name) {
     final trimmed = name.trim();
@@ -40,43 +43,62 @@ class AppHeader extends StatelessWidget {
           spacing: 12,
           runSpacing: 8,
           children: [
-            // Left: Avatar + Greeting + Household Selector
+            // Left: Avatar (Profile) + Greeting + Household Selector
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Avatar with Gradient & Subtle Ring
-                GestureDetector(
-                  onTap: onHouseholdTap,
-                  child: Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [AppColors.primaryLight, AppColors.primary],
-                      ),
-                      border: Border.all(
-                        color: AppColors.accent.withValues(alpha: 0.35),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.18),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
+                // Avatar with Gradient & Subtle Ring → Opens Profile
+                Tooltip(
+                  message: 'Profil saya',
+                  child: Material(
+                    color: Colors.transparent,
+                    shape: const CircleBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        if (onProfileTap != null) {
+                          onProfileTap!();
+                        } else {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const EditProfilePage(),
+                            ),
+                          );
+                        }
+                      },
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [AppColors.primaryLight, AppColors.primary],
+                          ),
+                          border: Border.all(
+                            color: AppColors.accent.withValues(alpha: 0.35),
+                            width: 1.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primary.withValues(alpha: 0.18),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Text(
-                        initials,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          letterSpacing: 0.5,
+                        child: Center(
+                          child: Text(
+                            initials,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -137,72 +159,76 @@ class AppHeader extends StatelessWidget {
               ],
             ),
 
-            // Right: Online/Offline Badge + Notification Bell
+            // Right: Status Badge (only when Offline / Syncing / Pending / Error) + Notification Bell
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Offline / Online Indicator Badge
-                Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () => OfflineModeSheet.show(context),
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      height: 38,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      decoration: BoxDecoration(
-                        color: state.isOfflineMode
-                            ? AppColors.warningLight
-                            : AppColors.accentLight.withValues(alpha: 0.75),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: state.isOfflineMode
-                              ? AppColors.warning.withValues(alpha: 0.35)
-                              : AppColors.accent.withValues(alpha: 0.25),
+                if (state.isOfflineMode ||
+                    state.loading ||
+                    state.pendingSyncCount > 0 ||
+                    state.dataError != null) ...[
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        OfflineModeSheet.show(context);
+                      },
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: state.isOfflineMode || state.dataError != null
+                              ? AppColors.warningLight
+                              : AppColors.accentLight.withValues(alpha: 0.85),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: state.isOfflineMode ||
+                                    state.dataError != null
+                                ? AppColors.warning.withValues(alpha: 0.35)
+                                : AppColors.accent.withValues(alpha: 0.3),
+                          ),
                         ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: state.isOfflineMode
-                                  ? AppColors.warning
-                                  : AppColors.accentDark,
-                              boxShadow: [
-                                BoxShadow(
-                                  color:
-                                      (state.isOfflineMode
-                                              ? AppColors.warning
-                                              : AppColors.accentDark)
-                                          .withValues(alpha: 0.4),
-                                  blurRadius: 4,
-                                  spreadRadius: 0.5,
-                                ),
-                              ],
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: state.isOfflineMode ||
+                                        state.dataError != null
+                                    ? AppColors.warning
+                                    : AppColors.accentDark,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            state.isOfflineMode ? 'Offline' : 'Online',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: state.isOfflineMode
-                                  ? AppColors.warning
-                                  : AppColors.accentDark,
+                            const SizedBox(width: 6),
+                            Text(
+                              state.isOfflineMode
+                                  ? 'Offline'
+                                  : state.loading
+                                  ? 'Sync…'
+                                  : state.pendingSyncCount > 0
+                                  ? '${state.pendingSyncCount} Tertunda'
+                                  : 'Cek Sync',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: state.isOfflineMode ||
+                                        state.dataError != null
+                                    ? AppColors.warning
+                                    : AppColors.accentDark,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-
-                const SizedBox(width: 8),
+                  const SizedBox(width: 8),
+                ],
 
                 // Notification Bell (with unread badge)
                 IconButton(

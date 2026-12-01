@@ -321,10 +321,32 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       spacing: 8,
                       children: [
                         ChoiceChip(
-                          label: const Text('Laki-laki'),
-                          avatar: const Icon(Icons.male_rounded, size: 18),
+                          label: Text(
+                            'Laki-laki',
+                            style: TextStyle(
+                              fontWeight: _gender == 'Laki-laki'
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: _gender == 'Laki-laki'
+                                  ? AppColors.primary
+                                  : AppColors.textPrimary,
+                            ),
+                          ),
+                          avatar: Icon(
+                            Icons.male_rounded,
+                            size: 18,
+                            color: _gender == 'Laki-laki'
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
+                          ),
                           selected: _gender == 'Laki-laki',
-                          selectedColor: AppColors.primaryLight,
+                          selectedColor: AppColors.accentLight,
+                          checkmarkColor: AppColors.primary,
+                          side: BorderSide(
+                            color: _gender == 'Laki-laki'
+                                ? AppColors.primary
+                                : AppColors.border,
+                          ),
                           onSelected: (selected) {
                             setState(() {
                               _gender = selected ? 'Laki-laki' : null;
@@ -332,10 +354,32 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           },
                         ),
                         ChoiceChip(
-                          label: const Text('Perempuan'),
-                          avatar: const Icon(Icons.female_rounded, size: 18),
+                          label: Text(
+                            'Perempuan',
+                            style: TextStyle(
+                              fontWeight: _gender == 'Perempuan'
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: _gender == 'Perempuan'
+                                  ? AppColors.primary
+                                  : AppColors.textPrimary,
+                            ),
+                          ),
+                          avatar: Icon(
+                            Icons.female_rounded,
+                            size: 18,
+                            color: _gender == 'Perempuan'
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
+                          ),
                           selected: _gender == 'Perempuan',
-                          selectedColor: AppColors.primaryLight,
+                          selectedColor: AppColors.accentLight,
+                          checkmarkColor: AppColors.primary,
+                          side: BorderSide(
+                            color: _gender == 'Perempuan'
+                                ? AppColors.primary
+                                : AppColors.border,
+                          ),
                           onSelected: (selected) {
                             setState(() {
                               _gender = selected ? 'Perempuan' : null;

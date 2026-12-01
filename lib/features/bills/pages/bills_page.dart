@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
+import '../../../app/theme/app_text_styles.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../core/widgets/app_confirm_dialog.dart';
+import '../../../core/widgets/app_segmented_control.dart';
 import '../../../core/widgets/currency_amount_input.dart';
 import '../../../core/widgets/nominal_quick_keys.dart';
 import '../../../app/theme/app_colors.dart';
@@ -65,29 +68,14 @@ class _BillsPageState extends State<BillsPage> {
     Map<String, dynamic> bill, {
     BuildContext? sheetContext,
   }) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dCtx) => AlertDialog(
-        title: const Text('Hapus Jadwal Tagihan?'),
-        content: Text(
+    final confirmed = await AppConfirmDialog.showDestructive(
+      context,
+      title: 'Hapus Jadwal Tagihan?',
+      message:
           'Jadwal "${bill['title']}" akan dihapus. Riwayat transaksi yang sudah dicatat sebelumnya tidak akan terhapus.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dCtx, false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.expense,
-            ),
-            onPressed: () => Navigator.pop(dCtx, true),
-            child: const Text('Hapus'),
-          ),
-        ],
-      ),
+      confirmLabel: 'Hapus',
     );
-    if (confirmed == true && mounted) {
+    if (confirmed && mounted) {
       final active = controller!, repo = active.repository;
       final ok = active.save(() => repo.deleteSchedule(bill['id'] as String));
       if (ok) {
@@ -142,6 +130,58 @@ class _BillsPageState extends State<BillsPage> {
     bool enabled = bill?['reminder_enabled'] as bool? ?? true,
         isActive = bill?['active'] as bool? ?? true,
         saved = false;
+    List<Widget> buildAdminFeeFields(StateSetter update) => [
+      const SizedBox(height: 10),
+      TextField(
+        key: const ValueKey('bill_admin_fee_input'),
+        controller: adminFee,
+        inputFormatters: const [CurrencyAmountInput()],
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(
+          labelText: 'Biaya admin (opsional)',
+          hintText: '0 (jika gratis)',
+          prefixText: 'Rp ',
+          labelStyle: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 13,
+          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
+        ),
+      ),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final preset in [2500, 6500])
+            ActionChip(
+              visualDensity: VisualDensity.compact,
+              backgroundColor: Colors.white,
+              side: const BorderSide(color: AppColors.border),
+              label: Text(
+                CurrencyFormatter.formatRupiah(preset),
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              onPressed: () {
+                update(() {
+                  final text = CurrencyAmountInput.fromDecimal('$preset');
+                  adminFee.value = TextEditingValue(
+                    text: text,
+                    selection: TextSelection.collapsed(offset: text.length),
+                  );
+                });
+              },
+            ),
+        ],
+      ),
+    ];
     try {
       final route = ModalBottomSheetRoute<void>(
         isScrollControlled: true,
@@ -385,80 +425,8 @@ class _BillsPageState extends State<BillsPage> {
                                     mode: NominalFormatMode.currencyAmountInput,
                                     keyPrefix: 'bill_amount',
                                   ),
-                                  if (type == 'EXPENSE') ...[
-                                    const SizedBox(height: 10),
-                                    TextField(
-                                      key: const ValueKey(
-                                        'bill_admin_fee_input',
-                                      ),
-                                      controller: adminFee,
-                                      inputFormatters: const [
-                                        CurrencyAmountInput(),
-                                      ],
-                                      keyboardType:
-                                          const TextInputType.numberWithOptions(
-                                            decimal: true,
-                                          ),
-                                      decoration: InputDecoration(
-                                        labelText: 'Biaya admin (opsional)',
-                                        hintText: '0 (jika gratis)',
-                                        prefixText: 'Rp ',
-                                        labelStyle: const TextStyle(
-                                          color: AppColors.textSecondary,
-                                          fontSize: 13,
-                                        ),
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                        ),
-                                        contentPadding:
-                                            const EdgeInsets.symmetric(
-                                              horizontal: 14,
-                                              vertical: 12,
-                                            ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Wrap(
-                                      spacing: 8,
-                                      children: [
-                                        for (final preset in [2500, 6500])
-                                          ActionChip(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            backgroundColor: Colors.white,
-                                            side: const BorderSide(
-                                              color: AppColors.border,
-                                            ),
-                                            label: Text(
-                                              CurrencyFormatter.formatRupiah(
-                                                preset,
-                                              ),
-                                              style: const TextStyle(
-                                                fontSize: 11.5,
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColors.textPrimary,
-                                              ),
-                                            ),
-                                            onPressed: () {
-                                              update(() {
-                                                final text = CurrencyAmountInput
-                                                    .fromDecimal('$preset');
-                                                adminFee.value =
-                                                    TextEditingValue(
-                                                      text: text,
-                                                      selection:
-                                                          TextSelection.collapsed(
-                                                            offset: text.length,
-                                                          ),
-                                                    );
-                                              });
-                                            },
-                                          ),
-                                      ],
-                                    ),
-                                  ],
+                                  if (type == 'EXPENSE')
+                                    ...buildAdminFeeFields(update),
                                   const SizedBox(height: 10),
                                   DropdownButtonFormField<String>(
                                     key: ValueKey('frequency:$frequency'),
@@ -701,7 +669,7 @@ class _BillsPageState extends State<BillsPage> {
                                   ],
                                   onChanged: (v) => update(() => offset = v!),
                                 ),
-                              ] else
+                              ] else ...[
                                 const Padding(
                                   padding: EdgeInsets.symmetric(vertical: 8),
                                   child: Text(
@@ -712,6 +680,9 @@ class _BillsPageState extends State<BillsPage> {
                                     ),
                                   ),
                                 ),
+                                if (type == 'EXPENSE' && debt == null)
+                                  ...buildAdminFeeFields(update),
+                              ],
                               const SizedBox(height: 6),
                               SwitchListTile(
                                 contentPadding: EdgeInsets.zero,
@@ -1685,12 +1656,18 @@ class _BillsPageState extends State<BillsPage> {
     final activeSchedulesCount = repo.schedules
         .where((s) => s['active'] == true)
         .length;
-    var heroTotalMinor = BigInt.zero;
+    var expenseTotalMinor = BigInt.zero;
+    var incomeTotalMinor = BigInt.zero;
     var overdueCount = 0;
     for (final item in entries) {
       if (view == 'HISTORY' ||
           (item.status != 'PAID' && item.status != 'SKIPPED')) {
-        heroTotalMinor += obligationMinor(item.amount);
+        final minor = obligationMinor(item.amount);
+        if (item.bill['transaction_type'] == 'INCOME') {
+          incomeTotalMinor += minor;
+        } else {
+          expenseTotalMinor += minor;
+        }
         if (view != 'HISTORY' && item.overdue) overdueCount++;
       }
     }
@@ -1865,19 +1842,41 @@ class _BillsPageState extends State<BillsPage> {
                     child: Text(
                       state.isBalanceHidden
                           ? '••••••'
-                          : (heroTotalMinor == BigInt.zero
+                          : (expenseTotalMinor == BigInt.zero
                                 ? 'Rp 0'
                                 : CurrencyFormatter.formatMinorRupiah(
-                                    heroTotalMinor,
+                                    expenseTotalMinor,
                                   )),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.5,
-                      ),
+                      style: AppTextStyles.heroMoney(fontSize: 26),
                     ),
                   ),
+                  if (incomeTotalMinor > BigInt.zero) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.south_west_rounded,
+                          size: 13,
+                          color: Color(0xFF6EE7B7),
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            state.isBalanceHidden
+                                ? 'Pemasukan terjadwal: ••••••'
+                                : 'Pemasukan terjadwal: ${CurrencyFormatter.formatMinorRupiah(incomeTotalMinor)}',
+                            style: const TextStyle(
+                              color: Color(0xFFA7F3D0),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -1913,7 +1912,7 @@ class _BillsPageState extends State<BillsPage> {
                                 : const Color(0xFFA78BFA),
                             label: view == 'HISTORY'
                                 ? 'Tercatat'
-                                : 'Kejadian Aktif',
+                                : 'Tagihan Aktif',
                             value: '${entries.length} Tagihan',
                           ),
                         ),
@@ -1926,72 +1925,19 @@ class _BillsPageState extends State<BillsPage> {
 
             // 2. Segmented Tab Bar: Tagihan vs Seri Jadwal
             const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceVariant,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => setState(() => _selectedTab = 0),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
-                          color: _selectedTab == 0
-                              ? AppColors.primary
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(11),
-                        ),
-                        child: Center(
-                          child: Text(
-                            'Tagihan (${entries.length})',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: _selectedTab == 0
-                                  ? Colors.white
-                                  : AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => setState(() => _selectedTab = 1),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
-                          color: _selectedTab == 1
-                              ? AppColors.primary
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(11),
-                        ),
-                        child: Center(
-                          child: Text(
-                            'Seri Jadwal (${repo.schedules.length})',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: _selectedTab == 1
-                                  ? Colors.white
-                                  : AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            AppSegmentedControl<int>(
+              selectedValue: _selectedTab,
+              onChanged: (tab) => setState(() => _selectedTab = tab),
+              options: [
+                AppSegmentOption(
+                  value: 0,
+                  label: 'Tagihan (${entries.length})',
+                ),
+                AppSegmentOption(
+                  value: 1,
+                  label: 'Seri Jadwal (${repo.schedules.length})',
+                ),
+              ],
             ),
 
             // Status / Feedback Banners
@@ -2522,22 +2468,44 @@ class _BillsPageState extends State<BillsPage> {
     );
   }
 
+  String _billStatusLabel(String status) {
+    switch (status) {
+      case 'PENDING':
+        return 'Menunggu';
+      case 'PAID':
+        return 'Lunas';
+      case 'SKIPPED':
+        return 'Dilewati';
+      case 'NEEDS_REVIEW':
+        return 'Perlu Ditinjau';
+      case 'INSTALLMENTS':
+        return 'Cicilan';
+      default:
+        return status;
+    }
+  }
+
   Widget _buildOccurrenceCard({
     required BuildContext context,
     required AppState state,
     required BillDueItem o,
   }) {
     final isPaid = o.status == 'PAID';
+    final isNeedsReview = o.status == 'NEEDS_REVIEW';
     final isOverduePending = o.overdue && o.status == 'PENDING';
     final accentColor = isPaid
         ? AppColors.income
         : isOverduePending
         ? AppColors.expense
+        : isNeedsReview
+        ? AppColors.warning
         : AppColors.primary;
     final accentBg = isPaid
         ? AppColors.incomeLight
         : isOverduePending
         ? AppColors.expenseLight
+        : isNeedsReview
+        ? AppColors.warningLight
         : AppColors.accentLight;
 
     return Container(
@@ -2610,16 +2578,22 @@ class _BillsPageState extends State<BillsPage> {
                           ),
                         ),
                         _BillTag(
-                          label: isOverduePending ? 'Lewat tempo' : o.status,
+                          label: isOverduePending
+                              ? 'Lewat tempo'
+                              : _billStatusLabel(o.status),
                           bg: isPaid
                               ? AppColors.incomeLight
                               : isOverduePending
                               ? AppColors.expenseLight
+                              : isNeedsReview
+                              ? AppColors.warningLight
                               : AppColors.surfaceVariant,
                           fg: isPaid
                               ? AppColors.income
                               : isOverduePending
                               ? AppColors.expense
+                              : isNeedsReview
+                              ? AppColors.warning
                               : AppColors.textSecondary,
                         ),
                       ],
@@ -2791,7 +2765,7 @@ class _BillsPageState extends State<BillsPage> {
             TextButton.icon(
               onPressed: () => action(o, 'REOPEN'),
               icon: const Icon(Icons.replay_rounded, size: 15),
-              label: const Text('Buka kembali kejadian'),
+              label: const Text('Buka kembali tagihan'),
             ),
           ],
         ],

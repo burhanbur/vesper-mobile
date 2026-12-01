@@ -217,22 +217,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       ),
                     ),
                   ),
-
-                  // Secondary Button (Slide 3 only)
-                  if (_currentIndex == 2) ...[
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: widget.onFinish,
-                      child: const Text(
-                        'Sudah punya akun? Masuk langsung',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -747,12 +731,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 Row(
                   children: [
                     _buildPocketMiniTag(
-                      '🏦 Bank Jago (3 Kantong)',
+                      '🏦 Tabungan Utama (3 Kantong)',
                       'Rp 13.800.000',
                     ),
                     const SizedBox(width: 8),
                     _buildPocketMiniTag(
-                      '💳 BCA Utama (Bersama)',
+                      '💳 Rekening Bersama',
                       'Rp 18.400.000',
                     ),
                   ],

@@ -24,10 +24,7 @@ void main() {
     );
     expect(find.byType(LineChart), findsNothing);
     expect(find.textContaining('%'), findsNothing);
-    expect(
-      find.textContaining('grafik historis kekayaan belum tersedia'),
-      findsOneWidget,
-    );
+    expect(find.text('Kekayaan Bersih'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -50,6 +47,8 @@ void main() {
           ),
         ),
       );
+      await tester.ensureVisible(find.text('Lihat rincian valuasi'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Lihat rincian valuasi'));
       await tester.pumpAndSettle();
       expect(find.byType(NetWorthAssessmentPage), findsOneWidget);

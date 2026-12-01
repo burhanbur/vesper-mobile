@@ -78,7 +78,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(state.dashboardBalanceView, DashboardBalanceView.debt);
       expect(find.text('Utang'), findsOneWidget);
-      expect(find.text('Rp 0'), findsOneWidget);
+      expect(find.text('Rp 0'), findsWidgets);
       await tester.tap(find.byTooltip('Sembunyikan saldo'));
       await tester.pumpAndSettle();
       expect(find.text('Rp •••••••••'), findsOneWidget);

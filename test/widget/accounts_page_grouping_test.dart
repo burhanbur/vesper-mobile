@@ -270,6 +270,8 @@ void main() {
     expect(state.activeHouseholdId, 'hh-1');
     expect(find.text('Bank parent'), findsOneWidget);
     expect(find.text('Nested pocket'), findsNothing);
+    // Category subtotal includes parent (200) + nested pocket (100) = Rp 300.
+    expect(find.text('Rp 300'), findsWidgets);
     await tester.tap(find.text('Lihat Kantong'));
     await tester.pumpAndSettle();
     expect(find.text('Nested pocket'), findsOneWidget);

@@ -1,41 +1,49 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/widgets/shell_management_scope.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/app_bottom_sheet_scaffold.dart';
+import '../../../core/widgets/app_confirm_dialog.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../accounts/pages/accounts_page.dart';
+import '../../asset_allocation/pages/asset_allocation_page.dart';
+import '../../bills/pages/bills_page.dart';
+import '../../cash_flow/pages/cash_flow_page.dart';
 import '../../categories/pages/categories_page.dart';
-import '../../household/widgets/household_unavailable_view.dart';
+import '../../emergency_funds/pages/emergency_fund_page.dart';
+import '../../financial_health/pages/financial_health_page.dart';
+import '../../goals/pages/goals_page.dart';
 import '../../investments/pages/portfolio_page.dart';
-import '../../obligations/pages/obligations_page.dart';
 import '../../notifications/widgets/notifications_sheet.dart';
+import '../../obligations/pages/obligations_page.dart';
 import '../../offline/widgets/offline_mode_sheet.dart';
 import '../../reports/pages/budget_page.dart';
-import '../../reports/pages/reports_page.dart';
 import '../../reports/pages/financial_export_page.dart';
-import '../../goals/pages/goals_page.dart';
-import '../../emergency_funds/pages/emergency_fund_page.dart';
-import '../../bills/pages/bills_page.dart';
-import '../../financial_health/pages/financial_health_page.dart';
-import '../../asset_allocation/pages/asset_allocation_page.dart';
-import '../../cash_flow/pages/cash_flow_page.dart';
+import '../../reports/pages/reports_page.dart';
 import '../../sync/widgets/sync_conflict_modal.dart';
+import '../../sync/widgets/sync_status_sheet.dart';
 import '../data/devices_repository.dart';
+import '../widgets/time_zone_sheet.dart';
 import 'devices_page.dart';
 import 'edit_profile_page.dart';
 import 'security_page.dart';
-import '../widgets/time_zone_sheet.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
   void _openEditProfile(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => const EditProfilePage(),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const EditProfilePage()),
     );
+  }
+
+  void _openPage(BuildContext context, Widget page) {
+    HapticFeedback.selectionClick();
+    Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => page));
   }
 
   void _showSyncQueueModal(BuildContext context, AppState state) {
@@ -43,53 +51,41 @@ class SettingsPage extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      builder: (ctx) => AppBottomSheetScaffold(
+        title: 'Antrean Sinkronisasi',
+        subtitle: state.syncQueue.isEmpty
+            ? 'Semua mutasi sudah tersinkron'
+            : '${state.pendingSyncCount} mutasi menunggu disinkronkan',
+        maxHeightFraction: 0.78,
+        contentPadding: EdgeInsets.zero,
+        onClose: () => Navigator.of(ctx).pop(),
+        footer: SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: state.pendingSyncCount > 0 && !state.loading
+                ? () async {
+                    final session = state.netWorthSessionKey;
+                    await state.syncPendingNow();
+                    if (!ctx.mounted ||
+                        !context.mounted ||
+                        session != state.netWorthSessionKey) {
+                      return;
+                    }
+                    Navigator.of(ctx).pop();
+                    if (state.dataError == null &&
+                        state.pendingSyncCount == 0) {
+                      AppToast.showSuccess(context, state.syncFeedbackMessage);
+                    } else {
+                      AppToast.showWarning(context, state.syncFeedbackMessage);
+                    }
+                  }
+                : null,
+            child: const Text('Sinkronkan Semua Sekarang'),
+          ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Antrean Sinkronisasi',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () => Navigator.of(ctx).pop(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Daftar perubahan yang tersimpan di perangkat ini dan menunggu disinkronkan saat online.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 16),
-            if (state.syncQueue.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
+        child: state.syncQueue.isEmpty
+            ? const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 28),
                 child: Center(
                   child: Text(
                     'Tidak ada mutasi yang tertunda.',
@@ -97,99 +93,66 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
               )
-            else
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 280),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: state.syncQueue.length,
-                  separatorBuilder: (context, index) =>
-                      const Divider(height: 1),
-                  itemBuilder: (context, index) {
-                    final item = state.syncQueue[index];
-                    return ListTile(
-                      dense: true,
-                      leading: Icon(
-                        item.isSynced
-                            ? Icons.check_circle_rounded
-                            : Icons.pending_rounded,
+            : ListView.separated(
+                shrinkWrap: true,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                itemCount: state.syncQueue.length,
+                separatorBuilder: (_, _) => const Divider(height: 1),
+                itemBuilder: (_, index) {
+                  final item = state.syncQueue[index];
+                  return ListTile(
+                    dense: true,
+                    leading: Icon(
+                      item.isSynced
+                          ? Icons.check_circle_rounded
+                          : Icons.pending_rounded,
+                      color: item.isSynced
+                          ? AppColors.income
+                          : AppColors.warning,
+                      size: 20,
+                    ),
+                    title: Text(
+                      item.description,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      DateFormatter.formatRelativeOrDate(
+                        item.timestamp,
+                        timeZone: state.timeZone,
+                      ),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                    trailing: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
                         color: item.isSynced
-                            ? AppColors.income
-                            : AppColors.warning,
-                        size: 20,
+                            ? AppColors.incomeLight
+                            : AppColors.warningLight,
+                        borderRadius: BorderRadius.circular(6),
                       ),
-                      title: Text(
-                        item.description,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        DateFormatter.formatRelativeOrDate(
-                          item.timestamp,
-                          timeZone: state.timeZone,
-                        ),
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
+                      child: Text(
+                        item.isSynced ? 'Tersinkron' : 'Menunggu',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
                           color: item.isSynced
-                              ? AppColors.incomeLight
-                              : AppColors.warningLight,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          item.isSynced ? 'Synced' : 'Pending',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: item.isSynced
-                                ? AppColors.income
-                                : AppColors.warning,
-                          ),
+                              ? AppColors.income
+                              : AppColors.warning,
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: state.pendingSyncCount > 0 && !state.loading
-                  ? () async {
-                      final session = state.netWorthSessionKey;
-                      await state.syncPendingNow();
-                      if (!ctx.mounted ||
-                          !context.mounted ||
-                          session != state.netWorthSessionKey) {
-                        return;
-                      }
-                      Navigator.of(ctx).pop();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          behavior: SnackBarBehavior.floating,
-                          backgroundColor:
-                              state.dataError == null &&
-                                  state.pendingSyncCount == 0
-                              ? AppColors.primary
-                              : AppColors.warning,
-                          content: Text(state.syncFeedbackMessage),
-                        ),
-                      );
-                    }
-                  : null,
-              child: const Text('Sinkronkan Semua Sekarang'),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -207,30 +170,22 @@ class SettingsPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // User Profile Card (contoh-1.png & contoh-2.png)
+              // 1. User Profile Card
               Material(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                  side: const BorderSide(color: AppColors.border),
+                ),
+                clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(24),
                   onTap: () => _openEditProfile(context),
-                  child: Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: AppColors.border),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.02),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
                         CircleAvatar(
-                          radius: 28,
+                          radius: 26,
                           backgroundColor: AppColors.primary,
                           child: Text(
                             state.userName.isNotEmpty
@@ -242,21 +197,23 @@ class SettingsPage extends StatelessWidget {
                                       .join()
                                 : 'U',
                             style: const TextStyle(
-                              fontSize: 18,
+                              fontSize: 17,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: 14),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 state.userName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 15.5,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textPrimary,
                                 ),
@@ -264,12 +221,14 @@ class SettingsPage extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 state.userEmail,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textSecondary,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 5),
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
@@ -281,8 +240,10 @@ class SettingsPage extends StatelessWidget {
                                 ),
                                 child: Text(
                                   '${state.household.type.emoji} ${state.household.name}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    fontSize: 10,
+                                    fontSize: 10.5,
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.accentDark,
                                   ),
@@ -293,7 +254,7 @@ class SettingsPage extends StatelessWidget {
                         ),
                         IconButton(
                           icon: const Icon(
-                            Icons.edit_rounded,
+                            Icons.edit_outlined,
                             color: AppColors.primary,
                           ),
                           tooltip: 'Ubah Profil',
@@ -305,436 +266,182 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
 
-              // Menu Items (Directly matching contoh-1.png & contoh-2.png)
-              const Text(
-                'Fitur Keuangan',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
+              // 2. Quick Access Grid (4 most-used tools)
+              Row(
+                children: [
+                  Expanded(
+                    child: _QuickShortcutTile(
+                      icon: Icons.bar_chart_rounded,
+                      color: AppColors.primary,
+                      bgColor: AppColors.accentLight,
+                      label: 'Laporan',
+                      onTap: () => _openPage(context, const ReportsPage()),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _QuickShortcutTile(
+                      icon: Icons.savings_rounded,
+                      color: AppColors.income,
+                      bgColor: AppColors.incomeLight,
+                      label: 'Budget',
+                      onTap: () => _openPage(context, const BudgetPage()),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _QuickShortcutTile(
+                      icon: Icons.trending_up_rounded,
+                      color: AppColors.investment,
+                      bgColor: AppColors.investmentLight,
+                      label: 'Investasi',
+                      onTap: () => _openPage(context, const PortfolioPage()),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _QuickShortcutTile(
+                      icon: Icons.event_repeat_rounded,
+                      color: AppColors.warning,
+                      bgColor: AppColors.warningLight,
+                      label: 'Tagihan',
+                      onTap: () => _openPage(context, const BillsPage()),
+                    ),
+                  ),
+                ],
+              ),
 
-              Material(
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: const BorderSide(color: AppColors.border),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(
-                        Icons.trending_up_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Portofolio Investasi',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Saham, kripto, reksa dana, & emas',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (context) => const PortfolioPage(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.handshake_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Utang & Piutang',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Pokok, cicilan, bunga dan pelunasan',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => const ObligationsPage(),
-                        ),
-                      ),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.flag_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Goal & Target',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Target pribadi dan rumah tangga',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(builder: (_) => const GoalsPage()),
-                      ),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.health_and_safety_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Dana Darurat',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Kebutuhan wajib dan cakupan dana likuid',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => const EmergencyFundPage(),
-                        ),
-                      ),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.event_repeat_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Tagihan & Jadwal',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Jatuh tempo, pengingat dan pembayaran',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(builder: (_) => const BillsPage()),
-                      ),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.monitor_heart_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Indikator Keuangan',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Tabungan, likuiditas dan beban utang',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => const FinancialHealthPage(),
-                        ),
-                      ),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.pie_chart_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Alokasi Aset',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Komposisi, target dan konsentrasi',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => const AssetAllocationPage(),
-                        ),
-                      ),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.timeline_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Proyeksi Arus Kas',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Komitmen mendatang dan potensi kekurangan kas',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(builder: (_) => const CashFlowPage()),
-                      ),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.file_download_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Ekspor & Rekonsiliasi',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Excel, backup Money Manager, dan pencocokan saldo',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => const FinancialExportPage(),
-                        ),
-                      ),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.bar_chart_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Laporan & Analisis',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Grafik pemasukan vs pengeluaran & breakdown kategori',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (context) => const ReportsPage(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.savings_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Budget & Perencanaan',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Pantau batas pengeluaran kategori',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (context) => const BudgetPage(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.account_balance_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Kelola Akun & Kantong (Pockets)',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Rekening bank, kas dompet, nested kantong',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () {
-                        ShellManagementScope.open(
-                          context,
-                          const AccountsPage(),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.category_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Kelola Kategori Transaksi',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
+              const SizedBox(height: 22),
+
+              // 3. Perencanaan & Komitmen
+              const _SectionHeader(title: 'Perencanaan & Komitmen'),
+              _MenuCard(
+                children: [
+                  _MenuTile(
+                    icon: Icons.savings_rounded,
+                    title: 'Budget & Perencanaan',
+                    subtitle: 'Pantau batas pengeluaran bulanan & tahunan',
+                    onTap: () => _openPage(context, const BudgetPage()),
+                  ),
+                  _MenuTile(
+                    icon: Icons.flag_rounded,
+                    title: 'Goal & Target',
+                    subtitle: 'Target tabungan pribadi dan rumah tangga',
+                    onTap: () => _openPage(context, const GoalsPage()),
+                  ),
+                  _MenuTile(
+                    icon: Icons.health_and_safety_rounded,
+                    title: 'Dana Darurat',
+                    subtitle: 'Kebutuhan wajib dan cakupan dana likuid',
+                    onTap: () => _openPage(context, const EmergencyFundPage()),
+                  ),
+                  _MenuTile(
+                    icon: Icons.event_repeat_rounded,
+                    title: 'Tagihan & Jadwal',
+                    subtitle: 'Jatuh tempo, pengingat, dan pembayaran',
+                    onTap: () => _openPage(context, const BillsPage()),
+                  ),
+                  _MenuTile(
+                    icon: Icons.handshake_rounded,
+                    title: 'Utang & Piutang',
+                    subtitle: 'Pokok, cicilan, bunga, dan pelunasan',
+                    onTap: () => _openPage(context, const ObligationsPage()),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 20),
+
+              // 4. Analisis & Kekayaan
+              const _SectionHeader(title: 'Analisis & Kekayaan'),
+              _MenuCard(
+                children: [
+                  _MenuTile(
+                    icon: Icons.bar_chart_rounded,
+                    title: 'Laporan & Analisis',
+                    subtitle: 'Grafik arus kas & rincian kategori',
+                    onTap: () => _openPage(context, const ReportsPage()),
+                  ),
+                  _MenuTile(
+                    icon: Icons.timeline_rounded,
+                    title: 'Proyeksi Arus Kas',
+                    subtitle: 'Komitmen mendatang & simulasi likuiditas',
+                    onTap: () => _openPage(context, const CashFlowPage()),
+                  ),
+                  _MenuTile(
+                    icon: Icons.monitor_heart_rounded,
+                    title: 'Indikator Keuangan',
+                    subtitle: 'Skor tabungan, likuiditas, dan beban utang',
+                    onTap: () =>
+                        _openPage(context, const FinancialHealthPage()),
+                  ),
+                  _MenuTile(
+                    icon: Icons.pie_chart_rounded,
+                    title: 'Alokasi Aset',
+                    subtitle: 'Komposisi kelas aset, target, dan konsentrasi',
+                    onTap: () =>
+                        _openPage(context, const AssetAllocationPage()),
+                  ),
+                  _MenuTile(
+                    icon: Icons.trending_up_rounded,
+                    title: 'Portofolio Investasi',
+                    subtitle: 'Saham, kripto, reksa dana, & emas',
+                    onTap: () => _openPage(context, const PortfolioPage()),
+                  ),
+                  _MenuTile(
+                    icon: Icons.file_download_rounded,
+                    title: 'Ekspor & Rekonsiliasi',
+                    subtitle: 'Excel, backup, dan pencocokan saldo',
+                    onTap: () =>
+                        _openPage(context, const FinancialExportPage()),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 20),
+
+              // 5. Kelola Data
+              const _SectionHeader(title: 'Kelola Data'),
+              _MenuCard(
+                children: [
+                  _MenuTile(
+                    icon: Icons.account_balance_rounded,
+                    title: 'Kelola Akun & Kantong (Pockets)',
+                    subtitle: 'Rekening bank, dompet, dan sub-kantong',
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      ShellManagementScope.open(context, const AccountsPage());
+                    },
+                  ),
+                  _MenuTile(
+                    icon: Icons.category_rounded,
+                    title: 'Kelola Kategori Transaksi',
+                    subtitle:
                         '${state.categories.length} kategori pemasukan & pengeluaran',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () {
-                        ShellManagementScope.open(
-                          context,
-                          const CategoriesPage(),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.groups_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Grup Finansial & Kolaborasi',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        '${state.households.length} grup aktif: ${state.household.type.emoji} ${state.household.name}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (context) =>
-                                const HouseholdUnavailableView(),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      ShellManagementScope.open(
+                        context,
+                        const CategoriesPage(),
+                      );
+                    },
+                  ),
+                ],
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
-              // Offline-First & Sync Control Center
-              const Text(
-                'Offline-First & Sinkronisasi',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              Material(
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: const BorderSide(color: AppColors.border),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
+              // 6. Pusat Sinkronisasi
+              const _SectionHeader(title: 'Sinkronisasi & Data'),
+              _MenuCard(
+                children: [
+                  if (kDebugMode)
                     SwitchListTile(
                       value: state.isOfflineMode,
                       activeThumbColor: AppColors.warning,
@@ -746,7 +453,7 @@ class SettingsPage extends StatelessWidget {
                         ),
                       ),
                       subtitle: const Text(
-                        'Catat transaksi tanpa koneksi internet; data tersimpan aman di perangkat dan disinkronkan saat online.',
+                        'Mode uji offline — simpan lokal dan sinkronkan nanti.',
                         style: TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,
@@ -759,331 +466,105 @@ class SettingsPage extends StatelessWidget {
                         }
                       },
                     ),
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    ListTile(
-                      leading: Icon(
-                        Icons.cloud_sync_rounded,
-                        color: state.pendingSyncCount > 0
-                            ? AppColors.warning
-                            : AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Status Antrean Sync',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        '${state.pendingSyncCount} mutasi menunggu sinkronisasi',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => _showSyncQueueModal(context, state),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: Icon(
-                        Icons.sync_problem_rounded,
-                        color: state.conflictCount > 0
-                            ? AppColors.warning
-                            : AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Resolusi Konflik Data',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Penyelesaian konflik versi server vs lokal',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (state.conflictCount > 0) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.warningLight,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                '${state.conflictCount} Konflik',
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.warning,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                          ],
-                          const Icon(Icons.chevron_right_rounded),
-                        ],
-                      ),
+                  _MenuTile(
+                    icon: Icons.cloud_sync_rounded,
+                    iconColor: state.pendingSyncCount > 0
+                        ? AppColors.warning
+                        : AppColors.primary,
+                    title: 'Pusat Sinkronisasi',
+                    subtitle: state.pendingSyncCount > 0
+                        ? '${state.pendingSyncCount} mutasi menunggu sinkronisasi'
+                        : 'Semua data tersinkron dengan server',
+                    onTap: () => state.syncStatus.entries.isNotEmpty
+                        ? SyncStatusSheet.show(context)
+                        : _showSyncQueueModal(context, state),
+                  ),
+                  if (state.conflictCount > 0)
+                    _MenuTile(
+                      icon: Icons.sync_problem_rounded,
+                      iconColor: AppColors.warning,
+                      title: 'Resolusi Konflik Data',
+                      subtitle: '${state.conflictCount} konflik perlu ditinjau',
                       onTap: () => SyncConflictModal.show(context),
                     ),
-                  ],
-                ),
+                ],
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
-              // Pengaturan Akun & Keamanan
-              const Text(
-                'Pengaturan Akun & Keamanan',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
+              // 7. Akun, Preferensi & Keamanan
+              const _SectionHeader(title: 'Preferensi & Keamanan'),
+              _MenuCard(
+                children: [
+                  _MenuTile(
+                    key: const ValueKey('settings_time_zone'),
+                    icon: Icons.schedule_rounded,
+                    title: 'Zona waktu',
+                    subtitle: state.timeZone.label,
+                    onTap: () => TimeZoneSheet.show(context),
+                  ),
+                  _MenuTile(
+                    icon: Icons.security_rounded,
+                    title: 'Keamanan & Sesi',
+                    subtitle: 'Kunci biometrik, ingat saya, & sesi aktif',
+                    onTap: () => _openPage(
+                      context,
+                      SecurityPage(auth: state.auth, onLogout: state.logout),
+                    ),
+                  ),
+                  _MenuTile(
+                    icon: Icons.devices_rounded,
+                    title: 'Perangkat Terdaftar',
+                    subtitle: 'Lihat perangkat yang terhubung ke akun Anda',
+                    onTap: () => _openPage(
+                      context,
+                      DevicesPage(
+                        repository: DevicesRepository(
+                          client: state.auth.client,
+                        ),
+                        onBeforeLoad:
+                            state.isOfflineMode || state.repository == null
+                            ? null
+                            : () async {
+                                await state.repository!.registerCurrentDevice();
+                              },
+                      ),
+                    ),
+                  ),
+                  _MenuTile(
+                    icon: Icons.notifications_rounded,
+                    title: 'Notifikasi & Peringatan',
+                    subtitle: 'Notifikasi grup & pengingat budget',
+                    onTap: () => NotificationsSheet.show(context),
+                  ),
+                  _MenuTile(
+                    icon: Icons.auto_stories_rounded,
+                    title: 'Panduan Aplikasi',
+                    subtitle: 'Pengenalan fitur Vesper',
+                    onTap: () => state.showOnboarding(),
+                  ),
+                  _MenuTile(
+                    icon: Icons.description_rounded,
+                    title: 'Lisensi sumber terbuka',
+                    subtitle: 'Daftar lisensi pustaka pihak ketiga',
+                    onTap: () => showLicensePage(
+                      context: context,
+                      applicationName: 'Vesper',
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 10),
 
+              const SizedBox(height: 20),
+
+              // 8. Logout
               Material(
                 color: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
-                  side: const BorderSide(color: AppColors.border),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(
-                        Icons.person_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Profil Pengguna',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Ubah nama, nomor telepon, dan data diri',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => _openEditProfile(context),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      key: const ValueKey('settings_time_zone'),
-                      leading: const Icon(
-                        Icons.schedule_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Zona waktu',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        state.timeZone.label,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => TimeZoneSheet.show(context),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.security_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Keamanan & Sesi',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Ingat saya & logout perangkat ini',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (context) => SecurityPage(
-                            auth: state.auth,
-                            onLogout: state.logout,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.devices_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Device Terdaftar',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Lihat perangkat terdaftar untuk sinkronisasi',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (context) => DevicesPage(
-                            repository: DevicesRepository(
-                              client: state.auth.client,
-                            ),
-                            onBeforeLoad:
-                                state.isOfflineMode || state.repository == null
-                                ? null
-                                : () async {
-                                    await state.repository!
-                                        .registerCurrentDevice();
-                                  },
-                          ),
-                        ),
-                      ),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.notifications_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Notifikasi & Peringatan',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Notifikasi transaksi bersama & pengingat budget',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => NotificationsSheet.show(context),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Panduan & Onboarding Aplikasi
-              const Text(
-                'Panduan & Informasi Aplikasi',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              Material(
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: const BorderSide(color: AppColors.border),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(
-                        Icons.auto_stories_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Lihat Panduan Onboarding',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Fitur multi-grup, offline-first & manajemen kekayaan',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => state.showOnboarding(),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.description_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: const Text(
-                        'Lisensi sumber terbuka',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Daftar lisensi pustaka pihak ketiga',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => showLicensePage(
-                        context: context,
-                        applicationName: 'Vesper',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Logout (PRD 5.10: revoke refresh token + clear secure storage + clear investment cache)
-              Material(
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: const BorderSide(color: AppColors.border),
+                  side: BorderSide(
+                    color: AppColors.expense.withValues(alpha: 0.25),
+                  ),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: ListTile(
@@ -1095,68 +576,206 @@ class SettingsPage extends StatelessWidget {
                     'Logout',
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.expense,
                     ),
                   ),
                   subtitle: const Text(
-                    'Hapus sesi lokal & coba cabut sesi server perangkat ini',
+                    'Akhiri sesi di perangkat ini',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  onTap: () {
-                    showDialog<void>(
-                      context: context,
-                      builder: (dialogCtx) => AlertDialog(
-                        title: const Text('Logout?'),
-                        content: const Text(
-                          'Sesi akan berakhir. Data lokal tetap tersimpan di perangkat ini. Anda perlu login ulang untuk sync.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(dialogCtx).pop(),
-                            child: const Text('Batal'),
-                          ),
-                          TextButton(
-                            onPressed: () async {
-                              Navigator.of(dialogCtx).pop();
-                              final messenger = ScaffoldMessenger.of(context);
-                              var failed = false;
-                              try {
-                                await state.logout();
-                              } catch (_) {
-                                failed = true;
-                              }
-                              messenger.showSnackBar(
-                                SnackBar(
-                                  behavior: SnackBarBehavior.floating,
-                                  backgroundColor: AppColors.primary,
-                                  content: Text(
-                                    failed
-                                        ? 'Sesi lokal dihapus. Pencabutan sesi server tidak dapat dikonfirmasi.'
-                                        : 'Anda telah logout. Silakan login kembali.',
-                                  ),
-                                ),
-                              );
-                            },
-                            child: const Text(
-                              'Logout',
-                              style: TextStyle(
-                                color: AppColors.expense,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                  onTap: () async {
+                    final confirmed = await AppConfirmDialog.showDestructive(
+                      context,
+                      title: 'Keluar dari akun?',
+                      message:
+                          'Sesi akan berakhir. Data lokal tetap tersimpan di perangkat ini hingga Anda login kembali.',
+                      confirmLabel: 'Logout',
                     );
+                    if (!confirmed || !context.mounted) return;
+                    var failed = false;
+                    try {
+                      await state.logout();
+                    } catch (_) {
+                      failed = true;
+                    }
+                    if (!context.mounted) return;
+                    if (failed) {
+                      AppToast.showWarning(
+                        context,
+                        'Sesi lokal dihapus. Pencabutan sesi server tidak dapat dikonfirmasi.',
+                      );
+                    } else {
+                      AppToast.showSuccess(
+                        context,
+                        'Anda telah logout. Silakan login kembali.',
+                      );
+                    }
                   },
                 ),
               ),
 
               const SizedBox(height: 32),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  const _SectionHeader({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 8),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w700,
+          color: AppColors.textSecondary,
+          letterSpacing: 0.1,
+        ),
+      ),
+    );
+  }
+}
+
+class _MenuCard extends StatelessWidget {
+  final List<Widget> children;
+  const _MenuCard({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            children[i],
+            if (i < children.length - 1)
+              const Divider(height: 1, indent: 56, color: AppColors.divider),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _MenuTile extends StatelessWidget {
+  final IconData icon;
+  final Color? iconColor;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _MenuTile({
+    super.key,
+    required this.icon,
+    this.iconColor,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = iconColor ?? AppColors.primary;
+    return ListTile(
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: tint.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(icon, color: tint, size: 19),
+      ),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+      ),
+      trailing: const Icon(
+        Icons.chevron_right_rounded,
+        color: AppColors.textMuted,
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
+class _QuickShortcutTile extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final Color bgColor;
+  final String label;
+  final VoidCallback onTap;
+
+  const _QuickShortcutTile({
+    required this.icon,
+    required this.color,
+    required this.bgColor,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: bgColor,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 18, color: color),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
             ],
           ),
         ),

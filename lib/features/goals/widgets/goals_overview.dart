@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
 import '../data/goals_repository.dart';
 
 /// A currency-independent summary of active and achieved goals.
@@ -23,6 +24,14 @@ class GoalsOverview extends StatelessWidget {
     final remaining = total - achieved;
     final isEmpty = total == 0;
     final ratio = total > 0 ? achieved / total : 0.0;
+    var pctSum = BigInt.zero;
+    for (final p in progresses) {
+      if (p.target > BigInt.zero) {
+        final capped = p.funded >= p.target ? p.target : p.funded;
+        pctSum += (capped * BigInt.from(100)) ~/ p.target;
+      }
+    }
+    final avgPct = total > 0 ? (pctSum ~/ BigInt.from(total)).toInt() : 0;
 
     return Container(
       width: double.infinity,
@@ -115,7 +124,7 @@ class GoalsOverview extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Belum ada goal. Buat target pertama kamu untuk memantau progres tabungan secara terukur.',
+                        'Belum ada goal. Buat target pertama Anda untuk memantau progres tabungan secara terukur.',
                         style: TextStyle(
                           fontSize: 12.5,
                           height: 1.4,
@@ -187,12 +196,7 @@ class GoalsOverview extends StatelessWidget {
                       semanticsLabel: hidden
                           ? 'Progres disembunyikan. Total $total goal'
                           : null,
-                      style: const TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                        letterSpacing: -0.5,
-                      ),
+                      style: AppTextStyles.heroMoney(fontSize: 26),
                     ),
                   ],
                 ),
@@ -212,6 +216,13 @@ class GoalsOverview extends StatelessWidget {
                 spacing: 20,
                 runSpacing: 8,
                 children: [
+                  _GoalCount(
+                    label: 'Rata-rata progres',
+                    count: hidden ? '•••' : '$avgPct%',
+                    color: hidden
+                        ? Colors.white54
+                        : const Color(0xFF93C5FD),
+                  ),
                   _GoalCount(
                     label: 'Belum tercapai',
                     count: hidden ? '•••' : '$remaining',

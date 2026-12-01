@@ -197,6 +197,9 @@ void main() {
         ),
       );
       expect(find.text('Belum tersedia'), findsWidgets);
+      expect(find.text('DATA BELUM CUKUP'), findsOneWidget);
+      expect(find.text('—'), findsOneWidget);
+      expect(find.text('SANGAT BAGUS'), findsNothing);
       await tester.tap(find.text('Ubah asumsi'));
       await tester.pumpAndSettle();
       state.currentUserId = 'other';

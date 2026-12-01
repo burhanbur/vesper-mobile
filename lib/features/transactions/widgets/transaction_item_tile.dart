@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/app_confirm_dialog.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../models/transaction.dart';
 import 'add_transaction_modal.dart';
 
@@ -254,12 +257,29 @@ class TransactionItemTile extends StatelessWidget {
               isSynced: transaction.syncStatus == SyncStatus.synced,
             ),
 
-            const SizedBox(height: 24),
-            if (canModify) ...[
+            const SizedBox(height: 22),
+            if (canModify)
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
+                      onPressed: () => _confirmDelete(ctx, context, state),
+                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                      label: const Text('Hapus'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.expense,
+                        side: const BorderSide(color: AppColors.expense),
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: FilledButton.icon(
                       onPressed: () {
                         Navigator.of(ctx).pop();
                         final isTransfer =
@@ -281,40 +301,23 @@ class TransactionItemTile extends StatelessWidget {
                       },
                       icon: const Icon(Icons.edit_outlined, size: 18),
                       label: const Text('Ubah'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        side: const BorderSide(color: AppColors.primary),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 13),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _confirmDelete(ctx, context, state),
-                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                      label: const Text('Hapus'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.expense,
-                        side: const BorderSide(color: AppColors.expense),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                       ),
                     ),
                   ),
                 ],
+              )
+            else
+              OutlinedButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('Tutup'),
               ),
-              const SizedBox(height: 10),
-            ],
-            ElevatedButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Tutup'),
-            ),
           ],
         ),
           ),
@@ -323,66 +326,46 @@ class TransactionItemTile extends StatelessWidget {
     );
   }
 
-  void _confirmDelete(
+  Future<void> _confirmDelete(
     BuildContext sheetCtx,
     BuildContext pageCtx,
     AppState state,
-  ) {
+  ) async {
     final isTransfer = transaction.type == TransactionType.transfer;
-    showDialog<void>(
-      context: sheetCtx,
-      builder: (dialogCtx) => AlertDialog(
-        title: Text(isTransfer ? 'Hapus Transfer?' : 'Hapus Transaksi?'),
-        content: Text(
-          isTransfer
-              ? 'Transfer sebesar ${CurrencyFormatter.formatRupiah(transaction.amount)} akan dihapus. '
-                  'Saldo akun asal dan tujuan akan dikembalikan secara otomatis.'
-              : 'Transaksi "${transaction.note?.isNotEmpty == true ? transaction.note : transaction.categoryName}" '
-                  'sebesar ${CurrencyFormatter.formatRupiah(transaction.amount)} akan dihapus. '
-                  'Saldo akun terkait akan dikembalikan secara otomatis.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogCtx).pop(),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.expense),
-            onPressed: () {
-              Navigator.of(dialogCtx).pop(); // close dialog
-              Navigator.of(sheetCtx).pop(); // close bottom sheet
-              try {
-                if (isTransfer && transaction.transferId != null) {
-                  state.deleteTransfer(transaction.transferId!);
-                } else {
-                  state.deleteTransaction(transaction.id);
-                }
-                ScaffoldMessenger.of(pageCtx).showSnackBar(
-                  SnackBar(
-                    behavior: SnackBarBehavior.floating,
-                    backgroundColor: AppColors.primary,
-                    content: Text(
-                      isTransfer
-                          ? 'Transfer berhasil dihapus.'
-                          : 'Transaksi berhasil dihapus.',
-                    ),
-                  ),
-                );
-              } on ApiFailure catch (err) {
-                ScaffoldMessenger.of(pageCtx).showSnackBar(
-                  SnackBar(
-                    behavior: SnackBarBehavior.floating,
-                    backgroundColor: AppColors.expense,
-                    content: Text(err.message),
-                  ),
-                );
-              }
-            },
-            child: const Text('Hapus', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
+    final confirmed = await AppConfirmDialog.showDestructive(
+      sheetCtx,
+      title: isTransfer ? 'Hapus Transfer?' : 'Hapus Transaksi?',
+      message: isTransfer
+          ? 'Transfer sebesar ${CurrencyFormatter.formatRupiah(transaction.amount)} akan dihapus. '
+                'Saldo akun asal dan tujuan akan dikembalikan secara otomatis.'
+          : 'Transaksi "${transaction.note?.isNotEmpty == true ? transaction.note : transaction.categoryName}" '
+                'sebesar ${CurrencyFormatter.formatRupiah(transaction.amount)} akan dihapus. '
+                'Saldo akun terkait akan dikembalikan secara otomatis.',
+      confirmLabel: 'Hapus',
     );
+    if (!confirmed) return;
+    if (sheetCtx.mounted) {
+      Navigator.of(sheetCtx).pop(); // close bottom sheet
+    }
+    try {
+      if (isTransfer && transaction.transferId != null) {
+        state.deleteTransfer(transaction.transferId!);
+      } else {
+        state.deleteTransaction(transaction.id);
+      }
+      if (pageCtx.mounted) {
+        AppToast.showInfo(
+          pageCtx,
+          isTransfer
+              ? 'Transfer berhasil dihapus.'
+              : 'Transaksi berhasil dihapus.',
+        );
+      }
+    } on ApiFailure catch (err) {
+      if (pageCtx.mounted) {
+        AppToast.showError(pageCtx, err.message);
+      }
+    }
   }
 
   Widget _buildDetailRow(
@@ -395,6 +378,7 @@ class TransactionItemTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
@@ -403,6 +387,7 @@ class TransactionItemTile extends StatelessWidget {
               color: AppColors.textSecondary,
             ),
           ),
+          const SizedBox(width: 12),
           if (isStatus)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -422,12 +407,17 @@ class TransactionItemTile extends StatelessWidget {
               ),
             )
           else
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+            Expanded(
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
         ],
@@ -727,7 +717,7 @@ class TransactionItemTile extends StatelessWidget {
                             isExpense: !transaction.isIncoming,
                           ),
                     textAlign: TextAlign.end,
-                    style: TextStyle(
+                    style: AppTextStyles.money(
                       fontSize: isCompact ? 13.5 : 14.5,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.2,

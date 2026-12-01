@@ -61,7 +61,7 @@ void main() {
         expect(
           find.text(
             failsAgain
-                ? 'Data belum berhasil dimuat. Coba lagi nanti.'
+                ? 'Gagal memuat: Still unavailable'
                 : 'Data berhasil diperbarui.',
           ),
           findsOneWidget,

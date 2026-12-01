@@ -45,7 +45,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Pilih Grup yang Dapat Mengakses'), findsOneWidget);
       final dropdown = tester.widget<DropdownButton<String>>(
-        find.byType(DropdownButton<String>),
+        find.byKey(const ValueKey('account_sharing_group_dropdown')),
       );
       expect(dropdown.value, 'group');
       expect(dropdown.items!.map((item) => item.value), ['group']);

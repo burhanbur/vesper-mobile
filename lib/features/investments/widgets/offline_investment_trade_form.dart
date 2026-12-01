@@ -882,7 +882,7 @@ class _OfflineInvestmentTradeFormState
                     ),
                   ),
                   child: const Text(
-                    'Simpan lokal',
+                    'Simpan',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                   ),
                 ),
