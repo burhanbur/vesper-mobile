@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/app_time_zone.dart';
 
@@ -15,7 +15,7 @@ class TimeZoneSheet {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -33,27 +33,27 @@ class TimeZoneSheet {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: AppColors.border,
+                        color: context.borderColor,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Zona waktu',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'Mengatur tanggal transaksi, ringkasan dashboard, dan periode laporan.',
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.5,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -63,17 +63,20 @@ class TimeZoneSheet {
                       contentPadding: EdgeInsets.zero,
                       title: Text(
                         zone.label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
+                          color: state.timeZone == zone
+                              ? context.brandColor
+                              : context.textPrimary,
                         ),
                       ),
                       subtitle: zone == AppTimeZone.device
                           ? Text(
                               'Saat ini ${zone.abbreviation(DateTime.now())}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textSecondary,
+                                color: context.textSecondary,
                               ),
                             )
                           : null,
@@ -82,10 +85,11 @@ class TimeZoneSheet {
                             ? Icons.radio_button_checked
                             : Icons.radio_button_off,
                         color: state.timeZone == zone
-                            ? AppColors.primary
-                            : AppColors.textMuted,
+                            ? context.brandColor
+                            : context.textMuted,
                       ),
                       selected: state.timeZone == zone,
+                      selectedColor: context.brandColor,
                       onTap: () {
                         try {
                           if (session != state.netWorthSessionKey) {
@@ -98,13 +102,13 @@ class TimeZoneSheet {
                         }
                       },
                     ),
-                  const Divider(color: AppColors.borderSubtle),
-                  const Text(
+                  Divider(color: context.borderSubtleColor),
+                  Text(
                     'Transaksi, laporan pribadi, ekspor, dan indikator mengikuti pilihan ini. Tanggal acuan server dan zona jadwal tagihan mengikuti aturannya masing-masing. Pilihan tersimpan untuk akun ini di perangkat ini.',
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.5,
-                      color: AppColors.textMuted,
+                      color: context.textMuted,
                     ),
                   ),
                   if (error != null)
@@ -112,9 +116,9 @@ class TimeZoneSheet {
                       padding: const EdgeInsets.only(top: 12),
                       child: Text(
                         error!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.expense,
+                          color: context.expenseColor,
                         ),
                       ),
                     ),

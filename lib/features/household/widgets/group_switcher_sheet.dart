@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import 'create_group_sheet.dart';
 import 'household_unavailable_view.dart';
 
@@ -28,9 +28,9 @@ class GroupSwitcherSheet extends StatelessWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.only(left: 20, right: 20, top: 16, bottom: 24),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        decoration: BoxDecoration(
+          color: context.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -42,7 +42,7 @@ class GroupSwitcherSheet extends StatelessWidget {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: context.borderColor,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -54,26 +54,26 @@ class GroupSwitcherSheet extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Pilih Grup Finansial',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Kamu tergabung dalam ${households.length} grup bersama',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.textMuted,
+                        color: context.textMuted,
                       ),
                     ),
                   ],
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded),
+                  icon: Icon(Icons.close_rounded, color: context.textMuted),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
@@ -97,10 +97,13 @@ class GroupSwitcherSheet extends StatelessWidget {
                   Navigator.of(context).pop();
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Beralih ke grup: ${group.name}'),
+                      content: Text(
+                        'Beralih ke grup: ${group.name}',
+                        style: TextStyle(color: context.onBrand),
+                      ),
                       duration: const Duration(seconds: 2),
                       behavior: SnackBarBehavior.floating,
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: context.brandColor,
                     ),
                   );
                 },
@@ -109,11 +112,13 @@ class GroupSwitcherSheet extends StatelessWidget {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: isActive
-                        ? AppColors.primaryLight.withValues(alpha: 0.12)
-                        : AppColors.surfaceVariant,
+                        ? context.brandSoftBg
+                        : context.surfaceVariant,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: isActive ? AppColors.primary : AppColors.border,
+                      color: isActive
+                          ? context.brandColor
+                          : context.borderColor,
                       width: isActive ? 2 : 1,
                     ),
                   ),
@@ -124,12 +129,14 @@ class GroupSwitcherSheet extends StatelessWidget {
                         width: 46,
                         height: 46,
                         decoration: BoxDecoration(
-                          color: isActive ? AppColors.primary : Colors.white,
+                          color: isActive
+                              ? context.brandColor
+                              : context.surface,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: isActive
                                 ? Colors.transparent
-                                : AppColors.border,
+                                : context.borderColor,
                           ),
                         ),
                         child: Center(
@@ -156,7 +163,7 @@ class GroupSwitcherSheet extends StatelessWidget {
                                       fontWeight: isActive
                                           ? FontWeight.w800
                                           : FontWeight.w600,
-                                      color: AppColors.textPrimary,
+                                      color: context.textPrimary,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -170,15 +177,15 @@ class GroupSwitcherSheet extends StatelessWidget {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.primary,
+                                      color: context.brandColor,
                                       borderRadius: BorderRadius.circular(6),
                                     ),
-                                    child: const Text(
+                                    child: Text(
                                       'AKTIF',
                                       style: TextStyle(
                                         fontSize: 9,
                                         fontWeight: FontWeight.w800,
-                                        color: Colors.white,
+                                        color: context.onBrand,
                                         letterSpacing: 0.5,
                                       ),
                                     ),
@@ -194,18 +201,18 @@ class GroupSwitcherSheet extends StatelessWidget {
                                       true
                                   ? '${group.memberCount} anggota tersimpan'
                                   : 'Daftar anggota belum tersedia',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textSecondary,
+                                color: context.textSecondary,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'Saldo bersama belum tersedia',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.primary,
+                                color: context.brandColor,
                               ),
                             ),
                           ],
@@ -214,15 +221,15 @@ class GroupSwitcherSheet extends StatelessWidget {
 
                       // Checkmark or chevron
                       if (isActive)
-                        const Icon(
+                        Icon(
                           Icons.check_circle_rounded,
-                          color: AppColors.primary,
+                          color: context.brandColor,
                           size: 24,
                         )
                       else
-                        const Icon(
+                        Icon(
                           Icons.radio_button_unchecked_rounded,
-                          color: AppColors.textMuted,
+                          color: context.textMuted,
                           size: 22,
                         ),
                     ],
@@ -257,6 +264,8 @@ class GroupSwitcherSheet extends StatelessWidget {
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
+                      foregroundColor: context.brandColor,
+                      side: BorderSide(color: context.borderColor),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -280,8 +289,8 @@ class GroupSwitcherSheet extends StatelessWidget {
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      backgroundColor: context.brandColor,
+                      foregroundColor: context.onBrand,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),

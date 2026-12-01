@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/budget_period.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/error_formatter.dart';
@@ -131,9 +131,9 @@ class _BudgetPageState extends State<BudgetPage> {
             top: 16,
             bottom: MediaQuery.of(modalCtx).viewInsets.bottom + 24,
           ),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          decoration: BoxDecoration(
+            color: modalCtx.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -145,7 +145,7 @@ class _BudgetPageState extends State<BudgetPage> {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: modalCtx.borderColor,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -161,19 +161,19 @@ class _BudgetPageState extends State<BudgetPage> {
                           isEditing
                               ? 'Ubah Budget Kategori'
                               : 'Tetapkan Budget Kategori',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: modalCtx.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'Periode: $targetPeriodLabel',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: AppColors.textSecondary,
+                            color: modalCtx.textSecondary,
                           ),
                         ),
                       ],
@@ -193,24 +193,24 @@ class _BudgetPageState extends State<BudgetPage> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.expenseLight,
+                    color: modalCtx.expenseBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.expense),
+                    border: Border.all(color: modalCtx.expenseColor),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.error_outline_rounded,
-                        color: AppColors.expense,
+                        color: modalCtx.expenseColor,
                         size: 18,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           errorMessage!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.expense,
+                            color: modalCtx.expenseColor,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -222,23 +222,28 @@ class _BudgetPageState extends State<BudgetPage> {
               const SizedBox(height: 14),
               Text(
                 isEditing ? 'Kategori' : 'Pilih Kategori',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: modalCtx.textSecondary,
                 ),
               ),
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant,
+                  color: modalCtx.surfaceVariant,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: selectedCategory,
                     isExpanded: true,
+                    dropdownColor: modalCtx.surface,
+                    style: TextStyle(
+                      color: modalCtx.textPrimary,
+                      fontSize: 15,
+                    ),
                     items: availableCategories
                         .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                         .toList(),
@@ -260,10 +265,10 @@ class _BudgetPageState extends State<BudgetPage> {
                 isYearly
                     ? 'Jumlah Alokasi Budget (Rp / Tahun)'
                     : 'Jumlah Alokasi Budget (Rp / Bulan)',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: modalCtx.textSecondary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -281,13 +286,22 @@ class _BudgetPageState extends State<BudgetPage> {
                 decoration: InputDecoration(
                   hintText: 'Contoh: 1.500.000',
                   prefixText: 'Rp ',
-                  prefixStyle: const TextStyle(fontWeight: FontWeight.w700),
+                  prefixStyle: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: modalCtx.textPrimary,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: modalCtx.borderColor),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: modalCtx.borderColor),
                   ),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: modalCtx.isDark
+                      ? modalCtx.surfaceVariant
+                      : modalCtx.surface,
                 ),
               ),
               NominalQuickKeys(
@@ -303,8 +317,8 @@ class _BudgetPageState extends State<BudgetPage> {
               const SizedBox(height: 20),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: modalCtx.brandColor,
+                  foregroundColor: modalCtx.onBrand,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -373,7 +387,7 @@ class _BudgetPageState extends State<BudgetPage> {
                         }
                       },
                 child: isSaving
-                    ? const Row(
+                    ? Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           SizedBox(
@@ -381,11 +395,11 @@ class _BudgetPageState extends State<BudgetPage> {
                             height: 18,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: modalCtx.onBrand,
                             ),
                           ),
-                          SizedBox(width: 10),
-                          Text('Menyimpan...'),
+                          const SizedBox(width: 10),
+                          const Text('Menyimpan...'),
                         ],
                       )
                     : const Text('Simpan Budget'),
@@ -412,7 +426,7 @@ class _BudgetPageState extends State<BudgetPage> {
 
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: context.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -429,17 +443,17 @@ class _BudgetPageState extends State<BudgetPage> {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 14),
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: sheetCtx.borderColor,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               Text(
                 item.categoryName,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: sheetCtx.textPrimary,
                 ),
               ),
               const SizedBox(height: 2),
@@ -447,9 +461,9 @@ class _BudgetPageState extends State<BudgetPage> {
                 state.isBalanceHidden
                     ? 'Alokasi: ••••••'
                     : 'Alokasi: ${CurrencyFormatter.formatRupiah(item.allocatedAmount)}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: AppColors.textSecondary,
+                  color: sheetCtx.textSecondary,
                 ),
               ),
               const SizedBox(height: 14),
@@ -459,22 +473,28 @@ class _BudgetPageState extends State<BudgetPage> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
+                    color: sheetCtx.brandSoftBg,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.edit_outlined,
-                    color: AppColors.primary,
+                    color: sheetCtx.brandColor,
                     size: 20,
                   ),
                 ),
                 title: Text(
                   canDelete ? 'Ubah Nominal Budget' : 'Tetapkan Budget Tahunan',
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: sheetCtx.textPrimary,
+                  ),
                 ),
-                subtitle: const Text(
+                subtitle: Text(
                   'Sesuaikan batas alokasi untuk kategori ini',
-                  style: TextStyle(fontSize: 12),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: sheetCtx.textSecondary,
+                  ),
                 ),
                 onTap: () {
                   Navigator.of(sheetCtx).pop();
@@ -482,32 +502,35 @@ class _BudgetPageState extends State<BudgetPage> {
                 },
               ),
               if (canDelete) ...[
-                const Divider(height: 1),
+                Divider(height: 1, color: sheetCtx.dividerColor),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Container(
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: AppColors.expenseLight,
+                      color: sheetCtx.expenseBg,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.delete_outline_rounded,
-                      color: AppColors.expense,
+                      color: sheetCtx.expenseColor,
                       size: 20,
                     ),
                   ),
-                  title: const Text(
+                  title: Text(
                     'Hapus Budget',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: AppColors.expense,
+                      color: sheetCtx.expenseColor,
                     ),
                   ),
-                  subtitle: const Text(
+                  subtitle: Text(
                     'Hapus batas anggaran kategori ini',
-                    style: TextStyle(fontSize: 12),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: sheetCtx.textSecondary,
+                    ),
                   ),
                   onTap: () async {
                     Navigator.of(sheetCtx).pop();
@@ -578,12 +601,12 @@ class _BudgetPageState extends State<BudgetPage> {
         : 0.0;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         title: const Text('Budget & Perencanaan'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded, color: AppColors.primary),
+            icon: Icon(Icons.add_rounded, color: context.brandColor),
             onPressed: () => _showAddBudgetModal(context),
           ),
         ],
@@ -616,7 +639,7 @@ class _BudgetPageState extends State<BudgetPage> {
                 children: [
                   IconButton(
                     icon: const Icon(Icons.chevron_left_rounded, size: 22),
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                     onPressed: () {
                       setState(() {
                         if (isYearly) {
@@ -635,15 +658,15 @@ class _BudgetPageState extends State<BudgetPage> {
                     isYearly
                         ? 'Tahun $_currentYear'
                         : DateFormatter.formatMonthYear(_selectedMonth),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.chevron_right_rounded, size: 22),
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                     onPressed: () {
                       setState(() {
                         if (isYearly) {
@@ -667,16 +690,10 @@ class _BudgetPageState extends State<BudgetPage> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.border),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.02),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  border: Border.all(color: context.borderColor),
+                  boxShadow: context.softCardShadow,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -689,10 +706,10 @@ class _BudgetPageState extends State<BudgetPage> {
                             isYearly
                                 ? 'Total Budget Tahunan (12 Bulan)'
                                 : 'Total Budget Bulanan',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
-                              color: AppColors.textSecondary,
+                              color: context.textSecondary,
                             ),
                           ),
                         ),
@@ -705,8 +722,8 @@ class _BudgetPageState extends State<BudgetPage> {
                             ),
                             decoration: BoxDecoration(
                               color: !isOverBudget
-                                  ? AppColors.incomeLight
-                                  : AppColors.expenseLight,
+                                  ? context.incomeBg
+                                  : context.expenseBg,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -715,8 +732,8 @@ class _BudgetPageState extends State<BudgetPage> {
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: !isOverBudget
-                                    ? AppColors.income
-                                    : AppColors.expense,
+                                    ? context.incomeColor
+                                    : context.expenseColor,
                               ),
                             ),
                           ),
@@ -731,7 +748,7 @@ class _BudgetPageState extends State<BudgetPage> {
                       style: AppTextStyles.money(
                         fontSize: 26,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -741,11 +758,11 @@ class _BudgetPageState extends State<BudgetPage> {
                       child: LinearProgressIndicator(
                         value: totalProgressPct,
                         minHeight: 10,
-                        backgroundColor: AppColors.surfaceVariant,
+                        backgroundColor: context.surfaceVariant,
                         valueColor: AlwaysStoppedAnimation<Color>(
                           isOverBudget || totalProgressPct > 0.85
-                              ? AppColors.expense
-                              : AppColors.primary,
+                              ? context.expenseColor
+                              : context.brandColor,
                         ),
                       ),
                     ),
@@ -770,10 +787,10 @@ class _BudgetPageState extends State<BudgetPage> {
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: isOverBudget
-                                  ? AppColors.expense
+                                  ? context.expenseColor
                                   : (totalAllocated == 0
-                                        ? AppColors.textMuted
-                                        : AppColors.accentDark),
+                                        ? context.textMuted
+                                        : context.brandSoftFg),
                             ),
                           ),
                         ),
@@ -784,9 +801,9 @@ class _BudgetPageState extends State<BudgetPage> {
                               : (isYearly
                                     ? 'YTD: ${CurrencyFormatter.formatCompact(totalSpent)}'
                                     : 'Terpakai: ${CurrencyFormatter.formatCompact(totalSpent)}'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textMuted,
+                            color: context.textMuted,
                           ),
                         ),
                       ],
@@ -806,20 +823,20 @@ class _BudgetPageState extends State<BudgetPage> {
                       isYearly
                           ? 'Budget Tahunan per Kategori'
                           : 'Budget per Kategori',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     '${displayedBudgets.length} Kategori',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textMuted,
+                      color: context.textMuted,
                     ),
                   ),
                 ],
@@ -835,35 +852,35 @@ class _BudgetPageState extends State<BudgetPage> {
                     horizontal: 20,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.surface,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: context.borderColor),
                   ),
                   child: Column(
                     children: [
                       Icon(
                         Icons.account_balance_wallet_outlined,
                         size: 44,
-                        color: AppColors.textMuted.withValues(alpha: 0.6),
+                        color: context.textMuted.withValues(alpha: 0.6),
                       ),
                       const SizedBox(height: 12),
                       Text(
                         isYearly
                             ? 'Belum ada budget untuk tahun $_currentYear'
                             : 'Belum ada budget untuk ${DateFormatter.formatMonthYear(_selectedMonth)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'Tetapkan batasan pengeluaran kategori agar keuanganmu tetap terkontrol.',
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textMuted,
+                          color: context.textMuted,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -873,8 +890,8 @@ class _BudgetPageState extends State<BudgetPage> {
                         icon: const Icon(Icons.add_rounded, size: 18),
                         label: const Text('Tetapkan Budget'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
+                          backgroundColor: context.brandColor,
+                          foregroundColor: context.onBrand,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 20,
                             vertical: 10,
@@ -913,18 +930,18 @@ class _BudgetPageState extends State<BudgetPage> {
                             final isWarning =
                                 allocated > 0 && (spent / allocated) >= 0.75;
 
-                            Color statusColor = AppColors.primary;
+                            Color statusColor = context.brandColor;
                             if (isExceeded) {
-                              statusColor = AppColors.expense;
+                              statusColor = context.expenseColor;
                             } else if (isWarning) {
-                              statusColor = AppColors.warning;
+                              statusColor = context.warningColor;
                             }
 
                             return Material(
-                              color: Colors.white,
+                              color: context.surface,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20),
-                                side: const BorderSide(color: AppColors.border),
+                                side: BorderSide(color: context.borderColor),
                               ),
                               clipBehavior: Clip.antiAlias,
                               child: InkWell(
@@ -943,7 +960,7 @@ class _BudgetPageState extends State<BudgetPage> {
                                             height: 40,
                                             decoration: BoxDecoration(
                                               color: statusColor.withValues(
-                                                alpha: 0.1,
+                                                alpha: 0.12,
                                               ),
                                               borderRadius:
                                                   BorderRadius.circular(12),
@@ -962,11 +979,10 @@ class _BudgetPageState extends State<BudgetPage> {
                                               children: [
                                                 Text(
                                                   item.categoryName,
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontSize: 14,
                                                     fontWeight: FontWeight.w700,
-                                                    color:
-                                                        AppColors.textPrimary,
+                                                    color: context.textPrimary,
                                                   ),
                                                 ),
                                                 const SizedBox(height: 2),
@@ -976,10 +992,10 @@ class _BudgetPageState extends State<BudgetPage> {
                                                       : (isYearly
                                                             ? 'YTD: ${CurrencyFormatter.formatCompact(spent)} / Thn: ${CurrencyFormatter.formatCompact(allocated)}'
                                                             : '${CurrencyFormatter.formatRupiah(spent)} / ${CurrencyFormatter.formatRupiah(allocated)}'),
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontSize: 11,
                                                     color:
-                                                        AppColors.textSecondary,
+                                                        context.textSecondary,
                                                   ),
                                                 ),
                                               ],
@@ -992,7 +1008,7 @@ class _BudgetPageState extends State<BudgetPage> {
                                             ),
                                             decoration: BoxDecoration(
                                               color: statusColor.withValues(
-                                                alpha: 0.1,
+                                                alpha: 0.12,
                                               ),
                                               borderRadius:
                                                   BorderRadius.circular(8),
@@ -1011,10 +1027,10 @@ class _BudgetPageState extends State<BudgetPage> {
                                             ),
                                           ),
                                           const SizedBox(width: 4),
-                                          const Icon(
+                                          Icon(
                                             Icons.more_vert_rounded,
                                             size: 18,
-                                            color: AppColors.textMuted,
+                                            color: context.textMuted,
                                           ),
                                         ],
                                       ),
@@ -1025,7 +1041,7 @@ class _BudgetPageState extends State<BudgetPage> {
                                           value: progress,
                                           minHeight: 8,
                                           backgroundColor:
-                                              AppColors.surfaceVariant,
+                                              context.surfaceVariant,
                                           valueColor:
                                               AlwaysStoppedAnimation<Color>(
                                                 statusColor,
@@ -1050,10 +1066,10 @@ class _BudgetPageState extends State<BudgetPage> {
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: AppColors.accentLight.withValues(alpha: 0.6),
+                    color: context.brandSoftBg,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: AppColors.accent.withValues(alpha: 0.3),
+                      color: context.brandColor.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Column(
@@ -1061,18 +1077,18 @@ class _BudgetPageState extends State<BudgetPage> {
                     children: [
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.flag_rounded,
-                            color: AppColors.accentDark,
+                            color: context.brandSoftFg,
                             size: 20,
                           ),
                           const SizedBox(width: 8),
                           Text(
                             'Ringkasan Budget Tahunan $_currentYear',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
                             ),
                           ),
                         ],
@@ -1082,10 +1098,10 @@ class _BudgetPageState extends State<BudgetPage> {
                         isHidden
                             ? 'Total alokasi budget tahunan yang direncanakan: ••••••. Terpakai aktual: ••••••.'
                             : 'Total alokasi budget tahunan yang direncanakan: ${CurrencyFormatter.formatRupiah(totalAllocated)}. Terpakai aktual: ${CurrencyFormatter.formatRupiah(totalSpent)}.',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           height: 1.4,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                       ),
                     ],

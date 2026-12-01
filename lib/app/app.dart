@@ -97,58 +97,58 @@ class _VesperAppState extends State<VesperApp> {
       state: _appState,
       child: AppLockScope(
         controller: _appLock,
-        child: MaterialApp(
-          navigatorKey: _navigatorKey,
-          navigatorObservers: [_lockRouteObserver],
-          title: 'Vesper Finance',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
-          themeMode: ThemeMode.light,
-          builder: (context, child) => LifecyclePrivacyShield(
-            child: AppLockGate(
-              controller: _appLock,
-              child: child ?? const SizedBox.shrink(),
-            ),
-          ),
-          home: ListenableBuilder(
-            listenable: _appState,
-            builder: (context, _) {
-              Widget currentScreen;
-              switch (_appState.currentFlow) {
-                case AppFlowStep.splash:
-                  currentScreen = SplashPage(
-                    key: const ValueKey('splash_page'),
-                    onFinish: () {
-                      _appState.bootstrap();
-                    },
-                  );
-                  break;
-                case AppFlowStep.onboarding:
-                  currentScreen = OnboardingPage(
-                    key: const ValueKey('onboarding_page'),
-                    onFinish: () {
-                      _appState.completeOnboarding();
-                    },
-                  );
-                  break;
-                case AppFlowStep.auth:
-                  currentScreen = const LoginPage(key: ValueKey('login_page'));
-                  break;
-                case AppFlowStep.main:
-                  currentScreen = const MainShell(key: ValueKey('main_shell'));
-                  break;
-              }
+        child: ListenableBuilder(
+          listenable: _appState,
+          builder: (context, _) {
+            Widget currentScreen;
+            switch (_appState.currentFlow) {
+              case AppFlowStep.splash:
+                currentScreen = SplashPage(
+                  key: const ValueKey('splash_page'),
+                  onFinish: () {
+                    _appState.bootstrap();
+                  },
+                );
+                break;
+              case AppFlowStep.onboarding:
+                currentScreen = OnboardingPage(
+                  key: const ValueKey('onboarding_page'),
+                  onFinish: () {
+                    _appState.completeOnboarding();
+                  },
+                );
+                break;
+              case AppFlowStep.auth:
+                currentScreen = const LoginPage(key: ValueKey('login_page'));
+                break;
+              case AppFlowStep.main:
+                currentScreen = const MainShell(key: ValueKey('main_shell'));
+                break;
+            }
 
-              return AnimatedSwitcher(
+            return MaterialApp(
+              navigatorKey: _navigatorKey,
+              navigatorObservers: [_lockRouteObserver],
+              title: 'Vesper Finance',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: _appState.themeMode,
+              builder: (context, child) => LifecyclePrivacyShield(
+                child: AppLockGate(
+                  controller: _appLock,
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
+              home: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),
                 transitionBuilder: (child, animation) {
                   return FadeTransition(opacity: animation, child: child);
                 },
                 child: currentScreen,
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );

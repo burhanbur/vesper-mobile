@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/network/api_client.dart';
 
 class EditProfilePage extends StatefulWidget {
@@ -95,7 +96,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     final state = AppStateScope.of(context);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         title: const Text('Edit Profil'),
         centerTitle: true,
@@ -111,16 +112,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.border),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.02),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  border: Border.all(color: context.borderColor),
+                  boxShadow: context.softCardShadow,
                 ),
                 child: Center(
                   child: ListenableBuilder(
@@ -145,19 +140,19 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           const SizedBox(height: 12),
                           Text(
                             currentName.trim().isEmpty ? 'Nama Anda' : currentName,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
                             ),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 4),
                           Text(
                             state.userEmail,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: AppColors.textSecondary,
+                              color: context.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -167,15 +162,15 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.accentLight,
+                              color: context.brandSoftBg,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
                               '${state.household.type.emoji} ${state.household.name}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.accentDark,
+                                color: context.brandSoftFg,
                               ),
                             ),
                           ),
@@ -192,26 +187,26 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.expenseLight,
+                    color: context.expenseBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.expense.withValues(alpha: 0.3),
+                      color: context.expenseColor.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.error_outline_rounded,
-                        color: AppColors.expense,
+                        color: context.expenseColor,
                         size: 20,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _errorMessage!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.expense,
+                            color: context.expenseColor,
                           ),
                         ),
                       ),
@@ -225,26 +220,20 @@ class _EditProfilePageState extends State<EditProfilePage> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.border),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.02),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  border: Border.all(color: context.borderColor),
+                  boxShadow: context.softCardShadow,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Informasi Akun',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -272,13 +261,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     TextFormField(
                       controller: _emailController,
                       enabled: false,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Alamat Email',
-                        prefixIcon: Icon(Icons.email_outlined),
+                        prefixIcon: const Icon(Icons.email_outlined),
                         suffixIcon: Icon(
                           Icons.lock_outline_rounded,
                           size: 18,
-                          color: AppColors.textMuted,
+                          color: context.textMuted,
                         ),
                         helperText: 'Email terikat dengan autentikasi akun Anda.',
                       ),
@@ -308,12 +297,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     const SizedBox(height: 20),
 
                     // Gender Selector
-                    const Text(
+                    Text(
                       'Jenis Kelamin (Opsional)',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -321,6 +310,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       spacing: 8,
                       children: [
                         ChoiceChip(
+                          backgroundColor: context.surfaceVariant,
                           label: Text(
                             'Laki-laki',
                             style: TextStyle(
@@ -328,24 +318,24 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                   ? FontWeight.w700
                                   : FontWeight.w500,
                               color: _gender == 'Laki-laki'
-                                  ? AppColors.primary
-                                  : AppColors.textPrimary,
+                                  ? context.brandColor
+                                  : context.textPrimary,
                             ),
                           ),
                           avatar: Icon(
                             Icons.male_rounded,
                             size: 18,
                             color: _gender == 'Laki-laki'
-                                ? AppColors.primary
-                                : AppColors.textSecondary,
+                                ? context.brandColor
+                                : context.textSecondary,
                           ),
                           selected: _gender == 'Laki-laki',
-                          selectedColor: AppColors.accentLight,
-                          checkmarkColor: AppColors.primary,
+                          selectedColor: context.brandSoftBg,
+                          checkmarkColor: context.brandColor,
                           side: BorderSide(
                             color: _gender == 'Laki-laki'
-                                ? AppColors.primary
-                                : AppColors.border,
+                                ? context.brandColor
+                                : context.borderColor,
                           ),
                           onSelected: (selected) {
                             setState(() {
@@ -354,6 +344,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           },
                         ),
                         ChoiceChip(
+                          backgroundColor: context.surfaceVariant,
                           label: Text(
                             'Perempuan',
                             style: TextStyle(
@@ -361,24 +352,24 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                   ? FontWeight.w700
                                   : FontWeight.w500,
                               color: _gender == 'Perempuan'
-                                  ? AppColors.primary
-                                  : AppColors.textPrimary,
+                                  ? context.brandColor
+                                  : context.textPrimary,
                             ),
                           ),
                           avatar: Icon(
                             Icons.female_rounded,
                             size: 18,
                             color: _gender == 'Perempuan'
-                                ? AppColors.primary
-                                : AppColors.textSecondary,
+                                ? context.brandColor
+                                : context.textSecondary,
                           ),
                           selected: _gender == 'Perempuan',
-                          selectedColor: AppColors.accentLight,
-                          checkmarkColor: AppColors.primary,
+                          selectedColor: context.brandSoftBg,
+                          checkmarkColor: context.brandColor,
                           side: BorderSide(
                             color: _gender == 'Perempuan'
-                                ? AppColors.primary
-                                : AppColors.border,
+                                ? context.brandColor
+                                : context.borderColor,
                           ),
                           onSelected: (selected) {
                             setState(() {
@@ -388,8 +379,17 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         ),
                         if (_gender != null)
                           ActionChip(
-                            label: const Text('Hapus Pilihan'),
-                            avatar: const Icon(Icons.clear_rounded, size: 16),
+                            backgroundColor: context.surfaceVariant,
+                            side: BorderSide(color: context.borderColor),
+                            label: Text(
+                              'Hapus Pilihan',
+                              style: TextStyle(color: context.textPrimary),
+                            ),
+                            avatar: Icon(
+                              Icons.clear_rounded,
+                              size: 16,
+                              color: context.textSecondary,
+                            ),
                             onPressed: () {
                               setState(() {
                                 _gender = null;
@@ -407,8 +407,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
               // Save Button
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.brandColor,
+                  foregroundColor: context.onBrand,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -416,12 +416,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 ),
                 onPressed: _saving ? null : () => _submit(state),
                 child: _saving
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 22,
                         height: 22,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: context.onBrand,
                         ),
                       )
                     : const Text(

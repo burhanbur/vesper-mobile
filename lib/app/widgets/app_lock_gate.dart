@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/security/app_lock_controller.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme_ext.dart';
 
 /// PopScope needs a ModalRoute ancestor. The visual gate sits above Navigator,
 /// so register a pop guard on every root route, including dialogs and sheets.
@@ -139,21 +140,30 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
               child: AnnotatedRegion<SystemUiOverlayStyle>(
                 value: SystemUiOverlayStyle.light,
                 child: Scaffold(
-                  backgroundColor: AppColors.primaryDark,
+                  backgroundColor: context.isDark
+                      ? AppColors.darkBackground
+                      : AppColors.primaryDark,
                   body: Container(
                     width: double.infinity,
                     height: double.infinity,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [
-                          Color(0xFF07211C),
-                          AppColors.primaryDark,
-                          AppColors.primary,
-                          Color(0xFF134C3F),
-                        ],
-                        stops: [0.0, 0.35, 0.75, 1.0],
+                        colors: context.isDark
+                            ? const [
+                                Color(0xFF050B0D),
+                                Color(0xFF071B17),
+                                AppColors.primaryDark,
+                                Color(0xFF0E382E),
+                              ]
+                            : const [
+                                Color(0xFF07211C),
+                                AppColors.primaryDark,
+                                AppColors.primary,
+                                Color(0xFF134C3F),
+                              ],
+                        stops: const [0.0, 0.35, 0.75, 1.0],
                       ),
                     ),
                     child: Stack(
@@ -323,7 +333,9 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                                         width: double.infinity,
                                         child: FilledButton.icon(
                                           style: FilledButton.styleFrom(
-                                            backgroundColor: Colors.white,
+                                            backgroundColor: context.isDark
+                                                ? AppColors.accent
+                                                : Colors.white,
                                             foregroundColor:
                                                 AppColors.primaryDark,
                                             padding: const EdgeInsets.symmetric(

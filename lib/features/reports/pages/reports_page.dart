@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/transaction_period.dart';
 import '../../../core/utils/app_time_zone.dart';
@@ -97,25 +98,29 @@ class _ReportsPageState extends State<ReportsPage> {
     return Icons.category_rounded;
   }
 
-  static Color _getCategoryColor(int index, bool isIncome) {
+  static Color _getCategoryColor(
+    BuildContext context,
+    int index,
+    bool isIncome,
+  ) {
     if (isIncome) {
-      const incomeColors = [
-        AppColors.income,
-        Color(0xFF0D9488),
-        Color(0xFF2563EB),
-        Color(0xFF7C3AED),
-        Color(0xFFD97706),
+      final incomeColors = [
+        context.incomeColor,
+        context.isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0D9488),
+        context.infoColor,
+        context.investColor,
+        context.warningColor,
       ];
       return incomeColors[index % incomeColors.length];
     }
-    const expenseColors = [
-      AppColors.expense,
-      Color(0xFFEA580C),
-      Color(0xFFD97706),
-      Color(0xFF2563EB),
-      Color(0xFF7C3AED),
-      Color(0xFF0D9488),
-      Color(0xFFEC4899),
+    final expenseColors = [
+      context.expenseColor,
+      context.isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C),
+      context.warningColor,
+      context.infoColor,
+      context.investColor,
+      context.isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0D9488),
+      context.isDark ? const Color(0xFFF472B6) : const Color(0xFFEC4899),
     ];
     return expenseColors[index % expenseColors.length];
   }
@@ -147,9 +152,9 @@ class _ReportsPageState extends State<ReportsPage> {
         top: false,
         child: Container(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          decoration: BoxDecoration(
+            color: ctx.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -161,7 +166,7 @@ class _ReportsPageState extends State<ReportsPage> {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 14),
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: ctx.borderColor,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -186,17 +191,17 @@ class _ReportsPageState extends State<ReportsPage> {
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: ctx.textPrimary,
                           ),
                         ),
                         Text(
                           '${matching.length} transaksi • ${money(totalAmount)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: ctx.textSecondary,
                           ),
                         ),
                       ],
@@ -208,14 +213,14 @@ class _ReportsPageState extends State<ReportsPage> {
                   ),
                 ],
               ),
-              const Divider(height: 20, color: AppColors.divider),
+              Divider(height: 20, color: ctx.dividerColor),
               if (matching.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Center(
                     child: Text(
                       'Tidak ada transaksi di kategori ini.',
-                      style: TextStyle(color: AppColors.textMuted),
+                      style: TextStyle(color: ctx.textMuted),
                     ),
                   ),
                 )
@@ -225,7 +230,7 @@ class _ReportsPageState extends State<ReportsPage> {
                     shrinkWrap: true,
                     itemCount: matching.length,
                     separatorBuilder: (_, _) =>
-                        const Divider(height: 1, color: AppColors.divider),
+                        Divider(height: 1, color: ctx.dividerColor),
                     itemBuilder: (_, i) =>
                         TransactionItemTile(transaction: matching[i]),
                   ),
@@ -273,7 +278,7 @@ class _ReportsPageState extends State<ReportsPage> {
     final isSurplusPositive = (income - expense) >= 0;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         title: const Text('Insights & Laporan'),
         actions: [
@@ -318,16 +323,10 @@ class _ReportsPageState extends State<ReportsPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: AppColors.cardBg,
+              color: context.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              border: Border.all(color: context.borderColor),
+              boxShadow: context.softCardShadow,
             ),
             child: Column(
               children: [
@@ -339,19 +338,19 @@ class _ReportsPageState extends State<ReportsPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.shield_outlined,
                       size: 13,
-                      color: AppColors.textMuted,
+                      color: context.textMuted,
                     ),
                     const SizedBox(width: 5),
-                    const Flexible(
+                    Flexible(
                       child: Text(
                         'Berdasarkan transaksi yang tersimpan di perangkat.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textMuted,
+                          color: context.textMuted,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -473,9 +472,9 @@ class _ReportsPageState extends State<ReportsPage> {
                     amount: income,
                     prevAmount: prevIncome,
                     icon: Icons.arrow_downward_rounded,
-                    iconBg: AppColors.incomeLight,
-                    iconColor: AppColors.income,
-                    amountColor: AppColors.income,
+                    iconBg: context.incomeBg,
+                    iconColor: context.incomeColor,
+                    amountColor: context.incomeColor,
                     money: money,
                   ),
                 ),
@@ -486,9 +485,9 @@ class _ReportsPageState extends State<ReportsPage> {
                     amount: expense,
                     prevAmount: prevExpense,
                     icon: Icons.arrow_upward_rounded,
-                    iconBg: AppColors.expenseLight,
-                    iconColor: AppColors.expense,
-                    amountColor: AppColors.expense,
+                    iconBg: context.expenseBg,
+                    iconColor: context.expenseColor,
+                    amountColor: context.expenseColor,
                     money: money,
                     // Higher expense is worse, so invert the delta sentiment
                     invertDelta: true,
@@ -501,20 +500,14 @@ class _ReportsPageState extends State<ReportsPage> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.cardBg,
+                color: context.surface,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: _selectedTab == 1
-                      ? AppColors.expense.withValues(alpha: 0.3)
-                      : AppColors.income.withValues(alpha: 0.3),
+                      ? context.expenseColor.withValues(alpha: 0.3)
+                      : context.incomeColor.withValues(alpha: 0.3),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.03),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                boxShadow: context.softCardShadow,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -525,8 +518,8 @@ class _ReportsPageState extends State<ReportsPage> {
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: _selectedTab == 1
-                              ? AppColors.expenseLight
-                              : AppColors.incomeLight,
+                              ? context.expenseBg
+                              : context.incomeBg,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -535,8 +528,8 @@ class _ReportsPageState extends State<ReportsPage> {
                               : Icons.arrow_downward_rounded,
                           size: 16,
                           color: _selectedTab == 1
-                              ? AppColors.expense
-                              : AppColors.income,
+                              ? context.expenseColor
+                              : context.incomeColor,
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -545,10 +538,10 @@ class _ReportsPageState extends State<ReportsPage> {
                           _selectedTab == 1
                               ? 'Total Pengeluaran Periode'
                               : 'Total Pemasukan Periode',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                           ),
                         ),
                       ),
@@ -561,8 +554,8 @@ class _ReportsPageState extends State<ReportsPage> {
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
                       color: _selectedTab == 1
-                          ? AppColors.expense
-                          : AppColors.income,
+                          ? context.expenseColor
+                          : context.incomeColor,
                       letterSpacing: -0.5,
                     ),
                   ),
@@ -581,10 +574,10 @@ class _ReportsPageState extends State<ReportsPage> {
                   _selectedTab == 2
                       ? 'Rincian Sumber Pemasukan'
                       : 'Rincian Kategori Pengeluaran',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: context.textPrimary,
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -597,15 +590,15 @@ class _ReportsPageState extends State<ReportsPage> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceVariant,
+                    color: context.surfaceVariant,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     '${sorted.length} Kategori',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                   ),
                 ),
@@ -630,7 +623,7 @@ class _ReportsPageState extends State<ReportsPage> {
                     return stored.color;
                   }
                 }
-                return _getCategoryColor(index, isIncome);
+                return _getCategoryColor(context, index, isIncome);
               },
               isHidden: state.isBalanceHidden,
             ),
@@ -642,25 +635,25 @@ class _ReportsPageState extends State<ReportsPage> {
             Container(
               padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
               decoration: BoxDecoration(
-                color: AppColors.cardBg,
+                color: context.surface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: context.borderColor),
               ),
               child: Column(
                 children: [
                   Icon(
                     Icons.receipt_long_outlined,
                     size: 40,
-                    color: AppColors.textMuted.withValues(alpha: 0.6),
+                    color: context.textMuted.withValues(alpha: 0.6),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Belum ada transaksi pada periode ini.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                   ),
                 ],
@@ -669,25 +662,19 @@ class _ReportsPageState extends State<ReportsPage> {
           else
             Container(
               decoration: BoxDecoration(
-                color: AppColors.cardBg,
+                color: context.surface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                border: Border.all(color: context.borderColor),
+                boxShadow: context.softCardShadow,
               ),
               child: ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(12),
                 itemCount: sorted.length,
-                separatorBuilder: (_, _) => const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 4),
-                  child: Divider(color: AppColors.divider, height: 1),
+                separatorBuilder: (_, _) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Divider(color: context.dividerColor, height: 1),
                 ),
                 itemBuilder: (context, index) {
                   final entry = sorted[index];
@@ -699,7 +686,7 @@ class _ReportsPageState extends State<ReportsPage> {
                   final categoryColor =
                       storedCategory != null && rawCategory?['color'] != null
                       ? storedCategory.color
-                      : _getCategoryColor(index, isIncome);
+                      : _getCategoryColor(context, index, isIncome);
                   final categoryIcon = storedCategory != null
                       ? storedCategory.icon
                       : _getCategoryIcon(entry.key, isIncome);
@@ -757,19 +744,19 @@ class _ReportsPageState extends State<ReportsPage> {
                                         entry.key.isEmpty
                                             ? 'Tanpa kategori'
                                             : entry.key,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimary,
+                                          color: context.textPrimary,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
                                         pctString,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w500,
-                                          color: AppColors.textMuted,
+                                          color: context.textMuted,
                                         ),
                                       ),
                                     ],
@@ -777,17 +764,17 @@ class _ReportsPageState extends State<ReportsPage> {
                                 ),
                                 Text(
                                   money(entry.value),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
+                                    color: context.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                const Icon(
+                                Icon(
                                   Icons.chevron_right_rounded,
                                   size: 18,
-                                  color: AppColors.textMuted,
+                                  color: context.textMuted,
                                 ),
                               ],
                             ),
@@ -796,7 +783,7 @@ class _ReportsPageState extends State<ReportsPage> {
                               borderRadius: BorderRadius.circular(4),
                               child: LinearProgressIndicator(
                                 value: pct,
-                                backgroundColor: AppColors.surfaceVariant,
+                                backgroundColor: context.surfaceVariant,
                                 valueColor: AlwaysStoppedAnimation<Color>(
                                   categoryColor,
                                 ),
@@ -834,26 +821,26 @@ class _ReportsPageState extends State<ReportsPage> {
               margin: const EdgeInsets.only(top: 16),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.expenseLight,
+                color: context.expenseBg,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: AppColors.expense.withValues(alpha: 0.3),
+                  color: context.expenseColor.withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.error_outline_rounded,
-                    color: AppColors.expense,
+                    color: context.expenseColor,
                     size: 18,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       state.dataError!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.expense,
+                        color: context.expenseColor,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -875,7 +862,7 @@ class _ReportsPageState extends State<ReportsPage> {
                   : const Icon(Icons.refresh_rounded, size: 16),
               label: const Text('Muat ulang'),
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.primary,
+                foregroundColor: context.brandColor,
                 textStyle: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -929,16 +916,10 @@ class _SummaryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: context.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
+        boxShadow: context.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -957,10 +938,10 @@ class _SummaryCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                   ),
                 ),
               ),
@@ -982,8 +963,10 @@ class _SummaryCard extends StatelessWidget {
               fontSize: 10,
               fontWeight: FontWeight.w600,
               color: hasPrev
-                  ? (isPositiveSentiment ? AppColors.income : AppColors.expense)
-                  : AppColors.textMuted,
+                  ? (isPositiveSentiment
+                        ? context.incomeColor
+                        : context.expenseColor)
+                  : context.textMuted,
             ),
           ),
         ],
@@ -1050,7 +1033,7 @@ class _DonutChartState extends State<_DonutChart> {
       sections.add(
         PieChartSectionData(
           value: otherTotal.toDouble(),
-          color: AppColors.textMuted.withValues(alpha: 0.4),
+          color: context.textMuted.withValues(alpha: 0.4),
           radius: isOtherTouched ? 56 : 48,
           title: 'Lainnya',
           titleStyle: const TextStyle(
@@ -1075,26 +1058,20 @@ class _DonutChartState extends State<_DonutChart> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: context.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
+        boxShadow: context.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             widget.isIncome ? 'Distribusi Pemasukan' : 'Distribusi Pengeluaran',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
           ),
           const SizedBox(height: 16),
@@ -1145,9 +1122,9 @@ class _DonutChartState extends State<_DonutChart> {
                                   fontWeight: FontWeight.w800,
                                   color: touched != null
                                       ? (widget.isIncome
-                                            ? AppColors.income
-                                            : AppColors.expense)
-                                      : AppColors.textPrimary,
+                                            ? context.incomeColor
+                                            : context.expenseColor)
+                                      : context.textPrimary,
                                 ),
                               ),
                               const SizedBox(height: 1),
@@ -1160,10 +1137,10 @@ class _DonutChartState extends State<_DonutChart> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.textMuted,
+                                  color: context.textMuted,
                                 ),
                               ),
                             ],
@@ -1186,10 +1163,10 @@ class _DonutChartState extends State<_DonutChart> {
                               touched.key.isEmpty
                                   ? 'Tanpa kategori'
                                   : touched.key,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: context.textPrimary,
                               ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -1205,8 +1182,8 @@ class _DonutChartState extends State<_DonutChart> {
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
                                 color: widget.isIncome
-                                    ? AppColors.income
-                                    : AppColors.expense,
+                                    ? context.incomeColor
+                                    : context.expenseColor,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -1216,7 +1193,7 @@ class _DonutChartState extends State<_DonutChart> {
                                   : '0%',
                               style: AppTextStyles.money(
                                 fontSize: 11,
-                                color: AppColors.textMuted,
+                                color: context.textMuted,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -1256,10 +1233,10 @@ class _DonutChartState extends State<_DonutChart> {
                                         widget.sorted[i].key.isEmpty
                                             ? 'Tanpa kategori'
                                             : widget.sorted[i].key,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w500,
-                                          color: AppColors.textSecondary,
+                                          color: context.textSecondary,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -1271,7 +1248,7 @@ class _DonutChartState extends State<_DonutChart> {
                                       style: AppTextStyles.money(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.textPrimary,
+                                        color: context.textPrimary,
                                       ),
                                     ),
                                   ],
@@ -1334,16 +1311,10 @@ class _IncomeExpenseComparisonChart extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: context.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
+        boxShadow: context.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1354,32 +1325,32 @@ class _IncomeExpenseComparisonChart extends StatelessWidget {
             spacing: 8,
             runSpacing: 6,
             children: [
-              const Text(
+              Text(
                 'Pemasukan vs Pengeluaran',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _legendDot(AppColors.income, 'Masuk'),
+                  _legendDot(context, context.incomeColor, 'Masuk'),
                   const SizedBox(width: 10),
-                  _legendDot(AppColors.expense, 'Keluar'),
+                  _legendDot(context, context.expenseColor, 'Keluar'),
                 ],
               ),
             ],
           ),
           const SizedBox(height: 14),
           if (isHidden)
-            const SizedBox(
+            SizedBox(
               height: 120,
               child: Center(
                 child: Text(
                   'Grafik disembunyikan saat mode privasi aktif',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 12, color: context.textMuted),
                 ),
               ),
             )
@@ -1394,7 +1365,7 @@ class _IncomeExpenseComparisonChart extends StatelessWidget {
                     drawVerticalLine: false,
                     horizontalInterval: maxY / 3,
                     getDrawingHorizontalLine: (_) => FlLine(
-                      color: AppColors.border.withValues(alpha: 0.55),
+                      color: context.borderColor.withValues(alpha: 0.55),
                       strokeWidth: 1,
                       dashArray: [4, 4],
                     ),
@@ -1404,7 +1375,9 @@ class _IncomeExpenseComparisonChart extends StatelessWidget {
                     touchTooltipData: BarTouchTooltipData(
                       fitInsideHorizontally: true,
                       fitInsideVertically: true,
-                      getTooltipColor: (_) => AppColors.primaryDark,
+                      getTooltipColor: (_) => context.isDark
+                          ? AppColors.darkSurfaceVariant
+                          : AppColors.primaryDark,
                       tooltipRoundedRadius: 8,
                       getTooltipItem: (group, groupIndex, rod, rodIndex) {
                         final periodLabel = group.x == 0
@@ -1442,7 +1415,7 @@ class _IncomeExpenseComparisonChart extends StatelessWidget {
                             _axisCompact(value),
                             style: AppTextStyles.money(
                               fontSize: 10,
-                              color: AppColors.textMuted,
+                              color: context.textMuted,
                             ),
                           );
                         },
@@ -1460,10 +1433,10 @@ class _IncomeExpenseComparisonChart extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 6),
                             child: Text(
                               label,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textSecondary,
+                                color: context.textSecondary,
                               ),
                             ),
                           );
@@ -1478,7 +1451,7 @@ class _IncomeExpenseComparisonChart extends StatelessWidget {
                       barRods: [
                         BarChartRodData(
                           toY: prevIncome.toDouble(),
-                          color: AppColors.income.withValues(alpha: 0.45),
+                          color: context.incomeColor.withValues(alpha: 0.45),
                           width: 18,
                           borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(6),
@@ -1486,7 +1459,7 @@ class _IncomeExpenseComparisonChart extends StatelessWidget {
                         ),
                         BarChartRodData(
                           toY: prevExpense.toDouble(),
-                          color: AppColors.expense.withValues(alpha: 0.45),
+                          color: context.expenseColor.withValues(alpha: 0.45),
                           width: 18,
                           borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(6),
@@ -1500,7 +1473,7 @@ class _IncomeExpenseComparisonChart extends StatelessWidget {
                       barRods: [
                         BarChartRodData(
                           toY: income.toDouble(),
-                          color: AppColors.income,
+                          color: context.incomeColor,
                           width: 18,
                           borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(6),
@@ -1508,7 +1481,7 @@ class _IncomeExpenseComparisonChart extends StatelessWidget {
                         ),
                         BarChartRodData(
                           toY: expense.toDouble(),
-                          color: AppColors.expense,
+                          color: context.expenseColor,
                           width: 18,
                           borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(6),
@@ -1525,7 +1498,7 @@ class _IncomeExpenseComparisonChart extends StatelessWidget {
     );
   }
 
-  Widget _legendDot(Color color, String label) {
+  Widget _legendDot(BuildContext context, Color color, String label) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1537,10 +1510,10 @@ class _IncomeExpenseComparisonChart extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+            color: context.textSecondary,
           ),
         ),
       ],

@@ -4,10 +4,12 @@ import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../app/widgets/shell_management_scope.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/app_bottom_sheet_scaffold.dart';
 import '../../../core/widgets/app_confirm_dialog.dart';
+import '../../../core/widgets/app_segmented_control.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../accounts/pages/accounts_page.dart';
 import '../../asset_allocation/pages/asset_allocation_page.dart';
@@ -30,6 +32,7 @@ import '../data/devices_repository.dart';
 import '../widgets/time_zone_sheet.dart';
 import 'devices_page.dart';
 import 'edit_profile_page.dart';
+import 'open_source_licenses_page.dart';
 import 'security_page.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -84,12 +87,15 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
         child: state.syncQueue.isEmpty
-            ? const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+            ? Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 28,
+                ),
                 child: Center(
                   child: Text(
                     'Tidak ada mutasi yang tertunda.',
-                    style: TextStyle(color: AppColors.textMuted),
+                    style: TextStyle(color: ctx.textMuted),
                   ),
                 ),
               )
@@ -97,7 +103,8 @@ class SettingsPage extends StatelessWidget {
                 shrinkWrap: true,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 itemCount: state.syncQueue.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
+                separatorBuilder: (_, _) =>
+                    Divider(height: 1, color: ctx.dividerColor),
                 itemBuilder: (_, index) {
                   final item = state.syncQueue[index];
                   return ListTile(
@@ -106,16 +113,15 @@ class SettingsPage extends StatelessWidget {
                       item.isSynced
                           ? Icons.check_circle_rounded
                           : Icons.pending_rounded,
-                      color: item.isSynced
-                          ? AppColors.income
-                          : AppColors.warning,
+                      color: item.isSynced ? ctx.incomeColor : ctx.warningColor,
                       size: 20,
                     ),
                     title: Text(
                       item.description,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
+                        color: ctx.textPrimary,
                       ),
                     ),
                     subtitle: Text(
@@ -123,9 +129,9 @@ class SettingsPage extends StatelessWidget {
                         item.timestamp,
                         timeZone: state.timeZone,
                       ),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.textMuted,
+                        color: ctx.textMuted,
                       ),
                     ),
                     trailing: Container(
@@ -134,9 +140,7 @@ class SettingsPage extends StatelessWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: item.isSynced
-                            ? AppColors.incomeLight
-                            : AppColors.warningLight,
+                        color: item.isSynced ? ctx.incomeBg : ctx.warningBg,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -145,8 +149,8 @@ class SettingsPage extends StatelessWidget {
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           color: item.isSynced
-                              ? AppColors.income
-                              : AppColors.warning,
+                              ? ctx.incomeColor
+                              : ctx.warningColor,
                         ),
                       ),
                     ),
@@ -160,9 +164,14 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final isDark = context.isDark;
+    final incomeTint = isDark ? const Color(0xFF34D399) : AppColors.income;
+    final expenseTint = isDark ? const Color(0xFFF87171) : AppColors.expense;
+    final investTint = isDark ? const Color(0xFFA78BFA) : AppColors.investment;
+    final warningTint = isDark ? const Color(0xFFFBBF24) : AppColors.warning;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(title: const Text('Lainnya & Pengaturan')),
       body: SingleChildScrollView(
         child: Padding(
@@ -171,96 +180,118 @@ class SettingsPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // 1. User Profile Card
-              Material(
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(22),
-                  side: const BorderSide(color: AppColors.border),
-                ),
+              Container(
+                decoration: context.cardDecoration(radius: 24),
                 clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => _openEditProfile(context),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 26,
-                          backgroundColor: AppColors.primary,
-                          child: Text(
-                            state.userName.isNotEmpty
-                                ? state.userName
-                                      .split(' ')
-                                      .where((e) => e.isNotEmpty)
-                                      .map((e) => e[0])
-                                      .take(2)
-                                      .join()
-                                : 'U',
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => _openEditProfile(context),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 52,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: const LinearGradient(
+                                colors: [
+                                  AppColors.primaryDark,
+                                  AppColors.primaryLight,
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.22,
+                                  ),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Text(
+                                state.userName.isNotEmpty
+                                    ? state.userName
+                                          .split(' ')
+                                          .where((e) => e.isNotEmpty)
+                                          .map((e) => e[0])
+                                          .take(2)
+                                          .join()
+                                    : 'U',
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                state.userName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 15.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                state.userEmail,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(height: 5),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.accentLight,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  '${state.household.type.emoji} ${state.household.name}',
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  state.userName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.accentDark,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: context.textPrimary,
+                                    letterSpacing: -0.2,
                                   ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 2),
+                                Text(
+                                  state.userEmail,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: context.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: context.brandSoftBg,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    '${state.household.type.emoji} ${state.household.name}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: context.brandSoftFg,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        IconButton(
-                          icon: const Icon(
-                            Icons.edit_outlined,
-                            color: AppColors.primary,
+                          IconButton(
+                            icon: Icon(
+                              Icons.edit_outlined,
+                              color: context.brandColor,
+                            ),
+                            tooltip: 'Ubah Profil',
+                            onPressed: () => _openEditProfile(context),
                           ),
-                          tooltip: 'Ubah Profil',
-                          onPressed: () => _openEditProfile(context),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -274,8 +305,8 @@ class SettingsPage extends StatelessWidget {
                   Expanded(
                     child: _QuickShortcutTile(
                       icon: Icons.bar_chart_rounded,
-                      color: AppColors.primary,
-                      bgColor: AppColors.accentLight,
+                      color: context.brandColor,
+                      bgColor: context.brandSoftBg,
                       label: 'Laporan',
                       onTap: () => _openPage(context, const ReportsPage()),
                     ),
@@ -284,8 +315,10 @@ class SettingsPage extends StatelessWidget {
                   Expanded(
                     child: _QuickShortcutTile(
                       icon: Icons.savings_rounded,
-                      color: AppColors.income,
-                      bgColor: AppColors.incomeLight,
+                      color: incomeTint,
+                      bgColor: isDark
+                          ? incomeTint.withValues(alpha: 0.16)
+                          : AppColors.incomeLight,
                       label: 'Budget',
                       onTap: () => _openPage(context, const BudgetPage()),
                     ),
@@ -298,8 +331,10 @@ class SettingsPage extends StatelessWidget {
                   Expanded(
                     child: _QuickShortcutTile(
                       icon: Icons.trending_up_rounded,
-                      color: AppColors.investment,
-                      bgColor: AppColors.investmentLight,
+                      color: investTint,
+                      bgColor: isDark
+                          ? investTint.withValues(alpha: 0.16)
+                          : AppColors.investmentLight,
                       label: 'Investasi',
                       onTap: () => _openPage(context, const PortfolioPage()),
                     ),
@@ -308,8 +343,10 @@ class SettingsPage extends StatelessWidget {
                   Expanded(
                     child: _QuickShortcutTile(
                       icon: Icons.event_repeat_rounded,
-                      color: AppColors.warning,
-                      bgColor: AppColors.warningLight,
+                      color: warningTint,
+                      bgColor: isDark
+                          ? warningTint.withValues(alpha: 0.16)
+                          : AppColors.warningLight,
                       label: 'Tagihan',
                       onTap: () => _openPage(context, const BillsPage()),
                     ),
@@ -444,19 +481,20 @@ class SettingsPage extends StatelessWidget {
                   if (kDebugMode)
                     SwitchListTile(
                       value: state.isOfflineMode,
-                      activeThumbColor: AppColors.warning,
-                      title: const Text(
+                      activeThumbColor: warningTint,
+                      title: Text(
                         'Simulasi Mode Offline',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
+                          color: context.textPrimary,
                         ),
                       ),
-                      subtitle: const Text(
+                      subtitle: Text(
                         'Mode uji offline — simpan lokal dan sinkronkan nanti.',
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                       ),
                       onChanged: (val) {
@@ -469,8 +507,8 @@ class SettingsPage extends StatelessWidget {
                   _MenuTile(
                     icon: Icons.cloud_sync_rounded,
                     iconColor: state.pendingSyncCount > 0
-                        ? AppColors.warning
-                        : AppColors.primary,
+                        ? warningTint
+                        : context.brandColor,
                     title: 'Pusat Sinkronisasi',
                     subtitle: state.pendingSyncCount > 0
                         ? '${state.pendingSyncCount} mutasi menunggu sinkronisasi'
@@ -482,7 +520,7 @@ class SettingsPage extends StatelessWidget {
                   if (state.conflictCount > 0)
                     _MenuTile(
                       icon: Icons.sync_problem_rounded,
-                      iconColor: AppColors.warning,
+                      iconColor: warningTint,
                       title: 'Resolusi Konflik Data',
                       subtitle: '${state.conflictCount} konflik perlu ditinjau',
                       onTap: () => SyncConflictModal.show(context),
@@ -496,6 +534,87 @@ class SettingsPage extends StatelessWidget {
               const _SectionHeader(title: 'Preferensi & Keamanan'),
               _MenuCard(
                 children: [
+                  Padding(
+                    key: const ValueKey('settings_theme_mode'),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: context.brandSoftBg,
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: Icon(
+                                switch (state.themeMode) {
+                                  ThemeMode.dark => Icons.dark_mode_rounded,
+                                  ThemeMode.light => Icons.light_mode_rounded,
+                                  ThemeMode.system =>
+                                    Icons.brightness_auto_rounded,
+                                },
+                                color: context.brandSoftFg,
+                                size: 19,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Tampilan Aplikasi',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: context.textPrimary,
+                                    ),
+                                  ),
+                                  Text(
+                                    switch (state.themeMode) {
+                                      ThemeMode.dark => 'Mode Gelap aktif',
+                                      ThemeMode.light => 'Mode Terang aktif',
+                                      ThemeMode.system =>
+                                        'Mengikuti tema perangkat',
+                                    },
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: context.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        AppSegmentedControl<ThemeMode>(
+                          selectedValue: state.themeMode,
+                          onChanged: state.setThemeMode,
+                          options: const [
+                            AppSegmentOption(
+                              key: ValueKey('theme_mode_system'),
+                              value: ThemeMode.system,
+                              label: 'Sistem',
+                            ),
+                            AppSegmentOption(
+                              key: ValueKey('theme_mode_light'),
+                              value: ThemeMode.light,
+                              label: 'Terang',
+                            ),
+                            AppSegmentOption(
+                              key: ValueKey('theme_mode_dark'),
+                              value: ThemeMode.dark,
+                              label: 'Gelap',
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                   _MenuTile(
                     key: const ValueKey('settings_time_zone'),
                     icon: Icons.schedule_rounded,
@@ -547,10 +666,8 @@ class SettingsPage extends StatelessWidget {
                     icon: Icons.description_rounded,
                     title: 'Lisensi sumber terbuka',
                     subtitle: 'Daftar lisensi pustaka pihak ketiga',
-                    onTap: () => showLicensePage(
-                      context: context,
-                      applicationName: 'Vesper',
-                    ),
+                    onTap: () =>
+                        _openPage(context, const OpenSourceLicensesPage()),
                   ),
                 ],
               ),
@@ -558,63 +675,67 @@ class SettingsPage extends StatelessWidget {
               const SizedBox(height: 20),
 
               // 8. Logout
-              Material(
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: BorderSide(
-                    color: AppColors.expense.withValues(alpha: 0.25),
+              Container(
+                decoration: BoxDecoration(
+                  color: context.surface,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: expenseTint.withValues(alpha: isDark ? 0.35 : 0.22),
                   ),
+                  boxShadow: context.softCardShadow,
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.logout_rounded,
-                    color: AppColors.expense,
-                  ),
-                  title: const Text(
-                    'Logout',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.expense,
+                child: Material(
+                  color: Colors.transparent,
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.logout_rounded,
+                      color: expenseTint,
                     ),
-                  ),
-                  subtitle: const Text(
-                    'Akhiri sesi di perangkat ini',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
+                    title: Text(
+                      'Logout',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: expenseTint,
+                      ),
                     ),
+                    subtitle: Text(
+                      'Akhiri sesi di perangkat ini',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: context.textSecondary,
+                      ),
+                    ),
+                    onTap: () async {
+                      final confirmed = await AppConfirmDialog.showDestructive(
+                        context,
+                        title: 'Keluar dari akun?',
+                        message:
+                            'Sesi akan berakhir. Data lokal tetap tersimpan di perangkat ini hingga Anda login kembali.',
+                        confirmLabel: 'Logout',
+                      );
+                      if (!confirmed || !context.mounted) return;
+                      var failed = false;
+                      try {
+                        await state.logout();
+                      } catch (_) {
+                        failed = true;
+                      }
+                      if (!context.mounted) return;
+                      if (failed) {
+                        AppToast.showWarning(
+                          context,
+                          'Sesi lokal dihapus. Pencabutan sesi server tidak dapat dikonfirmasi.',
+                        );
+                      } else {
+                        AppToast.showSuccess(
+                          context,
+                          'Anda telah logout. Silakan login kembali.',
+                        );
+                      }
+                    },
                   ),
-                  onTap: () async {
-                    final confirmed = await AppConfirmDialog.showDestructive(
-                      context,
-                      title: 'Keluar dari akun?',
-                      message:
-                          'Sesi akan berakhir. Data lokal tetap tersimpan di perangkat ini hingga Anda login kembali.',
-                      confirmLabel: 'Logout',
-                    );
-                    if (!confirmed || !context.mounted) return;
-                    var failed = false;
-                    try {
-                      await state.logout();
-                    } catch (_) {
-                      failed = true;
-                    }
-                    if (!context.mounted) return;
-                    if (failed) {
-                      AppToast.showWarning(
-                        context,
-                        'Sesi lokal dihapus. Pencabutan sesi server tidak dapat dikonfirmasi.',
-                      );
-                    } else {
-                      AppToast.showSuccess(
-                        context,
-                        'Anda telah logout. Silakan login kembali.',
-                      );
-                    }
-                  },
                 ),
               ),
 
@@ -634,13 +755,13 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8),
+      padding: const EdgeInsets.only(left: 4, bottom: 9),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13.5,
           fontWeight: FontWeight.w700,
-          color: AppColors.textSecondary,
+          color: context.textSecondary,
           letterSpacing: 0.1,
         ),
       ),
@@ -654,21 +775,20 @@ class _MenuCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.border),
-      ),
+    return Container(
+      decoration: context.cardDecoration(radius: 22),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            children[i],
-            if (i < children.length - 1)
-              const Divider(height: 1, indent: 56, color: AppColors.divider),
+      child: Material(
+        color: Colors.transparent,
+        child: Column(
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              children[i],
+              if (i < children.length - 1)
+                Divider(height: 1, indent: 60, color: context.dividerColor),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -692,32 +812,32 @@ class _MenuTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = iconColor ?? AppColors.primary;
+    final tint = iconColor ?? context.brandColor;
     return ListTile(
       leading: Container(
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: tint.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(10),
+          color: tint.withValues(alpha: context.isDark ? 0.16 : 0.10),
+          borderRadius: BorderRadius.circular(11),
         ),
         child: Icon(icon, color: tint, size: 19),
       ),
       title: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
+          color: context.textPrimary,
         ),
       ),
       subtitle: Text(
         subtitle,
-        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        style: TextStyle(fontSize: 12, color: context.textSecondary),
       ),
-      trailing: const Icon(
+      trailing: Icon(
         Icons.chevron_right_rounded,
-        color: AppColors.textMuted,
+        color: context.textMuted,
       ),
       onTap: onTap,
     );
@@ -741,42 +861,41 @@ class _QuickShortcutTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.border),
-      ),
+    return Container(
+      decoration: context.cardDecoration(radius: 18),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: bgColor,
-                  borderRadius: BorderRadius.circular(10),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: bgColor,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(icon, size: 19, color: color),
                 ),
-                child: Icon(icon, size: 18, color: color),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: context.textPrimary,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

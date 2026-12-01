@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_theme_ext.dart';
 
 /// Standardized modal bottom sheet scaffold providing uniform drag handle,
 /// title/subtitle header, close affordance, keyboard inset handling, SafeArea,
@@ -33,7 +33,7 @@ class AppBottomSheetScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     return Material(
-      color: Theme.of(context).colorScheme.surface,
+      color: context.surface,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -54,7 +54,7 @@ class AppBottomSheetScaffold extends StatelessWidget {
                     height: 4,
                     margin: const EdgeInsets.only(top: 12, bottom: 8),
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: context.borderColor,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -69,10 +69,10 @@ class AppBottomSheetScaffold extends StatelessWidget {
                           children: [
                             Text(
                               title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: context.textPrimary,
                                 letterSpacing: -0.2,
                               ),
                             ),
@@ -80,10 +80,10 @@ class AppBottomSheetScaffold extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 subtitle!,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w500,
-                                  color: AppColors.textSecondary,
+                                  color: context.textSecondary,
                                 ),
                               ),
                             ],
@@ -94,7 +94,11 @@ class AppBottomSheetScaffold extends StatelessWidget {
                       if (showCloseButton)
                         IconButton(
                           tooltip: 'Tutup',
-                          icon: const Icon(Icons.close_rounded, size: 22),
+                          icon: Icon(
+                            Icons.close_rounded,
+                            size: 22,
+                            color: context.textSecondary,
+                          ),
                           onPressed:
                               onClose ?? () => Navigator.of(context).pop(),
                         ),
@@ -110,9 +114,9 @@ class AppBottomSheetScaffold extends StatelessWidget {
                 if (footer != null)
                   Container(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       border: Border(
-                        top: BorderSide(color: AppColors.borderSubtle),
+                        top: BorderSide(color: context.dividerColor),
                       ),
                     ),
                     child: footer,

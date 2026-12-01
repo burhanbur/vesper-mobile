@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/currency_amount_input.dart';
@@ -98,7 +99,7 @@ class _GoalsPageState extends State<GoalsPage> {
         backgroundColor: Colors.transparent,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, update) => Material(
-            color: Colors.white,
+            color: ctx.surface,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             clipBehavior: Clip.antiAlias,
             child: SafeArea(
@@ -121,7 +122,7 @@ class _GoalsPageState extends State<GoalsPage> {
                           width: 40,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: AppColors.border,
+                            color: ctx.borderColor,
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -133,28 +134,32 @@ class _GoalsPageState extends State<GoalsPage> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: AppColors.accentLight,
+                                color: ctx.brandSoftBg,
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.flag_rounded,
                                 size: 20,
-                                color: AppColors.primary,
+                                color: ctx.brandColor,
                               ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 goal == null ? 'Buat goal baru' : 'Ubah goal',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 18,
-                                  color: AppColors.textPrimary,
+                                  color: ctx.textPrimary,
                                 ),
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.close_rounded, size: 20),
+                              icon: Icon(
+                                Icons.close_rounded,
+                                size: 20,
+                                color: ctx.textSecondary,
+                              ),
                               onPressed: () => Navigator.pop(ctx),
                               visualDensity: VisualDensity.compact,
                             ),
@@ -172,6 +177,7 @@ class _GoalsPageState extends State<GoalsPage> {
                                 controller: name,
                                 maxLength: 120,
                                 decoration: _fieldDecoration(
+                                  ctx,
                                   label: 'Nama goal',
                                   hint: 'Contoh: Dana Nikah, Liburan Jepang',
                                   icon: Icons.edit_rounded,
@@ -186,6 +192,7 @@ class _GoalsPageState extends State<GoalsPage> {
                                       decimal: true,
                                     ),
                                 decoration: _fieldDecoration(
+                                  ctx,
                                   label: 'Target nominal',
                                   icon: Icons.payments_rounded,
                                   prefixText:
@@ -209,6 +216,7 @@ class _GoalsPageState extends State<GoalsPage> {
                                 textCapitalization:
                                     TextCapitalization.characters,
                                 decoration: _fieldDecoration(
+                                  ctx,
                                   label: 'Mata uang',
                                   icon: Icons.currency_exchange_rounded,
                                 ),
@@ -241,12 +249,13 @@ class _GoalsPageState extends State<GoalsPage> {
                                   }
                                 },
                                 decoration: _fieldDecoration(
+                                  ctx,
                                   label: 'Tanggal target',
                                   icon: Icons.calendar_today_rounded,
-                                  suffixIcon: const Icon(
+                                  suffixIcon: Icon(
                                     Icons.arrow_drop_down_rounded,
                                     size: 24,
-                                    color: AppColors.textSecondary,
+                                    color: ctx.textSecondary,
                                   ),
                                 ),
                               ),
@@ -255,7 +264,9 @@ class _GoalsPageState extends State<GoalsPage> {
                                 DropdownButtonFormField<String>(
                                   initialValue: group,
                                   isExpanded: true,
+                                  dropdownColor: ctx.surface,
                                   decoration: _fieldDecoration(
+                                    ctx,
                                     label: 'Kepemilikan & visibilitas',
                                     icon: Icons.groups_rounded,
                                   ),
@@ -290,24 +301,24 @@ class _GoalsPageState extends State<GoalsPage> {
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: AppColors.surfaceVariant,
+                                  color: ctx.surfaceVariant,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: const Row(
+                                child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Icon(
                                       Icons.info_rounded,
                                       size: 16,
-                                      color: AppColors.textSecondary,
+                                      color: ctx.textSecondary,
                                     ),
-                                    SizedBox(width: 8),
+                                    const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         'Alokasi hanya menyisihkan dana; saldo tetap dapat dibelanjakan. Mata uang dan cakupan tidak berubah setelah dibuat.',
                                         style: TextStyle(
                                           fontSize: 11.5,
-                                          color: AppColors.textSecondary,
+                                          color: ctx.textSecondary,
                                           height: 1.4,
                                         ),
                                       ),
@@ -315,7 +326,7 @@ class _GoalsPageState extends State<GoalsPage> {
                                   ],
                                 ),
                               ),
-                              if (error != null) _buildInlineError(error!),
+                              if (error != null) _buildInlineError(ctx, error!),
                             ],
                           ),
                         ),
@@ -328,12 +339,11 @@ class _GoalsPageState extends State<GoalsPage> {
                               child: OutlinedButton(
                                 onPressed: () => Navigator.pop(ctx),
                                 style: OutlinedButton.styleFrom(
+                                  foregroundColor: ctx.textPrimary,
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 14,
                                   ),
-                                  side: const BorderSide(
-                                    color: AppColors.border,
-                                  ),
+                                  side: BorderSide(color: ctx.borderColor),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -345,8 +355,8 @@ class _GoalsPageState extends State<GoalsPage> {
                             Expanded(
                               child: FilledButton(
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: ctx.brandColor,
+                                  foregroundColor: ctx.onBrand,
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 14,
                                   ),
@@ -447,7 +457,7 @@ class _GoalsPageState extends State<GoalsPage> {
         backgroundColor: Colors.transparent,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, update) => Material(
-            color: Colors.white,
+            color: ctx.surface,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             clipBehavior: Clip.antiAlias,
             child: SafeArea(
@@ -470,7 +480,7 @@ class _GoalsPageState extends State<GoalsPage> {
                           width: 40,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: AppColors.border,
+                            color: ctx.borderColor,
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -482,13 +492,13 @@ class _GoalsPageState extends State<GoalsPage> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: AppColors.accentLight,
+                                color: ctx.brandSoftBg,
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.account_balance_wallet_rounded,
                                 size: 20,
-                                color: AppColors.primary,
+                                color: ctx.brandColor,
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -496,12 +506,12 @@ class _GoalsPageState extends State<GoalsPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
+                                  Text(
                                     'Atur alokasi dana',
                                     style: TextStyle(
                                       fontWeight: FontWeight.w800,
                                       fontSize: 18,
-                                      color: AppColors.textPrimary,
+                                      color: ctx.textPrimary,
                                     ),
                                   ),
                                   if (goal != null)
@@ -509,16 +519,20 @@ class _GoalsPageState extends State<GoalsPage> {
                                       '${goal['name']}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
-                                        color: AppColors.textSecondary,
+                                        color: ctx.textSecondary,
                                       ),
                                     ),
                                 ],
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.close_rounded, size: 20),
+                              icon: Icon(
+                                Icons.close_rounded,
+                                size: 20,
+                                color: ctx.textSecondary,
+                              ),
                               onPressed: () => Navigator.pop(ctx),
                               visualDensity: VisualDensity.compact,
                             ),
@@ -536,7 +550,9 @@ class _GoalsPageState extends State<GoalsPage> {
                                 DropdownButtonFormField<String>(
                                   initialValue: account,
                                   isExpanded: true,
+                                  dropdownColor: ctx.surface,
                                   decoration: _fieldDecoration(
+                                    ctx,
                                     label: 'Akun / kantong milik saya',
                                     icon: Icons.account_balance_rounded,
                                   ),
@@ -582,29 +598,29 @@ class _GoalsPageState extends State<GoalsPage> {
                                     vertical: 10,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.accentLight,
+                                    color: ctx.brandSoftBg,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: AppColors.primary.withValues(
-                                        alpha: 0.2,
+                                      color: ctx.brandColor.withValues(
+                                        alpha: 0.25,
                                       ),
                                     ),
                                   ),
                                   child: Row(
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         Icons.savings_rounded,
                                         size: 16,
-                                        color: AppColors.primary,
+                                        color: ctx.brandColor,
                                       ),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
                                           'Dana belum dialokasikan: ${_formatAmount(repo.available(account!), currencyCode)}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12.5,
                                             fontWeight: FontWeight.w700,
-                                            color: AppColors.primary,
+                                            color: ctx.brandColor,
                                           ),
                                         ),
                                       ),
@@ -619,6 +635,7 @@ class _GoalsPageState extends State<GoalsPage> {
                                       decimal: true,
                                     ),
                                 decoration: _fieldDecoration(
+                                  ctx,
                                   label: 'Total alokasi dari akun ini',
                                   icon: Icons.payments_rounded,
                                   prefixText: currencyCode == 'IDR'
@@ -640,18 +657,18 @@ class _GoalsPageState extends State<GoalsPage> {
                                     for (final delta in const [100000, 500000])
                                       ActionChip(
                                         visualDensity: VisualDensity.compact,
-                                        backgroundColor: AppColors.accentLight,
+                                        backgroundColor: ctx.brandSoftBg,
                                         side: BorderSide(
-                                          color: AppColors.primary.withValues(
-                                            alpha: 0.25,
+                                          color: ctx.brandColor.withValues(
+                                            alpha: 0.28,
                                           ),
                                         ),
                                         label: Text(
                                           '+${CurrencyFormatter.formatCompact(delta)}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 11.5,
                                             fontWeight: FontWeight.w700,
-                                            color: AppColors.primary,
+                                            color: ctx.brandColor,
                                           ),
                                         ),
                                         onPressed: () {
@@ -680,18 +697,18 @@ class _GoalsPageState extends State<GoalsPage> {
                                     if (existing != null)
                                       ActionChip(
                                         visualDensity: VisualDensity.compact,
-                                        backgroundColor: AppColors.expenseLight,
+                                        backgroundColor: ctx.expenseBg,
                                         side: BorderSide(
-                                          color: AppColors.expense.withValues(
-                                            alpha: 0.25,
+                                          color: ctx.expenseColor.withValues(
+                                            alpha: 0.28,
                                           ),
                                         ),
-                                        label: const Text(
+                                        label: Text(
                                           'Tarik semua',
                                           style: TextStyle(
                                             fontSize: 11.5,
                                             fontWeight: FontWeight.w700,
-                                            color: AppColors.expense,
+                                            color: ctx.expenseColor,
                                           ),
                                         ),
                                         onPressed: () => update(() {
@@ -705,24 +722,24 @@ class _GoalsPageState extends State<GoalsPage> {
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: AppColors.surfaceVariant,
+                                  color: ctx.surfaceVariant,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: const Row(
+                                child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Icon(
                                       Icons.info_rounded,
                                       size: 16,
-                                      color: AppColors.textSecondary,
+                                      color: ctx.textSecondary,
                                     ),
-                                    SizedBox(width: 8),
+                                    const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         'Isi total baru, bukan tambahan. Isi 0 untuk menarik alokasi. Tidak ada uang berpindah atau pengeluaran dibuat.',
                                         style: TextStyle(
                                           fontSize: 11.5,
-                                          color: AppColors.textSecondary,
+                                          color: ctx.textSecondary,
                                           height: 1.4,
                                         ),
                                       ),
@@ -730,7 +747,7 @@ class _GoalsPageState extends State<GoalsPage> {
                                   ],
                                 ),
                               ),
-                              if (error != null) _buildInlineError(error!),
+                              if (error != null) _buildInlineError(ctx, error!),
                             ],
                           ),
                         ),
@@ -743,12 +760,11 @@ class _GoalsPageState extends State<GoalsPage> {
                               child: OutlinedButton(
                                 onPressed: () => Navigator.pop(ctx),
                                 style: OutlinedButton.styleFrom(
+                                  foregroundColor: ctx.textPrimary,
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 14,
                                   ),
-                                  side: const BorderSide(
-                                    color: AppColors.border,
-                                  ),
+                                  side: BorderSide(color: ctx.borderColor),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -760,8 +776,8 @@ class _GoalsPageState extends State<GoalsPage> {
                             Expanded(
                               child: FilledButton(
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: ctx.brandColor,
+                                  foregroundColor: ctx.onBrand,
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 14,
                                   ),
@@ -821,31 +837,31 @@ class _GoalsPageState extends State<GoalsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: ctx.cardShape(radius: 20),
         actionsOverflowButtonSpacing: 8,
-        backgroundColor: Colors.white,
-        title: const Row(
+        backgroundColor: ctx.surface,
+        title: Row(
           children: [
-            Icon(Icons.archive_rounded, color: AppColors.expense, size: 22),
-            SizedBox(width: 10),
+            Icon(Icons.archive_rounded, color: ctx.expenseColor, size: 22),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
                 'Arsipkan goal?',
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 17,
-                  color: AppColors.textPrimary,
+                  color: ctx.textPrimary,
                 ),
               ),
             ),
           ],
         ),
-        content: const Text(
+        content: Text(
           'Seluruh alokasi goal ini dilepas setelah sinkronisasi diterima server. Saldo dan transaksi tidak berubah.',
           style: TextStyle(
             fontSize: 13,
             height: 1.45,
-            color: AppColors.textSecondary,
+            color: ctx.textSecondary,
           ),
         ),
         actions: [
@@ -872,7 +888,8 @@ class _GoalsPageState extends State<GoalsPage> {
     setState(() {});
   }
 
-  InputDecoration _fieldDecoration({
+  InputDecoration _fieldDecoration(
+    BuildContext ctx, {
     required String label,
     required IconData icon,
     String? hint,
@@ -883,52 +900,49 @@ class _GoalsPageState extends State<GoalsPage> {
       labelText: label,
       hintText: hint,
       prefixText: prefixText,
-      prefixIcon: Icon(icon, size: 19, color: AppColors.primary),
+      prefixIcon: Icon(icon, size: 19, color: ctx.brandColor),
       suffixIcon: suffixIcon,
-      labelStyle: const TextStyle(
-        color: AppColors.textSecondary,
-        fontSize: 13,
-      ),
+      labelStyle: TextStyle(color: ctx.textSecondary, fontSize: 13),
       filled: true,
-      fillColor: AppColors.background,
+      fillColor: ctx.isDark ? ctx.surfaceVariant : ctx.bg,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: ctx.borderColor),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: ctx.borderColor),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: BorderSide(color: ctx.brandColor, width: 1.5),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     );
   }
 
-  Widget _buildInlineError(String text) {
+  Widget _buildInlineError(BuildContext ctx, String text) {
     return Container(
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.expenseLight,
+        color: ctx.expenseBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.expense.withValues(alpha: 0.25)),
+        border: Border.all(color: ctx.expenseColor.withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
             size: 18,
-            color: AppColors.expense,
+            color: ctx.expenseColor,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                color: AppColors.expense,
+              style: TextStyle(
+                color: ctx.expenseColor,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -986,14 +1000,14 @@ class _GoalsPageState extends State<GoalsPage> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-            color: selected ? Colors.white : AppColors.textSecondary,
+            color: selected ? context.onBrand : context.textSecondary,
           ),
         ),
         selected: selected,
-        selectedColor: AppColors.primary,
-        backgroundColor: Colors.white,
+        selectedColor: context.brandColor,
+        backgroundColor: context.surface,
         side: BorderSide(
-          color: selected ? AppColors.primary : AppColors.border,
+          color: selected ? context.brandColor : context.borderColor,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         showCheckmark: false,
@@ -1018,25 +1032,25 @@ class _GoalsPageState extends State<GoalsPage> {
     final active = controller;
     if (active == null || !active.isCurrent()) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         appBar: AppBar(
-          backgroundColor: AppColors.background,
+          backgroundColor: context.bg,
           elevation: 0,
           scrolledUnderElevation: 0,
-          foregroundColor: AppColors.textPrimary,
-          title: const Text(
+          foregroundColor: context.textPrimary,
+          title: Text(
             'Goal & Target',
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 18,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
           ),
         ),
-        body: const Center(
+        body: Center(
           child: Text(
             'Masuk untuk membuka goal.',
-            style: TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.textSecondary),
           ),
         ),
       );
@@ -1073,18 +1087,18 @@ class _GoalsPageState extends State<GoalsPage> {
     final today = state.timeZone.calendarDate(DateTime.now());
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: AppColors.textPrimary,
-        title: const Text(
+        foregroundColor: context.textPrimary,
+        title: Text(
           'Goal & Target',
           style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 18,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
           ),
         ),
         actions: [
@@ -1107,7 +1121,8 @@ class _GoalsPageState extends State<GoalsPage> {
         ],
       ),
       body: RefreshIndicator(
-        color: AppColors.primary,
+        color: context.brandColor,
+        backgroundColor: context.surface,
         onRefresh: () async {
           await state.refresh();
           if (mounted) setState(() {});
@@ -1131,29 +1146,29 @@ class _GoalsPageState extends State<GoalsPage> {
                 icon: Icons.cloud_sync_rounded,
                 text:
                     'Sinkronkan riwayat awal sebelum menambah alokasi. Goal pribadi dapat dibuat offline.',
-                color: AppColors.warning,
-                bg: AppColors.warningLight,
+                color: context.warningColor,
+                bg: context.warningBg,
               ),
             if (message != null)
               _buildBanner(
                 icon: Icons.check_circle_rounded,
                 text: message!,
-                color: AppColors.income,
-                bg: AppColors.incomeLight,
+                color: context.incomeColor,
+                bg: context.incomeBg,
               ),
             if (active.error != null)
               _buildBanner(
                 icon: Icons.error_outline_rounded,
                 text: active.error!,
-                color: AppColors.expense,
-                bg: AppColors.expenseLight,
+                color: context.expenseColor,
+                bg: context.expenseBg,
               ),
             if (state.dataError != null)
               _buildBanner(
                 icon: Icons.cloud_off_rounded,
                 text: state.dataError!,
-                color: AppColors.expense,
-                bg: AppColors.expenseLight,
+                color: context.expenseColor,
+                bg: context.expenseBg,
               ),
 
             if (pending.isNotEmpty) ...[
@@ -1161,10 +1176,10 @@ class _GoalsPageState extends State<GoalsPage> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.warningLight,
+                  color: context.warningBg,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: AppColors.warning.withValues(alpha: 0.3),
+                    color: context.warningColor.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Column(
@@ -1172,19 +1187,19 @@ class _GoalsPageState extends State<GoalsPage> {
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.sync_problem_rounded,
                           size: 16,
-                          color: AppColors.warning,
+                          color: context.warningColor,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             '${pending.length} perubahan goal menunggu sinkronisasi / penyelesaian konflik.',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.warning,
+                              color: context.warningColor,
                             ),
                           ),
                         ),
@@ -1197,9 +1212,9 @@ class _GoalsPageState extends State<GoalsPage> {
                         children: [
                           Text(
                             '${item['status']} — ${item['error'] ?? item['operation']}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textSecondary,
+                              color: context.textSecondary,
                             ),
                           ),
                           if (['conflict', 'rejected'].contains(item['status']))
@@ -1245,19 +1260,19 @@ class _GoalsPageState extends State<GoalsPage> {
               const SizedBox(height: 20),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.track_changes_rounded,
                     size: 18,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
                   const SizedBox(width: 6),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Target kamu',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                         letterSpacing: -0.2,
                       ),
                     ),
@@ -1280,24 +1295,24 @@ class _GoalsPageState extends State<GoalsPage> {
                   horizontal: 20,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.surface,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: context.borderColor),
                 ),
                 child: Column(
                   children: [
                     Icon(
                       Icons.filter_list_off_rounded,
                       size: 32,
-                      color: AppColors.textMuted.withValues(alpha: 0.6),
+                      color: context.textMuted.withValues(alpha: 0.6),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Tidak ada goal pada filter ini.',
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ],
@@ -1329,22 +1344,22 @@ class _GoalsPageState extends State<GoalsPage> {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: context.borderColor),
                 ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.warningLight,
+                        color: context.warningBg,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.link_off_rounded,
                         size: 18,
-                        color: AppColors.warning,
+                        color: context.warningColor,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -1352,12 +1367,12 @@ class _GoalsPageState extends State<GoalsPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Alokasi saya — goal tidak tersedia',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -1365,9 +1380,9 @@ class _GoalsPageState extends State<GoalsPage> {
                             state.isBalanceHidden
                                 ? '••••••'
                                 : CurrencyFormatter.formatCurrency(a['amount']),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textSecondary,
+                              color: context.textSecondary,
                             ),
                           ),
                         ],
@@ -1385,20 +1400,25 @@ class _GoalsPageState extends State<GoalsPage> {
             // 6. Collapsible Allocation Guide (placed cleanly at the bottom)
             const SizedBox(height: 12),
             Material(
-              color: Colors.white,
+              color: context.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: AppColors.border),
+                side: BorderSide(color: context.borderColor),
               ),
               clipBehavior: Clip.antiAlias,
-              child: const ExpansionTile(
-                tilePadding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-                childrenPadding: EdgeInsets.fromLTRB(14, 0, 14, 14),
-                shape: Border(),
-                collapsedShape: Border(),
+              child: ExpansionTile(
+                tilePadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 2,
+                ),
+                childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                shape: const Border(),
+                collapsedShape: const Border(),
+                iconColor: context.textSecondary,
+                collapsedIconColor: context.textSecondary,
                 leading: Icon(
                   Icons.info_rounded,
-                  color: AppColors.primary,
+                  color: context.brandColor,
                   size: 20,
                 ),
                 title: Text(
@@ -1406,7 +1426,7 @@ class _GoalsPageState extends State<GoalsPage> {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: context.textPrimary,
                   ),
                 ),
                 children: [
@@ -1414,7 +1434,7 @@ class _GoalsPageState extends State<GoalsPage> {
                     'Alokasi bukan pengeluaran dan tidak mengunci kas. Dana yang sama dihitung sekali, alokasi tertua lebih dulu. Progres saya memakai saldo lokal; kontribusi anggota memakai snapshot server terakhir.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                       height: 1.45,
                     ),
                   ),
@@ -1457,12 +1477,12 @@ class _GoalsPageState extends State<GoalsPage> {
         : 'Tertinggal';
 
     final statusColor = isAchievedOrDone
-        ? AppColors.income
+        ? context.incomeColor
         : progress.overdue
-        ? AppColors.expense
+        ? context.expenseColor
         : progress.onTrack
-        ? AppColors.primary
-        : AppColors.warning;
+        ? context.brandColor
+        : context.warningColor;
 
     final groupId = goal['group_id'] as String?;
     final scopeLabel = groupId == null
@@ -1477,20 +1497,22 @@ class _GoalsPageState extends State<GoalsPage> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isAchievedOrDone
-              ? AppColors.income.withValues(alpha: 0.35)
-              : AppColors.border,
+              ? context.incomeColor.withValues(alpha: 0.35)
+              : context.borderColor,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.025),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        boxShadow: context.isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.025),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1503,7 +1525,7 @@ class _GoalsPageState extends State<GoalsPage> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.12),
+                  color: statusColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: Icon(
@@ -1521,19 +1543,19 @@ class _GoalsPageState extends State<GoalsPage> {
                   children: [
                     Text(
                       '${goal['name']}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                         height: 1.25,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       '$scopeLabel • ${mine ? 'Saya pembuat' : 'Dibuat anggota'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ],
@@ -1543,7 +1565,7 @@ class _GoalsPageState extends State<GoalsPage> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.12),
+                  color: statusColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -1569,19 +1591,19 @@ class _GoalsPageState extends State<GoalsPage> {
                   children: [
                     Text(
                       'Didukung saldo: ${money(progress.funded)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
+                        color: context.brandColor,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Target ${money(progress.target)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ],
@@ -1594,7 +1616,7 @@ class _GoalsPageState extends State<GoalsPage> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceVariant,
+                    color: context.surfaceVariant,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
@@ -1615,7 +1637,7 @@ class _GoalsPageState extends State<GoalsPage> {
               child: LinearProgressIndicator(
                 value: (progress.percent / 100).clamp(0.0, 1.0),
                 minHeight: 9,
-                backgroundColor: AppColors.surfaceVariant,
+                backgroundColor: context.surfaceVariant,
                 color: statusColor,
               ),
             ),
@@ -1631,17 +1653,17 @@ class _GoalsPageState extends State<GoalsPage> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.calendar_today_rounded,
                     size: 13,
-                    color: AppColors.textMuted,
+                    color: context.textMuted,
                   ),
                   const SizedBox(width: 5),
                   Text(
                     'Tenggat ${DateFormatter.calendarDate(goal['target_date'])}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1655,8 +1677,8 @@ class _GoalsPageState extends State<GoalsPage> {
                   ),
                   decoration: BoxDecoration(
                     color: progress.overdue
-                        ? AppColors.expenseLight
-                        : AppColors.infoLight,
+                        ? context.expenseBg
+                        : context.infoBg,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -1665,8 +1687,8 @@ class _GoalsPageState extends State<GoalsPage> {
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: progress.overdue
-                          ? AppColors.expense
-                          : AppColors.info,
+                          ? context.expenseColor
+                          : context.infoColor,
                     ),
                   ),
                 ),
@@ -1678,9 +1700,9 @@ class _GoalsPageState extends State<GoalsPage> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: context.bg,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.borderSubtle),
+              border: Border.all(color: context.borderSubtleColor),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1696,7 +1718,7 @@ class _GoalsPageState extends State<GoalsPage> {
                     Container(
                       width: 1,
                       height: 28,
-                      color: AppColors.border,
+                      color: context.borderColor,
                       margin: const EdgeInsets.symmetric(horizontal: 12),
                     ),
                     Expanded(
@@ -1708,21 +1730,21 @@ class _GoalsPageState extends State<GoalsPage> {
                   ],
                 ),
                 if (progress.shortfall > BigInt.zero) ...[
-                  const Divider(height: 14, color: AppColors.borderSubtle),
+                  Divider(height: 14, color: context.borderSubtleColor),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.warning_amber_rounded,
                         size: 15,
-                        color: AppColors.expense,
+                        color: context.expenseColor,
                       ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           'Kekurangan dukungan saldo: ${money(progress.shortfall)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
-                            color: AppColors.expense,
+                            color: context.expenseColor,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -1730,12 +1752,12 @@ class _GoalsPageState extends State<GoalsPage> {
                     ],
                   ),
                 ],
-                const Divider(height: 14, color: AppColors.borderSubtle),
+                Divider(height: 14, color: context.borderSubtleColor),
                 Text(
                   'Patokan hari ini: ${money(progress.expected)} (sejak ${DateFormatter.calendarDate(goal['start_date'])})',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.textMuted,
+                    color: context.textMuted,
                     height: 1.35,
                   ),
                 ),
@@ -1746,12 +1768,12 @@ class _GoalsPageState extends State<GoalsPage> {
           // Allocations List
           if (goalAllocations.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Sumber alokasi',
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textSecondary,
+                color: context.textSecondary,
               ),
             ),
             const SizedBox(height: 6),
@@ -1763,7 +1785,9 @@ class _GoalsPageState extends State<GoalsPage> {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant.withValues(alpha: 0.65),
+                  color: context.surfaceVariant.withValues(
+                    alpha: context.isDark ? 0.8 : 0.65,
+                  ),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -1773,7 +1797,7 @@ class _GoalsPageState extends State<GoalsPage> {
                           ? Icons.account_balance_wallet_rounded
                           : Icons.person_rounded,
                       size: 16,
-                      color: AppColors.primary,
+                      color: context.brandColor,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -1784,10 +1808,10 @@ class _GoalsPageState extends State<GoalsPage> {
                             a['user_id'] == repo.source.userId
                                 ? 'Alokasi saya${accountNames[a['account_id']] != null ? ' • ${accountNames[a['account_id']]}' : ''}'
                                 : 'Kontribusi anggota',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
                             ),
                           ),
                           Text(
@@ -1798,18 +1822,18 @@ class _GoalsPageState extends State<GoalsPage> {
                                           a['amount'],
                                         )
                                       : '${a['amount']} $currency'),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
+                              color: context.brandColor,
                             ),
                           ),
                           if (a['user_id'] != repo.source.userId)
                             Text(
                               'Snapshot: ${DateFormatter.timestamp(a['backing_checked_at'], timeZone: AppStateScope.of(context).timeZone)}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10.5,
-                                color: AppColors.textMuted,
+                                color: context.textMuted,
                               ),
                             ),
                         ],
@@ -1818,7 +1842,7 @@ class _GoalsPageState extends State<GoalsPage> {
                     if (a['user_id'] == repo.source.userId)
                       TextButton(
                         style: TextButton.styleFrom(
-                          foregroundColor: AppColors.primary,
+                          foregroundColor: context.brandColor,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 4,
@@ -1848,8 +1872,8 @@ class _GoalsPageState extends State<GoalsPage> {
             children: [
               FilledButton.tonalIcon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.accentLight,
-                  foregroundColor: AppColors.primary,
+                  backgroundColor: context.brandSoftBg,
+                  foregroundColor: context.brandColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -1868,8 +1892,8 @@ class _GoalsPageState extends State<GoalsPage> {
               if (mine) ...[
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.border),
+                    foregroundColor: context.brandColor,
+                    side: BorderSide(color: context.borderColor),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -1903,8 +1927,8 @@ class _GoalsPageState extends State<GoalsPage> {
                 ),
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.textPrimary,
-                    side: const BorderSide(color: AppColors.border),
+                    foregroundColor: context.textPrimary,
+                    side: BorderSide(color: context.borderColor),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -1922,7 +1946,7 @@ class _GoalsPageState extends State<GoalsPage> {
                 ),
                 TextButton.icon(
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.expense,
+                    foregroundColor: context.expenseColor,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
                       vertical: 8,
@@ -1957,9 +1981,9 @@ class _MetricBlock extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
-            color: AppColors.textMuted,
+            color: context.textMuted,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -1969,10 +1993,10 @@ class _MetricBlock extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
           ),
         ),

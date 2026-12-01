@@ -11,6 +11,7 @@ import '../../features/transactions/models/transaction.dart';
 import '../../features/transactions/pages/transactions_page.dart';
 import '../../features/transactions/widgets/add_transaction_modal.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme_ext.dart';
 import 'shell_management_scope.dart';
 import 'app_lock_gate.dart';
 
@@ -58,9 +59,9 @@ class _MainShellState extends State<MainShell> {
           top: 16,
           bottom: 28,
         ),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        decoration: BoxDecoration(
+          color: ctx.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -72,17 +73,17 @@ class _MainShellState extends State<MainShell> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: ctx.borderColor,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
-            const Text(
+            Text(
               'Aksi Cepat',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: ctx.textPrimary,
               ),
             ),
             const SizedBox(height: 16),
@@ -91,8 +92,8 @@ class _MainShellState extends State<MainShell> {
             _buildActionItem(
               ctx,
               icon: Icons.remove_circle_outline_rounded,
-              color: AppColors.expense,
-              bgColor: AppColors.expenseLight,
+              color: ctx.expenseColor,
+              bgColor: ctx.expenseBg,
               title: 'Catat Pengeluaran',
               subtitle: 'Makan, belanja, tagihan & kebutuhan harian',
               onTap: () {
@@ -107,8 +108,8 @@ class _MainShellState extends State<MainShell> {
             _buildActionItem(
               ctx,
               icon: Icons.add_circle_outline_rounded,
-              color: AppColors.income,
-              bgColor: AppColors.incomeLight,
+              color: ctx.incomeColor,
+              bgColor: ctx.incomeBg,
               title: 'Catat Pemasukan',
               subtitle: 'Gaji, bonus, side income & dividen',
               onTap: () {
@@ -123,8 +124,8 @@ class _MainShellState extends State<MainShell> {
             _buildActionItem(
               ctx,
               icon: Icons.swap_horiz_rounded,
-              color: AppColors.transfer,
-              bgColor: AppColors.transferLight,
+              color: ctx.infoColor,
+              bgColor: ctx.infoBg,
               title: 'Transfer / Bayar kartu kredit',
               subtitle: 'Pindah uang atau bayar tagihan kartu dari rekening',
               onTap: () {
@@ -139,8 +140,8 @@ class _MainShellState extends State<MainShell> {
             _buildActionItem(
               ctx,
               icon: Icons.trending_up_rounded,
-              color: AppColors.investment,
-              bgColor: AppColors.investmentLight,
+              color: ctx.investColor,
+              bgColor: ctx.investBg,
               title: 'Lihat Portofolio',
               subtitle: 'Portofolio, transaksi, dividen & harga manual',
               onTap: () {
@@ -167,53 +168,59 @@ class _MainShellState extends State<MainShell> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
+    final isDark = ctx.isDark;
+    return Material(
+      color: ctx.surfaceVariant,
       borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceVariant.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: isDark ? color.withValues(alpha: 0.18) : bgColor,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  icon,
+                  color: isDark
+                      ? Color.lerp(color, Colors.white, 0.22)
+                      : color,
+                  size: 24,
+                ),
               ),
-              child: Icon(icon, color: color, size: 24),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: ctx.textPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: ctx.textSecondary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
-          ],
+              Icon(Icons.chevron_right_rounded, color: ctx.textMuted),
+            ],
+          ),
         ),
       ),
     );
@@ -244,6 +251,7 @@ class _MainShellState extends State<MainShell> {
     ];
 
     return Scaffold(
+      backgroundColor: context.bg,
       body: Stack(
         children: [
           Offstage(
@@ -276,98 +284,138 @@ class _MainShellState extends State<MainShell> {
           ),
         ],
       ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          border: const Border(
-            top: BorderSide(color: AppColors.borderSubtle, width: 1),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, -3),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+          child: Container(
+            decoration: BoxDecoration(
+              color: context.surface,
+              borderRadius: BorderRadius.circular(28),
+              border: context.isDark
+                  ? Border.all(color: context.borderColor)
+                  : null,
+              boxShadow: context.isDark
+                  ? const [
+                      BoxShadow(
+                        color: Color(0x55000000),
+                        blurRadius: 24,
+                        offset: Offset(0, 8),
+                      ),
+                    ]
+                  : const [
+                      BoxShadow(
+                        color: Color(0x140F172A),
+                        blurRadius: 24,
+                        offset: Offset(0, 8),
+                      ),
+                      BoxShadow(
+                        color: Color(0x080F172A),
+                        blurRadius: 6,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
             ),
-          ],
-        ),
-        child: Material(
-          color: Colors.white,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 12),
-            child: SafeArea(
-              top: false,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  // Tab 1: Beranda (contoh-1.png & contoh-2.png)
-                  _buildNavButton(
-                    index: 0,
-                    icon: Icons.home_outlined,
-                    activeIcon: Icons.home_filled,
-                    label: 'Beranda',
-                  ),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(28),
+              clipBehavior: Clip.antiAlias,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    // Tab 1: Beranda
+                    _buildNavButton(
+                      index: 0,
+                      icon: Icons.home_outlined,
+                      activeIcon: Icons.home_filled,
+                      label: 'Beranda',
+                    ),
 
-                  // Tab 2: Transaksi
-                  _buildNavButton(
-                    index: 1,
-                    icon: Icons.receipt_outlined,
-                    activeIcon: Icons.receipt_rounded,
-                    label: 'Transaksi',
-                  ),
+                    // Tab 2: Transaksi
+                    _buildNavButton(
+                      index: 1,
+                      icon: Icons.receipt_outlined,
+                      activeIcon: Icons.receipt_rounded,
+                      label: 'Transaksi',
+                    ),
 
-                  // Center Floating Action Button (+) matching contoh-1.png & contoh-2.png
-                  Semantics(
-                    label: 'Aksi cepat',
-                    button: true,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Material(
-                        color: AppColors.primary,
-                        shape: const CircleBorder(),
-                        elevation: 4,
-                        shadowColor: AppColors.primary.withValues(alpha: 0.35),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          key: const ValueKey('shell_quick_action'),
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            AddTransactionModal.show(context);
-                          },
-                          onLongPress: () {
-                            HapticFeedback.mediumImpact();
-                            _showQuickActionSheet(context);
-                          },
-                          child: const SizedBox(
-                            width: 48,
-                            height: 48,
-                            child: Center(
-                              child: Icon(
-                                Icons.add_rounded,
-                                color: Colors.white,
-                                size: 28,
+                    // Center Sleek Squircle Gradient FAB (+)
+                    Semantics(
+                      label: 'Aksi cepat',
+                      button: true,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [
+                                Color(0xFF0C4A3C),
+                                AppColors.accent,
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(18),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.primary.withValues(
+                                  alpha: 0.35,
+                                ),
+                                blurRadius: 14,
+                                offset: const Offset(0, 5),
+                              ),
+                            ],
+                          ),
+                          child: Material(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(18),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              key: const ValueKey('shell_quick_action'),
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                AddTransactionModal.show(context);
+                              },
+                              onLongPress: () {
+                                HapticFeedback.mediumImpact();
+                                _showQuickActionSheet(context);
+                              },
+                              child: const SizedBox(
+                                width: 50,
+                                height: 50,
+                                child: Center(
+                                  child: Icon(
+                                    Icons.add_rounded,
+                                    color: Colors.white,
+                                    size: 28,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
 
-                  // Tab 3: Grup (Ruang Bersama Pasangan & Grup)
-                  _buildNavButton(
-                    index: 2,
-                    icon: Icons.groups_outlined,
-                    activeIcon: Icons.groups_rounded,
-                    label: 'Grup',
-                  ),
+                    // Tab 3: Grup
+                    _buildNavButton(
+                      index: 2,
+                      icon: Icons.groups_outlined,
+                      activeIcon: Icons.groups_rounded,
+                      label: 'Grup',
+                    ),
 
-                  // Tab 4: Lainnya
-                  _buildNavButton(
-                    index: 3,
-                    icon: Icons.grid_view_outlined,
-                    activeIcon: Icons.grid_view_rounded,
-                    label: 'Lainnya',
-                  ),
-                ],
+                    // Tab 4: Lainnya
+                    _buildNavButton(
+                      index: 3,
+                      icon: Icons.grid_view_outlined,
+                      activeIcon: Icons.grid_view_rounded,
+                      label: 'Lainnya',
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -383,6 +431,8 @@ class _MainShellState extends State<MainShell> {
     required String label,
   }) {
     final isSelected = _currentIndex == index;
+    final activeColor = context.brandColor;
+    final inactiveColor = context.textMuted;
 
     return Expanded(
       child: Semantics(
@@ -395,29 +445,41 @@ class _MainShellState extends State<MainShell> {
               HapticFeedback.selectionClick();
               _onTabSelected(index);
             },
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    isSelected ? activeIcon : icon,
-                    color: isSelected ? AppColors.primary : AppColors.textMuted,
-                    size: 24,
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    width: isSelected ? 42 : 32,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? context.brandSoftBg
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(
+                      isSelected ? activeIcon : icon,
+                      color: isSelected ? activeColor : inactiveColor,
+                      size: 22,
+                    ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3),
                   Text(
                     label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 10.5,
                       fontWeight: isSelected
                           ? FontWeight.w700
                           : FontWeight.w500,
-                      color: isSelected
-                          ? AppColors.primary
-                          : AppColors.textMuted,
+                      color: isSelected ? activeColor : inactiveColor,
                     ),
                   ),
                 ],

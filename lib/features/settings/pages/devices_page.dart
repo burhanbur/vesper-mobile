@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../data/devices_repository.dart';
@@ -37,17 +38,22 @@ class _DevicesPageState extends State<DevicesPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
+        backgroundColor: ctx.surface,
+        shape: ctx.cardShape(radius: 20),
+        title: Text(
           'Cabut akses perangkat?',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: ctx.textPrimary,
+          ),
         ),
         content: Text(
           'Sesi aktif pada "${device.displayName}" akan langsung dihentikan di server. Perangkat tersebut harus masuk kembali untuk mengakses akun Anda.',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13.5,
             height: 1.45,
-            color: AppColors.textSecondary,
+            color: ctx.textSecondary,
           ),
         ),
         actions: [
@@ -133,18 +139,18 @@ class _DevicesPageState extends State<DevicesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: AppColors.textPrimary,
-        title: const Text(
+        foregroundColor: context.textPrimary,
+        title: Text(
           'Device Terdaftar',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
           ),
         ),
         actions: [
@@ -159,17 +165,17 @@ class _DevicesPageState extends State<DevicesPage> {
         future: _devices,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(color: AppColors.primary),
-                  SizedBox(height: 14),
+                  CircularProgressIndicator(color: context.brandColor),
+                  const SizedBox(height: 14),
                   Text(
                     'Memuat perangkat terdaftar...',
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -185,8 +191,8 @@ class _DevicesPageState extends State<DevicesPage> {
                 : 'Daftar perangkat tidak dapat dimuat.';
             return _buildStateCard(
               icon: Icons.cloud_off_rounded,
-              iconColor: AppColors.expense,
-              iconBg: AppColors.expenseLight,
+              iconColor: context.expenseColor,
+              iconBg: context.expenseBg,
               title: 'Gagal memuat perangkat',
               message: message,
               buttonLabel: 'Coba lagi',
@@ -198,8 +204,8 @@ class _DevicesPageState extends State<DevicesPage> {
           if (devices.isEmpty) {
             return _buildStateCard(
               icon: Icons.devices_other_rounded,
-              iconColor: AppColors.primary,
-              iconBg: AppColors.accentLight,
+              iconColor: context.brandColor,
+              iconBg: context.brandSoftBg,
               title: 'Belum ada perangkat terdaftar.',
               message:
                   'Perangkat Anda akan otomatis tercatat setelah sinkronisasi berhasil.',
@@ -226,7 +232,7 @@ class _DevicesPageState extends State<DevicesPage> {
           otherDevices.sort(_compareByRecencyDesc);
 
           return RefreshIndicator(
-            color: AppColors.primary,
+            color: context.brandColor,
             onRefresh: _refresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -293,13 +299,18 @@ class _DevicesPageState extends State<DevicesPage> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.22),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: context.isDark
+            ? Border.all(color: AppColors.accent.withValues(alpha: 0.22))
+            : null,
+        boxShadow: context.isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.22),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -401,10 +412,10 @@ class _DevicesPageState extends State<DevicesPage> {
       padding: const EdgeInsets.only(left: 4),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 11.5,
           fontWeight: FontWeight.w700,
-          color: AppColors.textSecondary,
+          color: context.textSecondary,
           letterSpacing: 0.6,
         ),
       ),
@@ -415,26 +426,26 @@ class _DevicesPageState extends State<DevicesPage> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
+        color: context.surfaceVariant,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.borderColor),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
             Icons.info_outline_rounded,
             size: 18,
-            color: AppColors.textSecondary,
+            color: context.textSecondary,
           ),
-          SizedBox(width: 10),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               'Mencabut akses perangkat lain akan langsung menghentikan sesi aktifnya di server. Perangkat tersebut harus masuk ulang untuk menyinkronkan data.',
               style: TextStyle(
                 fontSize: 12,
                 height: 1.45,
-                color: AppColors.textSecondary,
+                color: context.textSecondary,
               ),
             ),
           ),
@@ -459,9 +470,9 @@ class _DevicesPageState extends State<DevicesPage> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: context.surface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.borderColor),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -479,28 +490,28 @@ class _DevicesPageState extends State<DevicesPage> {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15.5,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   height: 1.4,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                 ),
               ),
               const SizedBox(height: 18),
               FilledButton.icon(
                 onPressed: onPressed,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.brandColor,
+                  foregroundColor: context.onBrand,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 11,
@@ -538,7 +549,7 @@ class _DeviceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = _platformStyle(device.platform, isCurrent);
+    final style = _platformStyle(context, device.platform, isCurrent);
     final lastActive = device.lastActiveAt;
     final recencyLabel = lastActive != null ? _relativeLabel(lastActive) : null;
     final osChipLabel = _buildOsChipLabel(device);
@@ -546,23 +557,24 @@ class _DeviceCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: context.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isCurrent
-              ? AppColors.primary.withValues(alpha: 0.38)
-              : AppColors.border,
+              ? context.brandColor.withValues(alpha: 0.42)
+              : context.borderColor,
           width: isCurrent ? 1.4 : 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: (isCurrent ? AppColors.primary : Colors.black).withValues(
-              alpha: isCurrent ? 0.08 : 0.03,
-            ),
-            blurRadius: isCurrent ? 12 : 6,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        boxShadow: context.isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: (isCurrent ? AppColors.primary : Colors.black)
+                      .withValues(alpha: isCurrent ? 0.08 : 0.03),
+                  blurRadius: isCurrent ? 12 : 6,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -590,10 +602,10 @@ class _DeviceCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             device.displayName,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15.5,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
                               height: 1.25,
                             ),
                           ),
@@ -606,10 +618,12 @@ class _DeviceCard extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.incomeLight,
+                              color: context.incomeBg,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: AppColors.income.withValues(alpha: 0.25),
+                                color: context.incomeColor.withValues(
+                                  alpha: 0.25,
+                                ),
                               ),
                             ),
                             child: Row(
@@ -618,18 +632,18 @@ class _DeviceCard extends StatelessWidget {
                                 Container(
                                   width: 6,
                                   height: 6,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.income,
+                                  decoration: BoxDecoration(
+                                    color: context.incomeColor,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
                                 const SizedBox(width: 5),
-                                const Text(
+                                Text(
                                   'Perangkat ini',
                                   style: TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.income,
+                                    color: context.incomeColor,
                                   ),
                                 ),
                               ],
@@ -650,14 +664,14 @@ class _DeviceCard extends StatelessWidget {
                         ),
                         _MetaPill(
                           label: 'Vesper v${device.appVersion}',
-                          bg: AppColors.surfaceVariant,
-                          fg: AppColors.textSecondary,
+                          bg: context.surfaceVariant,
+                          fg: context.textSecondary,
                         ),
                         if (recencyLabel != null)
                           _MetaPill(
                             label: recencyLabel,
-                            bg: AppColors.infoLight,
-                            fg: AppColors.info,
+                            bg: context.infoBg,
+                            fg: context.infoColor,
                           ),
                       ],
                     ),
@@ -670,9 +684,9 @@ class _DeviceCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: context.bg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.borderSubtle),
+              border: Border.all(color: context.borderSubtleColor),
             ),
             child: Column(
               children: [
@@ -684,7 +698,7 @@ class _DeviceCard extends StatelessWidget {
                       : 'Belum tercatat',
                   highlight: isCurrent && lastActive != null,
                 ),
-                const Divider(height: 14, color: AppColors.borderSubtle),
+                Divider(height: 14, color: context.borderSubtleColor),
                 _DetailRow(
                   icon: Icons.sync_rounded,
                   label: 'Sinkronisasi terakhir',
@@ -693,14 +707,14 @@ class _DeviceCard extends StatelessWidget {
                       : 'Belum pernah sinkron',
                 ),
                 if (device.createdAt != null) ...[
-                  const Divider(height: 14, color: AppColors.borderSubtle),
+                  Divider(height: 14, color: context.borderSubtleColor),
                   _DetailRow(
                     icon: Icons.event_available_rounded,
                     label: 'Pertama terdaftar',
                     value: DateFormatter.formatFull(device.createdAt!),
                   ),
                 ],
-                const Divider(height: 14, color: AppColors.borderSubtle),
+                Divider(height: 14, color: context.borderSubtleColor),
                 InkWell(
                   onTap: () {
                     Clipboard.setData(ClipboardData(text: device.id));
@@ -731,9 +745,9 @@ class _DeviceCard extends StatelessWidget {
                 key: ValueKey('revoke_device_${device.id}'),
                 onPressed: isRevoking ? null : onRevoke,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.expense,
+                  foregroundColor: context.expenseColor,
                   side: BorderSide(
-                    color: AppColors.expense.withValues(alpha: 0.35),
+                    color: context.expenseColor.withValues(alpha: 0.4),
                   ),
                   minimumSize: const Size(0, 40),
                   shape: RoundedRectangleBorder(
@@ -741,12 +755,12 @@ class _DeviceCard extends StatelessWidget {
                   ),
                 ),
                 icon: isRevoking
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 14,
                         height: 14,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: AppColors.expense,
+                          color: context.expenseColor,
                         ),
                       )
                     : const Icon(Icons.link_off_rounded, size: 16),
@@ -786,6 +800,7 @@ class _DeviceCard extends StatelessWidget {
   }
 
   static ({IconData icon, Color fg, Color bg}) _platformStyle(
+    BuildContext context,
     String platform,
     bool isCurrent,
   ) {
@@ -793,26 +808,26 @@ class _DeviceCard extends StatelessWidget {
       case 'Android':
         return (
           icon: Icons.phone_android_rounded,
-          fg: isCurrent ? AppColors.primary : AppColors.income,
-          bg: isCurrent ? AppColors.accentLight : AppColors.incomeLight,
+          fg: isCurrent ? context.brandColor : context.incomeColor,
+          bg: isCurrent ? context.brandSoftBg : context.incomeBg,
         );
       case 'iOS':
         return (
           icon: Icons.phone_iphone_rounded,
-          fg: AppColors.textPrimary,
-          bg: AppColors.surfaceVariant,
+          fg: context.textPrimary,
+          bg: context.surfaceVariant,
         );
       case 'Web':
         return (
           icon: Icons.laptop_mac_rounded,
-          fg: AppColors.transfer,
-          bg: AppColors.transferLight,
+          fg: context.infoColor,
+          bg: context.infoBg,
         );
       default:
         return (
           icon: Icons.devices_rounded,
-          fg: AppColors.primary,
-          bg: AppColors.accentLight,
+          fg: context.brandColor,
+          bg: context.brandSoftBg,
         );
     }
   }
@@ -867,14 +882,14 @@ class _DetailRow extends StatelessWidget {
         Icon(
           icon,
           size: 15,
-          color: highlight ? AppColors.income : AppColors.textMuted,
+          color: highlight ? context.incomeColor : context.textMuted,
         ),
         const SizedBox(width: 8),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
-            color: AppColors.textSecondary,
+            color: context.textSecondary,
           ),
         ),
         const SizedBox(width: 8),
@@ -891,13 +906,15 @@ class _DetailRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: highlight ? FontWeight.w700 : FontWeight.w600,
-                    color: highlight ? AppColors.income : AppColors.textPrimary,
+                    color: highlight
+                        ? context.incomeColor
+                        : context.textPrimary,
                   ),
                 ),
               ),
               if (trailingIcon != null) ...[
                 const SizedBox(width: 5),
-                Icon(trailingIcon, size: 13, color: AppColors.textMuted),
+                Icon(trailingIcon, size: 13, color: context.textMuted),
               ],
             ],
           ),

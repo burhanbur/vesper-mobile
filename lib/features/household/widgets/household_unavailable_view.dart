@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
@@ -194,7 +195,8 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
     final scope = _collabScope;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: dialogCtx.surface,
         title: Text(
           action == 'REMOVE' ? 'Hapus keanggotaan?' : 'Alihkan kepemilikan?',
         ),
@@ -205,11 +207,16 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogCtx, false),
             child: const Text('Batal'),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(
+              foregroundColor: action == 'REMOVE'
+                  ? dialogCtx.expenseColor
+                  : dialogCtx.brandColor,
+            ),
+            onPressed: () => Navigator.pop(dialogCtx, true),
             child: const Text('Konfirmasi'),
           ),
         ],
@@ -272,17 +279,13 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.border),
-            ),
+            decoration: context.cardDecoration(radius: 10),
             child: Text(
               '$label • Halaman $page',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: context.textPrimary,
               ),
             ),
           ),
@@ -311,7 +314,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                     horizontal: 8,
                     vertical: 4,
                   ),
-                  foregroundColor: AppColors.primary,
+                  foregroundColor: context.brandColor,
                 ),
               ),
               TextButton(
@@ -327,7 +330,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                     horizontal: 8,
                     vertical: 4,
                   ),
-                  foregroundColor: AppColors.primary,
+                  foregroundColor: context.brandColor,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -360,11 +363,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
   }) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
+      decoration: context.cardDecoration(radius: 18),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -383,18 +382,18 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: context.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   description,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                     height: 1.4,
                   ),
                 ),
@@ -439,24 +438,25 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
         .fold<int>(0, (sum, a) => sum + a.balance);
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-            Color(0xFF0F3E33),
-            Color(0xFF1B5E4B),
-            Color(0xFF0D9488),
+            Color(0xFF06251F),
+            Color(0xFF0D4437),
+            Color(0xFF15624F),
           ],
+          stops: [0.0, 0.52, 1.0],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F3E33).withValues(alpha: 0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF06251F).withValues(alpha: 0.24),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -565,6 +565,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                     : () => showModalBottomSheet<void>(
                         context: context,
                         isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
                         builder: (_) => AppStateScope(
                           state: state,
                           child: GroupAccountSharingSheet(
@@ -855,30 +856,30 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
 
   Widget _buildTabBar() {
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
-        borderRadius: BorderRadius.circular(14),
+        color: context.surfaceVariant,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: TabBar(
         controller: _tabController,
         padding: const EdgeInsets.all(4),
         indicatorSize: TabBarIndicatorSize.tab,
         indicatorPadding: EdgeInsets.zero,
-        splashBorderRadius: BorderRadius.circular(10),
+        splashBorderRadius: BorderRadius.circular(12),
         indicator: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(10),
+          color: context.brandColor,
+          borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.2),
-              blurRadius: 4,
-              offset: const Offset(0, 1),
+              color: context.brandColor.withValues(alpha: 0.24),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
-        labelColor: Colors.white,
-        unselectedLabelColor: AppColors.textSecondary,
+        labelColor: context.onBrand,
+        unselectedLabelColor: context.textSecondary,
         labelPadding: const EdgeInsets.symmetric(horizontal: 4),
         labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
         unselectedLabelStyle: const TextStyle(
@@ -900,37 +901,37 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Laporan Kategori Grup — Bulan',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: AppColors.surfaceVariant,
+              color: context.surfaceVariant,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.borderSubtle),
+              border: Border.all(color: context.borderSubtleColor),
             ),
             child: Row(
               children: [
                 IconButton(
                   tooltip: 'Bulan sebelumnya',
                   onPressed: () => _changeMonth(state, -1),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.chevron_left,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
                   visualDensity: VisualDensity.compact,
                 ),
@@ -938,19 +939,19 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   child: Text(
                     DateFormatter.monthPeriod(state.householdReportPeriod),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
                 ),
                 IconButton(
                   tooltip: 'Bulan berikutnya',
                   onPressed: () => _changeMonth(state, 1),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.chevron_right,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
                   visualDensity: VisualDensity.compact,
                 ),
@@ -962,26 +963,26 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.warningLight,
+                color: context.warningBg,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: AppColors.warning.withValues(alpha: 0.3),
+                  color: context.warningColor.withValues(alpha: 0.3),
                 ),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(
                     Icons.wifi_off_rounded,
-                    color: AppColors.warning,
+                    color: context.warningColor,
                     size: 16,
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Mode offline: menampilkan data grup tersimpan.',
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: AppColors.warning,
+                        color: context.warningColor,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -998,17 +999,17 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
           if (state.householdCategoryReport case final report?) ...[
             Text(
               'Cache lokal • Diambil: ${DateFormatter.formatFull(report.fetchedAt, timeZone: state.timeZone)}',
-              style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+              style: TextStyle(fontSize: 11, color: context.textMuted),
             ),
             const SizedBox(height: 6),
             if (report.categories.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 6),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Text(
                   'Laporan server tidak memiliki kategori untuk periode ini.',
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                   ),
                 ),
               ),
@@ -1022,8 +1023,8 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       color: category.type == 'INCOME'
-                          ? AppColors.incomeLight
-                          : AppColors.expenseLight,
+                          ? context.incomeBg
+                          : context.expenseBg,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
@@ -1031,16 +1032,17 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                           ? Icons.arrow_downward_rounded
                           : Icons.arrow_upward_rounded,
                       color: category.type == 'INCOME'
-                          ? AppColors.income
-                          : AppColors.expense,
+                          ? context.incomeColor
+                          : context.expenseColor,
                       size: 14,
                     ),
                   ),
                   title: Text(
                     category.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
+                      color: context.textPrimary,
                     ),
                   ),
                   subtitle: Text(
@@ -1048,8 +1050,8 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                     style: TextStyle(
                       fontSize: 11,
                       color: category.type == 'INCOME'
-                          ? AppColors.income
-                          : AppColors.expense,
+                          ? context.incomeColor
+                          : context.expenseColor,
                     ),
                   ),
                   trailing: Text(
@@ -1064,18 +1066,18 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
                       color: category.type == 'INCOME'
-                          ? AppColors.income
-                          : AppColors.textPrimary,
+                          ? context.incomeColor
+                          : context.textPrimary,
                     ),
                   ),
                 ),
               ),
           ] else ...[
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 4),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
                 'Agregat belum tersedia untuk bulan ini; bukan nominal nol.',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: context.textSecondary),
               ),
             ),
           ],
@@ -1083,7 +1085,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
             const SizedBox(height: 6),
             Text(
               'Laporan gagal dimuat: ${state.householdReportError}',
-              style: const TextStyle(fontSize: 12, color: AppColors.expense),
+              style: TextStyle(fontSize: 12, color: context.expenseColor),
             ),
           ],
           const SizedBox(height: 6),
@@ -1099,7 +1101,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                 style: TextStyle(fontSize: 11),
               ),
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.primary,
+                foregroundColor: context.brandColor,
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
               ),
@@ -1118,26 +1120,26 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.expenseLight,
+              color: context.expenseBg,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: AppColors.expense.withValues(alpha: 0.3),
+                color: context.expenseColor.withValues(alpha: 0.3),
               ),
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.error_outline_rounded,
-                  color: AppColors.expense,
+                  color: context.expenseColor,
                   size: 18,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     state.dataError!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.expense,
+                      color: context.expenseColor,
                     ),
                   ),
                 ),
@@ -1159,7 +1161,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   )
                 : const Icon(Icons.refresh_rounded, size: 16),
             label: const Text('Muat ulang data grup'),
-            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+            style: TextButton.styleFrom(foregroundColor: context.brandColor),
           ),
         ),
       ],
@@ -1190,9 +1192,9 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1202,13 +1204,13 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.accentLight.withValues(alpha: 0.6),
+                  color: context.brandSoftBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.account_balance_rounded,
                   size: 18,
-                  color: AppColors.primary,
+                  color: context.brandSoftFg,
                 ),
               ),
               const SizedBox(width: 10),
@@ -1218,13 +1220,13 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   children: [
                     Row(
                       children: [
-                        const Flexible(
+                        Flexible(
                           child: Text(
                             'Rekening Dibagikan',
                             style: TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -1236,15 +1238,15 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.incomeLight,
+                            color: context.incomeBg,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             '${sharedAccounts.length} REKENING',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 9.5,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.income,
+                              color: context.incomeColor,
                               letterSpacing: 0.4,
                             ),
                           ),
@@ -1252,11 +1254,11 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                       ],
                     ),
                     const SizedBox(height: 1),
-                    const Text(
+                    Text(
                       'Anggota dapat melihat saldo & mencatat transaksi kas',
                       style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ],
@@ -1268,6 +1270,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                     : () => showModalBottomSheet<void>(
                         context: context,
                         isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
                         builder: (_) => AppStateScope(
                           state: state,
                           child: GroupAccountSharingSheet(groupId: group.id),
@@ -1279,8 +1282,8 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
                 ),
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  backgroundColor: AppColors.surfaceVariant,
+                  foregroundColor: context.brandColor,
+                  backgroundColor: context.surfaceVariant,
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -1298,42 +1301,42 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
               decoration: BoxDecoration(
-                color: AppColors.surfaceVariant.withValues(alpha: 0.4),
+                color: context.surfaceVariant.withValues(alpha: 0.4),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: AppColors.border.withValues(alpha: 0.6),
+                  color: context.borderColor.withValues(alpha: 0.6),
                 ),
               ),
               child: Column(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(10),
-                    decoration: const BoxDecoration(
-                      color: AppColors.accentLight,
+                    decoration: BoxDecoration(
+                      color: context.brandSoftBg,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.share_outlined,
                       size: 24,
-                      color: AppColors.primary,
+                      color: context.brandSoftFg,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Belum Ada Rekening Dibagikan ke Grup',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Bagikan rekening bank atau dompet digital Anda agar anggota grup dapat melihat saldo dan mencatat transaksi bersama layaknya Kantong Bersama Bank Jago.',
                     style: TextStyle(
                       fontSize: 11.5,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -1344,6 +1347,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                         : () => showModalBottomSheet<void>(
                             context: context,
                             isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
                             builder: (_) => AppStateScope(
                               state: state,
                               child: GroupAccountSharingSheet(
@@ -1360,7 +1364,8 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                       ),
                     ),
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: context.brandColor,
+                      foregroundColor: context.onBrand,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -1375,16 +1380,20 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.isDark
+                      ? context.surfaceVariant.withValues(alpha: 0.5)
+                      : context.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.02),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
+                  border: Border.all(color: context.borderColor),
+                  boxShadow: context.isDark
+                      ? const []
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.02),
+                            blurRadius: 4,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(12),
@@ -1395,7 +1404,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceVariant,
+                              color: context.surfaceVariant,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Icon(
@@ -1405,7 +1414,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                   ? Icons.payments_rounded
                                   : Icons.account_balance_rounded,
                               size: 18,
-                              color: AppColors.primary,
+                              color: context.brandColor,
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -1418,10 +1427,10 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                     Flexible(
                                       child: Text(
                                         acc.name,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w700,
-                                          color: AppColors.textPrimary,
+                                          color: context.textPrimary,
                                         ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -1433,15 +1442,15 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                         vertical: 1.5,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.incomeLight,
+                                        color: context.incomeBg,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
-                                      child: const Text(
+                                      child: Text(
                                         'DIBAGIKAN',
                                         style: TextStyle(
                                           fontSize: 8.5,
                                           fontWeight: FontWeight.w800,
-                                          color: AppColors.income,
+                                          color: context.incomeColor,
                                         ),
                                       ),
                                     ),
@@ -1452,9 +1461,9 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                   acc.ownerName.isNotEmpty
                                       ? 'Milik: ${acc.ownerName}'
                                       : 'Milik Anda • ${acc.institution.isNotEmpty ? acc.institution : 'Kas/Bank'}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    color: AppColors.textSecondary,
+                                    color: context.textSecondary,
                                   ),
                                 ),
                               ],
@@ -1465,16 +1474,16 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                             state.isBalanceHidden
                                 ? '••••••'
                                 : CurrencyFormatter.formatRupiah(acc.balance),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
+                              color: context.brandColor,
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 8),
-                      const Divider(height: 1, color: AppColors.divider),
+                      Divider(height: 1, color: context.dividerColor),
                       const SizedBox(height: 4),
                       Row(
                         children: [
@@ -1495,7 +1504,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                               ),
                             ),
                             style: TextButton.styleFrom(
-                              foregroundColor: AppColors.primary,
+                              foregroundColor: context.brandColor,
                               visualDensity: VisualDensity.compact,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
@@ -1522,7 +1531,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                               ),
                             ),
                             style: TextButton.styleFrom(
-                              foregroundColor: AppColors.textSecondary,
+                              foregroundColor: context.textSecondary,
                               visualDensity: VisualDensity.compact,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 6,
@@ -1543,6 +1552,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   : () => showModalBottomSheet<void>(
                       context: context,
                       isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
                       builder: (_) => AppStateScope(
                         state: state,
                         child: GroupAccountSharingSheet(groupId: group.id),
@@ -1554,8 +1564,8 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary),
+                foregroundColor: context.brandColor,
+                side: BorderSide(color: context.brandColor),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -1611,9 +1621,9 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.borderColor),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1623,23 +1633,23 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: AppColors.transferLight,
+                      color: context.infoBg,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.receipt_long_outlined,
                       size: 15,
-                      color: AppColors.transfer,
+                      color: context.infoColor,
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Aktivitas bulanan (tanpa catatan/akun pribadi)',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                   ),
@@ -1650,15 +1660,15 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.warningLight,
+                        color: context.warningBg,
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Text(
+                      child: Text(
                         'OFFLINE',
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.warning,
+                          color: context.warningColor,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -1680,17 +1690,17 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   style: TextButton.styleFrom(
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
-                    foregroundColor: AppColors.primary,
+                    foregroundColor: context.brandColor,
                   ),
                 ),
               ),
               if (_collabLoading)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
-                  child: const LinearProgressIndicator(
+                  child: LinearProgressIndicator(
                     minHeight: 3,
-                    color: AppColors.primary,
-                    backgroundColor: AppColors.accentLight,
+                    color: context.brandColor,
+                    backgroundColor: context.brandSoftBg,
                   ),
                 ),
               if (_collabError != null)
@@ -1698,8 +1708,8 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     _collabError!,
-                    style: const TextStyle(
-                      color: AppColors.expense,
+                    style: TextStyle(
+                      color: context.expenseColor,
                       fontSize: 11,
                     ),
                   ),
@@ -1713,22 +1723,22 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                       vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                      color: context.surfaceVariant.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(
                           Icons.history_rounded,
                           size: 16,
-                          color: AppColors.textMuted,
+                          color: context.textMuted,
                         ),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Text(
                           'Belum ada aktivitas transaksi bulan ini.',
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                           ),
                         ),
                       ],
@@ -1760,9 +1770,9 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                           margin: const EdgeInsets.only(bottom: 6),
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceVariant.withValues(alpha: 0.45),
+                            color: context.surfaceVariant.withValues(alpha: 0.45),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.borderSubtle),
+                            border: Border.all(color: context.borderSubtleColor),
                           ),
                           child: Row(
                             children: [
@@ -1770,8 +1780,8 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
                                   color: row['type'] == 'INCOME'
-                                      ? AppColors.incomeLight
-                                      : AppColors.expenseLight,
+                                      ? context.incomeBg
+                                      : context.expenseBg,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Icon(
@@ -1780,8 +1790,8 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                       : Icons.arrow_upward_rounded,
                                   size: 16,
                                   color: row['type'] == 'INCOME'
-                                      ? AppColors.income
-                                      : AppColors.expense,
+                                      ? context.incomeColor
+                                      : context.expenseColor,
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -1791,18 +1801,18 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                   children: [
                                     Text(
                                       '${row['category']}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.textPrimary,
+                                        color: context.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       '${DateFormatter.timestamp(row['transacted_at'], timeZone: state.timeZone)}${feedMemberName.isNotEmpty ? ' • Oleh $feedMemberName' : ''}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
-                                        color: AppColors.textMuted,
+                                        color: context.textMuted,
                                       ),
                                     ),
                                   ],
@@ -1814,8 +1824,8 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   color: row['type'] == 'INCOME'
-                                      ? AppColors.income
-                                      : AppColors.expense,
+                                      ? context.incomeColor
+                                      : context.expenseColor,
                                 ),
                               ),
                             ],
@@ -1840,9 +1850,9 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.borderColor),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1852,22 +1862,22 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryLight.withValues(alpha: 0.12),
+                      color: context.brandSoftBg,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.pie_chart_outline_rounded,
                       size: 15,
-                      color: AppColors.primary,
+                      color: context.brandSoftFg,
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     'Kontribusi Bulanan',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
                 ],
@@ -1883,30 +1893,30 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.infoLight,
+                    color: context.infoBg,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: AppColors.info.withValues(alpha: 0.25),
+                      color: context.infoColor.withValues(alpha: 0.25),
                     ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(
                             Icons.info_outline_rounded,
                             size: 15,
-                            color: AppColors.info,
+                            color: context.infoColor,
                           ),
-                          SizedBox(width: 6),
+                          const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               'Pemasukan di akun bersama hanya masuk ke sini setelah kategori Pemasukan pribadi dipetakan ke Kategori Grup bertipe Pemasukan (transfer antar akun tidak dihitung sebagai pemasukan).',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: AppColors.textSecondary,
+                                color: context.textSecondary,
                                 height: 1.35,
                               ),
                             ),
@@ -1929,11 +1939,12 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                   horizontal: 8,
                                   vertical: 4,
                                 ),
-                                foregroundColor: AppColors.primary,
+                                foregroundColor: context.brandColor,
                               ),
                               onPressed: () => showModalBottomSheet<void>(
                                 context: context,
                                 isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
                                 builder: (_) => AppStateScope(
                                   state: state,
                                   child: const CreateGroupCategorySheet(
@@ -1957,7 +1968,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                 horizontal: 8,
                                 vertical: 4,
                               ),
-                              foregroundColor: AppColors.primary,
+                              foregroundColor: context.brandColor,
                             ),
                             onPressed: () => _tabController.animateTo(3),
                             icon: const Icon(Icons.link_rounded, size: 14),
@@ -1984,22 +1995,22 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                       vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                      color: context.surfaceVariant.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(
                           Icons.hourglass_empty_rounded,
                           size: 16,
-                          color: AppColors.textMuted,
+                          color: context.textMuted,
                         ),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Text(
                           'Belum ada kontribusi pada periode ini.',
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                           ),
                         ),
                       ],
@@ -2058,9 +2069,9 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                           margin: const EdgeInsets.only(bottom: 6),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceVariant.withValues(alpha: 0.45),
+                            color: context.surfaceVariant.withValues(alpha: 0.45),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.borderSubtle),
+                            border: Border.all(color: context.borderSubtleColor),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2070,16 +2081,16 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                   CircleAvatar(
                                     radius: 14,
                                     backgroundColor: isCurrentUser
-                                        ? AppColors.primary
-                                        : AppColors.accentLight,
+                                        ? context.brandColor
+                                        : context.brandSoftBg,
                                     child: Text(
                                       initials,
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                         color: isCurrentUser
-                                            ? Colors.white
-                                            : AppColors.primary,
+                                            ? context.onBrand
+                                            : context.brandSoftFg,
                                       ),
                                     ),
                                   ),
@@ -2090,10 +2101,10 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                         Flexible(
                                           child: Text(
                                             memberName,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 13,
                                               fontWeight: FontWeight.w700,
-                                              color: AppColors.textPrimary,
+                                              color: context.textPrimary,
                                             ),
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -2109,8 +2120,8 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                             decoration: BoxDecoration(
                                               color: member.role ==
                                                       MemberRole.admin
-                                                  ? AppColors.accentLight
-                                                  : AppColors.surfaceVariant,
+                                                  ? context.brandSoftBg
+                                                  : context.surfaceVariant,
                                               borderRadius:
                                                   BorderRadius.circular(4),
                                             ),
@@ -2121,8 +2132,8 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                                 fontWeight: FontWeight.w700,
                                                 color: member.role ==
                                                         MemberRole.admin
-                                                    ? AppColors.accentDark
-                                                    : AppColors.textSecondary,
+                                                    ? context.brandSoftFg
+                                                    : context.textSecondary,
                                               ),
                                             ),
                                           ),
@@ -2142,24 +2153,24 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                         vertical: 6,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.incomeLight,
+                                        color: context.incomeBg,
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: Row(
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Icons.arrow_downward_rounded,
                                             size: 13,
-                                            color: AppColors.income,
+                                            color: context.incomeColor,
                                           ),
                                           const SizedBox(width: 4),
                                           Expanded(
                                             child: Text(
                                               'Masuk: $incomeText',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w700,
-                                                color: AppColors.income,
+                                                color: context.incomeColor,
                                               ),
                                               overflow: TextOverflow.ellipsis,
                                             ),
@@ -2176,24 +2187,24 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                         vertical: 6,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.expenseLight,
+                                        color: context.expenseBg,
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: Row(
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Icons.arrow_upward_rounded,
                                             size: 13,
-                                            color: AppColors.expense,
+                                            color: context.expenseColor,
                                           ),
                                           const SizedBox(width: 4),
                                           Expanded(
                                             child: Text(
                                               'Keluar: $expenseText',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w700,
-                                                color: AppColors.expense,
+                                                color: context.expenseColor,
                                               ),
                                               overflow: TextOverflow.ellipsis,
                                             ),
@@ -2216,13 +2227,13 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   (page) => _contributionPage = page,
                 ),
               ] else if (!_collabLoading && _collabError == null)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Text(
                     'Kontribusi anggota online belum dimuat.',
                     style: TextStyle(
                       fontSize: 11.5,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                   ),
                 ),
@@ -2244,9 +2255,9 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.borderColor),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2266,12 +2277,12 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     'Anggota (halaman ini)',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
                   const Spacer(),
@@ -2298,17 +2309,17 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   style: TextButton.styleFrom(
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
-                    foregroundColor: AppColors.primary,
+                    foregroundColor: context.brandColor,
                   ),
                 ),
               ),
               if (_collabLoading)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
-                  child: const LinearProgressIndicator(
+                  child: LinearProgressIndicator(
                     minHeight: 3,
-                    color: AppColors.primary,
-                    backgroundColor: AppColors.accentLight,
+                    color: context.brandColor,
+                    backgroundColor: context.brandSoftBg,
                   ),
                 ),
               if (_collabError != null)
@@ -2316,8 +2327,8 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     _collabError!,
-                    style: const TextStyle(
-                      color: AppColors.expense,
+                    style: TextStyle(
+                      color: context.expenseColor,
                       fontSize: 11,
                     ),
                   ),
@@ -2330,22 +2341,22 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                    color: context.surfaceVariant.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       Icon(
                         Icons.people_outline_rounded,
                         size: 16,
-                        color: AppColors.textMuted,
+                        color: context.textMuted,
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Text(
                         'Daftar anggota kolaborasi online belum dimuat.',
                         style: TextStyle(
                           fontSize: 11.5,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                       ),
                     ],
@@ -2356,9 +2367,9 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   Container(
                     margin: const EdgeInsets.only(bottom: 6),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceVariant.withValues(alpha: 0.45),
+                      color: context.surfaceVariant.withValues(alpha: 0.45),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.borderSubtle),
+                      border: Border.all(color: context.borderSubtleColor),
                     ),
                     child: ListTile(
                       contentPadding: const EdgeInsets.symmetric(
@@ -2369,7 +2380,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                         radius: 16,
                         backgroundColor: member['role'] == 'OWNER'
                             ? AppColors.gold.withValues(alpha: 0.2)
-                            : AppColors.accentLight,
+                            : context.brandSoftBg,
                         child: Text(
                           ((member['name'] as String?) ?? '').isNotEmpty
                               ? ((member['name'] as String?) ?? '')[0]
@@ -2380,25 +2391,25 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                             fontSize: 12,
                             color: member['role'] == 'OWNER'
                                 ? AppColors.gold
-                                : AppColors.primary,
+                                : context.brandSoftFg,
                           ),
                         ),
                       ),
                       title: Text(
                         '${member['name'] ?? ''}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                       ),
                       subtitle: Text(
                         member['role'] == 'OWNER'
                             ? 'Pemilik Grup'
                             : 'Anggota Kolaborasi',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                       ),
                       trailing: member['role'] == 'OWNER'
@@ -2452,24 +2463,24 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                  color: context.surfaceVariant.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Row(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
                       Icons.info_outline_rounded,
                       size: 14,
-                      color: AppColors.textMuted,
+                      color: context.textMuted,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Pemilik harus mengalihkan kepemilikan sebelum keluar. Setiap daftar memiliki halaman sendiri; saldo tetap mencakup seluruh akun kas yang dibagikan.',
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                           height: 1.35,
                         ),
                       ),
@@ -2505,9 +2516,9 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.borderColor),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2515,12 +2526,12 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Kategori Grup',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
                   if (state.canManageGroupCategories)
@@ -2530,6 +2541,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                           : () => showModalBottomSheet<void>(
                               context: context,
                               isScrollControlled: true,
+                              backgroundColor: Colors.transparent,
                               builder: (_) => AppStateScope(
                                 state: state,
                                 child: const CreateGroupCategorySheet(),
@@ -2544,7 +2556,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                         ),
                       ),
                       style: TextButton.styleFrom(
-                        foregroundColor: AppColors.primary,
+                        foregroundColor: context.brandColor,
                         visualDensity: VisualDensity.compact,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -2556,24 +2568,24 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
               ),
               const SizedBox(height: 6),
               if (!categoriesLoaded)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Text(
                     'Daftar kategori belum tersedia di perangkat.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                   ),
                 )
               else if (state.groupCategories.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Text(
                     'Tidak ada kategori pada data grup tersimpan.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                   ),
                 )
@@ -2588,8 +2600,8 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
                           color: category.type == 'INCOME'
-                              ? AppColors.incomeLight
-                              : AppColors.expenseLight,
+                              ? context.incomeBg
+                              : context.expenseBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Icon(
@@ -2597,23 +2609,24 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                               ? Icons.category_outlined
                               : Icons.sell_outlined,
                           color: category.type == 'INCOME'
-                              ? AppColors.income
-                              : AppColors.expense,
+                              ? context.incomeColor
+                              : context.expenseColor,
                           size: 14,
                         ),
                       ),
                       title: Text(
                         category.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
+                          color: context.textPrimary,
                         ),
                       ),
                       subtitle: Text(
                         '${category.type == 'INCOME' ? 'Pemasukan' : 'Pengeluaran'} • Ketuk untuk pemetaan kategori pribadi.',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                       ),
                       onTap: state.isOfflineMode
@@ -2621,6 +2634,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                           : () => showModalBottomSheet<void>(
                               context: context,
                               isScrollControlled: true,
+                              backgroundColor: Colors.transparent,
                               builder: (_) => AppStateScope(
                                 state: state,
                                 child: GroupCategoryMappingSheet(
@@ -2634,13 +2648,18 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                       trailing: state.canManageGroupCategories
                           ? IconButton(
                               tooltip: 'Edit kategori grup ${category.name}',
-                              icon: const Icon(Icons.edit_outlined, size: 16),
+                              icon: Icon(
+                                Icons.edit_outlined,
+                                size: 16,
+                                color: context.textSecondary,
+                              ),
                               visualDensity: VisualDensity.compact,
                               onPressed: state.isOfflineMode
                                   ? null
                                   : () => showModalBottomSheet<void>(
                                       context: context,
                                       isScrollControlled: true,
+                                      backgroundColor: Colors.transparent,
                                       builder: (_) => AppStateScope(
                                         state: state,
                                         child: CreateGroupCategorySheet(
@@ -2674,7 +2693,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   )
                 : const Icon(Icons.refresh_rounded, size: 16),
             label: const Text('Muat ulang data grup'),
-            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+            style: TextButton.styleFrom(foregroundColor: context.brandColor),
           ),
         ),
 
@@ -2697,7 +2716,7 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
         true;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         title: hasGroup
             ? InkWell(
@@ -2705,15 +2724,16 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                 borderRadius: BorderRadius.circular(20),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
+                    horizontal: 11,
+                    vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceVariant.withValues(alpha: 0.75),
+                    color: context.surface,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: AppColors.border.withValues(alpha: 0.8),
-                    ),
+                    border: context.isDark
+                        ? Border.all(color: context.borderColor)
+                        : null,
+                    boxShadow: context.softCardShadow,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -2727,18 +2747,18 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                         child: Text(
                           group.name,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15.5,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: context.textPrimary,
                           ),
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(
+                      Icon(
                         Icons.keyboard_arrow_down_rounded,
                         size: 18,
-                        color: AppColors.primary,
+                        color: context.brandColor,
                       ),
                     ],
                   ),
@@ -2771,16 +2791,21 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [AppColors.primaryDark, AppColors.primary],
+                      colors: [
+                        Color(0xFF06251F),
+                        Color(0xFF0D4437),
+                        Color(0xFF15624F),
+                      ],
+                      stops: [0.0, 0.55, 1.0],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.22),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
+                        color: const Color(0xFF06251F).withValues(alpha: 0.24),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
                       ),
                     ],
                   ),
@@ -2912,30 +2937,26 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
-                    vertical: 10,
+                    vertical: 11,
                   ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.border),
-                  ),
+                  decoration: context.cardDecoration(radius: 18),
                   child: Row(
                     children: [
                       Icon(
                         Icons.sync_rounded,
                         color: state.loading
-                            ? AppColors.accentDark
-                            : AppColors.primary,
+                            ? context.brandSoftFg
+                            : context.brandColor,
                         size: 18,
                       ),
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Sudah tergabung di grup?',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
+                            color: context.textPrimary,
                           ),
                         ),
                       ),
@@ -2949,9 +2970,9 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                             vertical: 6,
                           ),
                           visualDensity: VisualDensity.compact,
-                          backgroundColor: AppColors.surfaceVariant,
+                          backgroundColor: context.brandSoftBg,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                         ),
                         child: state.loading
@@ -2962,12 +2983,12 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text(
+                            : Text(
                                 'Muat ulang data grup',
                                 style: TextStyle(
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w700,
+                                  color: context.brandSoftFg,
                                 ),
                               ),
                       ),
@@ -2979,16 +3000,16 @@ class _HouseholdUnavailableViewState extends State<HouseholdUnavailableView>
 
                 _buildFeatureTile(
                   icon: Icons.pie_chart_rounded,
-                  iconColor: AppColors.primary,
-                  iconBgColor: AppColors.primaryLight.withValues(alpha: 0.12),
+                  iconColor: context.brandColor,
+                  iconBgColor: context.brandSoftBg,
                   title: 'Catat Pengeluaran Bersama',
                   description: 'Bagi beban biaya rumah tangga, kosan, atau liburan secara transparan.',
                 ),
                 const SizedBox(height: 8),
                 _buildFeatureTile(
                   icon: Icons.account_balance_wallet_rounded,
-                  iconColor: AppColors.accentDark,
-                  iconBgColor: AppColors.accentLight.withValues(alpha: 0.35),
+                  iconColor: context.brandSoftFg,
+                  iconBgColor: context.brandSoftBg,
                   title: 'Kas & Rekening Terintegrasi',
                   description: 'Tautkan rekening kas yang ingin dibagikan tanpa khawatir saldo pribadi tercampur.',
                 ),

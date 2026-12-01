@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/error_formatter.dart';
@@ -221,12 +221,12 @@ class _BalanceAdjustmentDialogState extends State<BalanceAdjustmentDialog> {
                           }
                         },
                   child: isSaving
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: context.onBrand,
                           ),
                         )
                       : const Text('Simpan'),
@@ -245,15 +245,15 @@ class _BalanceAdjustmentDialogState extends State<BalanceAdjustmentDialog> {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant,
+                  color: context.surfaceVariant,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.account_balance_wallet_outlined,
                       size: 16,
-                      color: AppColors.textMuted,
+                      color: context.textMuted,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -262,7 +262,7 @@ class _BalanceAdjustmentDialogState extends State<BalanceAdjustmentDialog> {
                         style: AppTextStyles.money(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                       ),
                     ),
@@ -270,12 +270,12 @@ class _BalanceAdjustmentDialogState extends State<BalanceAdjustmentDialog> {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'Target Saldo Baru',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -290,7 +290,7 @@ class _BalanceAdjustmentDialogState extends State<BalanceAdjustmentDialog> {
                 style: AppTextStyles.money(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                   letterSpacing: -0.3,
                 ),
                 decoration: InputDecoration(
@@ -298,8 +298,8 @@ class _BalanceAdjustmentDialogState extends State<BalanceAdjustmentDialog> {
                   prefixIcon: Icon(
                     Icons.payments_rounded,
                     color: widget.state.isBalanceHidden
-                        ? AppColors.textMuted
-                        : AppColors.primary,
+                        ? context.textMuted
+                        : context.brandColor,
                     size: 20,
                   ),
                   errorText:
@@ -324,17 +324,17 @@ class _BalanceAdjustmentDialogState extends State<BalanceAdjustmentDialog> {
                   ),
                   decoration: BoxDecoration(
                     color: delta == 0
-                        ? AppColors.surfaceVariant
+                        ? context.surfaceVariant
                         : delta > 0
-                        ? AppColors.incomeLight
-                        : AppColors.expenseLight,
+                        ? context.incomeBg
+                        : context.expenseBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: delta == 0
-                          ? AppColors.border
+                          ? context.borderColor
                           : delta > 0
-                          ? AppColors.income.withValues(alpha: 0.3)
-                          : AppColors.expense.withValues(alpha: 0.3),
+                          ? context.incomeColor.withValues(alpha: 0.3)
+                          : context.expenseColor.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
@@ -347,10 +347,10 @@ class _BalanceAdjustmentDialogState extends State<BalanceAdjustmentDialog> {
                             : Icons.arrow_downward_rounded,
                         size: 16,
                         color: delta == 0
-                            ? AppColors.textSecondary
+                            ? context.textSecondary
                             : delta > 0
-                            ? AppColors.income
-                            : AppColors.expense,
+                            ? context.incomeColor
+                            : context.expenseColor,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -362,10 +362,10 @@ class _BalanceAdjustmentDialogState extends State<BalanceAdjustmentDialog> {
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                             color: delta == 0
-                                ? AppColors.textSecondary
+                                ? context.textSecondary
                                 : delta > 0
-                                ? AppColors.income
-                                : AppColors.expense,
+                                ? context.incomeColor
+                                : context.expenseColor,
                           ),
                         ),
                       ),
@@ -373,11 +373,11 @@ class _BalanceAdjustmentDialogState extends State<BalanceAdjustmentDialog> {
                   ),
                 ),
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 'Selisih saldo dicatat sebagai transaksi penyesuaian pada akun ini.',
                 style: TextStyle(
                   fontSize: 11.5,
-                  color: AppColors.textMuted,
+                  color: context.textMuted,
                   height: 1.35,
                 ),
               ),

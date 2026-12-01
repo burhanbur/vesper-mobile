@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_theme_ext.dart';
 import '../utils/date_formatter.dart';
 import '../utils/transaction_period.dart';
 import 'app_bottom_sheet_scaffold.dart';
@@ -56,10 +56,10 @@ class MonthSelector extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Text(
                       '$pickedYear',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: sheetCtx.textPrimary,
                       ),
                     ),
                   ),
@@ -84,7 +84,7 @@ class MonthSelector extends StatelessWidget {
                   crossAxisSpacing: 8,
                   childAspectRatio: 2.4,
                 ),
-                itemBuilder: (context, index) {
+                itemBuilder: (gridCtx, index) {
                   final monthNum = index + 1;
                   final isSelected =
                       pickedYear == period.month.year &&
@@ -93,10 +93,10 @@ class MonthSelector extends StatelessWidget {
                       pickedYear == now.year && monthNum == now.month;
                   return Material(
                     color: isSelected
-                        ? AppColors.primary
+                        ? gridCtx.brandColor
                         : (isCurrent
-                              ? AppColors.accentLight
-                              : AppColors.surfaceVariant),
+                              ? gridCtx.brandSoftBg
+                              : gridCtx.surfaceVariant),
                     borderRadius: BorderRadius.circular(12),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
@@ -115,8 +115,8 @@ class MonthSelector extends StatelessWidget {
                             color: isSelected
                                 ? Colors.white
                                 : (isCurrent
-                                      ? AppColors.primary
-                                      : AppColors.textPrimary),
+                                      ? gridCtx.brandSoftFg
+                                      : gridCtx.textPrimary),
                           ),
                         ),
                       ),
@@ -144,7 +144,7 @@ class MonthSelector extends StatelessWidget {
           HapticFeedback.selectionClick();
           onChanged(period.shift(-1));
         },
-        icon: const Icon(Icons.chevron_left_rounded),
+        icon: Icon(Icons.chevron_left_rounded, color: context.textSecondary),
       ),
       Expanded(
         child: Center(
@@ -163,10 +163,10 @@ class MonthSelector extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.calendar_month_rounded,
                       size: 17,
-                      color: AppColors.primary,
+                      color: context.brandColor,
                     ),
                     const SizedBox(width: 7),
                     Flexible(
@@ -175,18 +175,18 @@ class MonthSelector extends StatelessWidget {
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                       ),
                     ),
                     const SizedBox(width: 2),
-                    const Icon(
+                    Icon(
                       Icons.keyboard_arrow_down_rounded,
                       size: 18,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                   ],
                 ),
@@ -201,7 +201,7 @@ class MonthSelector extends StatelessWidget {
           HapticFeedback.selectionClick();
           onChanged(period.shift(1));
         },
-        icon: const Icon(Icons.chevron_right_rounded),
+        icon: Icon(Icons.chevron_right_rounded, color: context.textSecondary),
       ),
     ],
   );

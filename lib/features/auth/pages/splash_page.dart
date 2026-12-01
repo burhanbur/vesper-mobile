@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/constants/app_assets.dart';
 
 class SplashPage extends StatefulWidget {
@@ -82,27 +83,35 @@ class _SplashPageState extends State<SplashPage>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-      backgroundColor: AppColors.primaryDark,
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.primaryDark,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _handleTapToSkip,
         child: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF07211C),
-                AppColors.primaryDark,
-                AppColors.primary,
-                Color(0xFF134C3F),
-              ],
-              stops: [0.0, 0.35, 0.75, 1.0],
+              colors: isDark
+                  ? const [
+                      AppColors.darkBackground,
+                      Color(0xFF07211C),
+                      AppColors.primaryDark,
+                      AppColors.primary,
+                    ]
+                  : const [
+                      Color(0xFF07211C),
+                      AppColors.primaryDark,
+                      AppColors.primary,
+                      Color(0xFF134C3F),
+                    ],
+              stops: const [0.0, 0.35, 0.75, 1.0],
             ),
           ),
           child: Stack(

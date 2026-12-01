@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../data/portfolio_controller.dart';
@@ -188,29 +189,23 @@ class _PortfolioPageState extends State<PortfolioPage> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
+        boxShadow: context.softCardShadow,
       ),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.accentLight.withValues(alpha: 0.7),
+              color: context.brandSoftBg,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.pie_chart_outline_rounded,
               size: 38,
-              color: AppColors.primary,
+              color: context.brandColor,
             ),
           ),
           const SizedBox(height: 16),
@@ -219,10 +214,10 @@ class _PortfolioPageState extends State<PortfolioPage> {
                 ? 'Siapkan Portofolio Investasi Anda'
                 : 'Belum ada posisi investasi',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
           ),
           const SizedBox(height: 6),
@@ -231,8 +226,8 @@ class _PortfolioPageState extends State<PortfolioPage> {
                 ? 'Belum ada akun investasi milik Anda. Buat akun bertipe Investasi terlebih dahulu, lalu catat pembelian aset untuk memantau nilai & untung/rugi portofolio di sini.'
                 : 'Akun ini belum memiliki posisi aset pada periode ini. Catat transaksi beli atau tambahkan instrumen melalui menu Kelola investasi.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.textSecondary,
               fontSize: 12.5,
               height: 1.45,
             ),
@@ -242,9 +237,9 @@ class _PortfolioPageState extends State<PortfolioPage> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: context.bg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.borderSubtle),
+                border: Border.all(color: context.borderSubtleColor),
               ),
               child: const Column(
                 children: [
@@ -275,8 +270,8 @@ class _PortfolioPageState extends State<PortfolioPage> {
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
+              backgroundColor: context.brandColor,
+              foregroundColor: context.onBrand,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -579,29 +574,29 @@ class _PortfolioPageState extends State<PortfolioPage> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Text(
+              Text(
                 'Komposisi Aset',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               const Spacer(),
               Text(
                 isSnapshot ? 'Berdasarkan nilai pasar' : 'Berdasarkan modal',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
-                  color: AppColors.textMuted,
+                  color: context.textMuted,
                 ),
               ),
             ],
@@ -645,10 +640,10 @@ class _PortfolioPageState extends State<PortfolioPage> {
                     const SizedBox(width: 5),
                     Text(
                       '${item.pos.code} ${hidden ? '••%' : (_formatPercent(item.value, total) ?? '0%')}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ],
@@ -705,16 +700,10 @@ class _PortfolioPageState extends State<PortfolioPage> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.025),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
+        boxShadow: context.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -725,7 +714,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
                 decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.12),
+                  color: accentColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: accentColor.withValues(alpha: 0.25)),
                 ),
@@ -745,10 +734,10 @@ class _PortfolioPageState extends State<PortfolioPage> {
                   children: [
                     Text(
                       position.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -757,10 +746,10 @@ class _PortfolioPageState extends State<PortfolioPage> {
                       const SizedBox(height: 3),
                       Text(
                         'Porsi ${hidden ? '••%' : weightLabel}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textMuted,
+                          color: context.textMuted,
                         ),
                       ),
                     ],
@@ -773,9 +762,9 @@ class _PortfolioPageState extends State<PortfolioPage> {
                 children: [
                   Text(
                     topLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10.5,
-                      color: AppColors.textMuted,
+                      color: context.textMuted,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -786,8 +775,8 @@ class _PortfolioPageState extends State<PortfolioPage> {
                       fontSize: 13.5,
                       fontWeight: FontWeight.w800,
                       color: isSnapshot && position.marketValue == null
-                          ? AppColors.textMuted
-                          : AppColors.textPrimary,
+                          ? context.textMuted
+                          : context.textPrimary,
                     ),
                   ),
                 ],
@@ -798,9 +787,9 @@ class _PortfolioPageState extends State<PortfolioPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: context.bg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.borderSubtle),
+              border: Border.all(color: context.borderSubtleColor),
             ),
             child: Column(
               children: [
@@ -810,7 +799,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
                       ? '••••••'
                       : _formatLosslessDecimal(position.quantity),
                 ),
-                const Divider(height: 12, color: AppColors.borderSubtle),
+                Divider(height: 12, color: context.borderSubtleColor),
                 _PositionMetricRow(
                   label: 'Harga modal rata-rata',
                   value: hidden
@@ -818,7 +807,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
                       : _formatLosslessRupiah(position.average),
                 ),
                 if (isSnapshot) ...[
-                  const Divider(height: 12, color: AppColors.borderSubtle),
+                  Divider(height: 12, color: context.borderSubtleColor),
                   _PositionMetricRow(
                     label: 'Harga pasar',
                     value: hidden
@@ -828,7 +817,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
                               : 'Harga belum tersedia'),
                     muted: position.marketPrice == null,
                   ),
-                  const Divider(height: 12, color: AppColors.borderSubtle),
+                  Divider(height: 12, color: context.borderSubtleColor),
                   _PositionMetricRow(
                     label: 'Laba/rugi belum terealisasi',
                     value: hidden
@@ -841,8 +830,10 @@ class _PortfolioPageState extends State<PortfolioPage> {
                                       ))
                               : 'Harga belum tersedia'),
                     valueColor: position.unrealizedPl == null
-                        ? AppColors.textMuted
-                        : (isPlPositive ? AppColors.income : AppColors.expense),
+                        ? context.textMuted
+                        : (isPlPositive
+                              ? context.incomeColor
+                              : context.expenseColor),
                     bold: position.unrealizedPl != null,
                   ),
                 ],
@@ -860,18 +851,18 @@ class _PortfolioPageState extends State<PortfolioPage> {
     final hidden = AppStateScope.of(context).isBalanceHidden;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: AppColors.textPrimary,
-        title: const Text(
+        foregroundColor: context.textPrimary,
+        title: Text(
           'Portofolio Investasi',
           style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 18,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
           ),
         ),
         actions: [
@@ -885,8 +876,8 @@ class _PortfolioPageState extends State<PortfolioPage> {
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                foregroundColor: AppColors.primary,
+                backgroundColor: context.brandSoftBg,
+                foregroundColor: context.brandColor,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 8,
@@ -909,14 +900,14 @@ class _PortfolioPageState extends State<PortfolioPage> {
                     Icon(
                       Icons.account_balance_wallet_rounded,
                       size: 48,
-                      color: AppColors.textMuted.withValues(alpha: 0.5),
+                      color: context.textMuted.withValues(alpha: 0.5),
                     ),
                     const SizedBox(height: 12),
-                    const Text(
+                    Text(
                       'Masuk dan siapkan data akun untuk melihat portofolio.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                         fontSize: 14,
                       ),
                     ),
@@ -944,7 +935,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
                 }
 
                 return RefreshIndicator(
-                  color: AppColors.primary,
+                  color: context.brandColor,
                   onRefresh: () async {
                     if (accounts.isNotEmpty) {
                       await controller.select(
@@ -959,406 +950,409 @@ class _PortfolioPageState extends State<PortfolioPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                      if (accounts.isEmpty)
-                        _buildEmptyPortfolio(noAccounts: true)
-                      else ...[
-                        // 1. Account & Mode Selector Card (always visible at top)
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: AppColors.border),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.02),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              DropdownButtonFormField<String>(
-                                key: ValueKey(
-                                  '${controller.accountId}:${accounts.map((a) => a.id).join(',')}',
-                                ),
-                                initialValue:
-                                    accounts.any(
-                                      (a) => a.id == controller.accountId,
-                                    )
-                                    ? controller.accountId
-                                    : null,
-                                decoration: InputDecoration(
-                                  labelText: 'Akun investasi',
-                                  isDense: true,
-                                  prefixIcon: const Icon(
-                                    Icons.account_balance_rounded,
-                                    color: AppColors.primary,
-                                    size: 20,
+                        if (accounts.isEmpty)
+                          _buildEmptyPortfolio(noAccounts: true)
+                        else ...[
+                          // 1. Account & Mode Selector Card (always visible at top)
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: context.surface,
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(color: context.borderColor),
+                              boxShadow: context.softCardShadow,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                DropdownButtonFormField<String>(
+                                  key: ValueKey(
+                                    '${controller.accountId}:${accounts.map((a) => a.id).join(',')}',
                                   ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 10,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
-                                      color: AppColors.border,
+                                  initialValue:
+                                      accounts.any(
+                                        (a) => a.id == controller.accountId,
+                                      )
+                                      ? controller.accountId
+                                      : null,
+                                  dropdownColor: context.surface,
+                                  decoration: InputDecoration(
+                                    labelText: 'Akun investasi',
+                                    isDense: true,
+                                    prefixIcon: Icon(
+                                      Icons.account_balance_rounded,
+                                      color: context.brandColor,
+                                      size: 20,
                                     ),
-                                  ),
-                                ),
-                                isExpanded: true,
-                                items: accounts
-                                    .map(
-                                      (a) => DropdownMenuItem(
-                                        value: a.id,
-                                        child: Text(
-                                          a.parentName != null
-                                              ? '${a.parentName} › ${a.name}'
-                                              : a.name,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                      ),
-                                    )
-                                    .toList(),
-                                onChanged: (id) => unawaited(
-                                  controller.select(id, controller.date),
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  ActionChip(
-                                    avatar: Icon(
-                                      Icons.pie_chart_outline_rounded,
-                                      size: 16,
-                                      color: !isSnapshot
-                                          ? AppColors.primary
-                                          : AppColors.textSecondary,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 10,
                                     ),
-                                    label: Text(
-                                      'Saat ini',
-                                      style: TextStyle(
-                                        fontWeight: !isSnapshot
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                        color: !isSnapshot
-                                            ? AppColors.primary
-                                            : AppColors.textPrimary,
-                                      ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
-                                    backgroundColor: !isSnapshot
-                                        ? AppColors.accentLight
-                                        : AppColors.surfaceVariant,
-                                    side: BorderSide(
-                                      color: !isSnapshot
-                                          ? AppColors.primary.withValues(
-                                              alpha: 0.3,
-                                            )
-                                          : Colors.transparent,
-                                    ),
-                                    onPressed: () => unawaited(
-                                      controller.select(
-                                        controller.accountId,
-                                        null,
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide(
+                                        color: context.borderColor,
                                       ),
                                     ),
                                   ),
-                                  ActionChip(
-                                    avatar: Icon(
-                                      Icons.calendar_today_rounded,
-                                      size: 15,
-                                      color: isSnapshot
-                                          ? AppColors.primary
-                                          : AppColors.textSecondary,
-                                    ),
-                                    label: Text(
-                                      !isSnapshot
-                                          ? 'Snapshot'
-                                          : 'Snapshot ${DateFormatter.calendarDate(controller.date)}',
-                                      style: TextStyle(
-                                        fontWeight: isSnapshot
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                        color: isSnapshot
-                                            ? AppColors.primary
-                                            : AppColors.textPrimary,
-                                      ),
-                                    ),
-                                    backgroundColor: isSnapshot
-                                        ? AppColors.accentLight
-                                        : AppColors.surfaceVariant,
-                                    side: BorderSide(
-                                      color: isSnapshot
-                                          ? AppColors.primary.withValues(
-                                              alpha: 0.3,
-                                            )
-                                          : Colors.transparent,
-                                    ),
-                                    onPressed: () => _chooseDate(controller),
-                                  ),
-                                  ActionChip(
-                                    avatar: const Icon(
-                                      Icons.refresh_rounded,
-                                      size: 16,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                    label: const Text('Muat ulang'),
-                                    backgroundColor: AppColors.surfaceVariant,
-                                    onPressed: controller.loading
-                                        ? null
-                                        : () => unawaited(
-                                            controller.select(
-                                              controller.accountId,
-                                              controller.date,
+                                  isExpanded: true,
+                                  items: accounts
+                                      .map(
+                                        (a) => DropdownMenuItem(
+                                          value: a.id,
+                                          child: Text(
+                                            a.parentName != null
+                                                ? '${a.parentName} › ${a.name}'
+                                                : a.name,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 14,
+                                              color: context.textPrimary,
                                             ),
                                           ),
+                                        ),
+                                      )
+                                      .toList(),
+                                  onChanged: (id) => unawaited(
+                                    controller.select(id, controller.date),
                                   ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                isSnapshot
-                                    ? 'Menampilkan estimasi nilai pasar & potensi untung/rugi pada ${DateFormatter.calendarDate(controller.date)}.'
-                                    : 'Menampilkan daftar aset aktif yang dipegang & total modal rata-rata akun ini.',
-                                style: const TextStyle(
-                                  fontSize: 11.5,
-                                  color: AppColors.textSecondary,
-                                  height: 1.35,
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-
-                        // 2. Hero Summary Card
-                        _buildHeroSummary(
-                          account: selectedAccount,
-                          read: read,
-                          snapshotDate: controller.date,
-                          hidden: hidden,
-                        ),
-                        const SizedBox(height: 12),
-
-                        // 3. Quick Action Shortcuts to Investment Lifecycle
-                        _buildQuickActions(),
-                        const SizedBox(height: 14),
-
-                        // 4. Portfolio Composition Bar
-                        if (positions.isNotEmpty) ...[
-                          _buildAllocationCard(
-                            positions,
-                            isSnapshot: isSnapshot,
-                            hidden: hidden,
-                          ),
-                          const SizedBox(height: 16),
-                        ],
-
-                        // 5. Section Header: Posisi Investasi
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.donut_small_rounded,
-                              size: 18,
-                              color: AppColors.primary,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                !isSnapshot
-                                    ? 'Posisi Aset (${positions.length})'
-                                    : 'Posisi per ${DateFormatter.calendarDate(controller.date)} — Snapshot',
-                                style: const TextStyle(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-
-                        if (controller.loading)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 8),
-                            child: LinearProgressIndicator(
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        if (controller.error != null)
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            margin: const EdgeInsets.only(bottom: 8),
-                            decoration: BoxDecoration(
-                              color: AppColors.expenseLight,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: AppColors.expense.withValues(alpha: 0.2),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.warning_amber_rounded,
-                                  size: 18,
-                                  color: AppColors.expense,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    controller.error!,
-                                    style: const TextStyle(
-                                      color: AppColors.expense,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
+                                const SizedBox(height: 10),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    ActionChip(
+                                      avatar: Icon(
+                                        Icons.pie_chart_outline_rounded,
+                                        size: 16,
+                                        color: !isSnapshot
+                                            ? context.brandColor
+                                            : context.textSecondary,
+                                      ),
+                                      label: Text(
+                                        'Saat ini',
+                                        style: TextStyle(
+                                          fontWeight: !isSnapshot
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
+                                          color: !isSnapshot
+                                              ? context.brandColor
+                                              : context.textPrimary,
+                                        ),
+                                      ),
+                                      backgroundColor: !isSnapshot
+                                          ? context.brandSoftBg
+                                          : context.surfaceVariant,
+                                      side: BorderSide(
+                                        color: !isSnapshot
+                                            ? context.brandColor.withValues(
+                                                alpha: 0.3,
+                                              )
+                                            : Colors.transparent,
+                                      ),
+                                      onPressed: () => unawaited(
+                                        controller.select(
+                                          controller.accountId,
+                                          null,
+                                        ),
+                                      ),
                                     ),
+                                    ActionChip(
+                                      avatar: Icon(
+                                        Icons.calendar_today_rounded,
+                                        size: 15,
+                                        color: isSnapshot
+                                            ? context.brandColor
+                                            : context.textSecondary,
+                                      ),
+                                      label: Text(
+                                        !isSnapshot
+                                            ? 'Snapshot'
+                                            : 'Snapshot ${DateFormatter.calendarDate(controller.date)}',
+                                        style: TextStyle(
+                                          fontWeight: isSnapshot
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
+                                          color: isSnapshot
+                                              ? context.brandColor
+                                              : context.textPrimary,
+                                        ),
+                                      ),
+                                      backgroundColor: isSnapshot
+                                          ? context.brandSoftBg
+                                          : context.surfaceVariant,
+                                      side: BorderSide(
+                                        color: isSnapshot
+                                            ? context.brandColor.withValues(
+                                                alpha: 0.3,
+                                              )
+                                            : Colors.transparent,
+                                      ),
+                                      onPressed: () => _chooseDate(controller),
+                                    ),
+                                    ActionChip(
+                                      avatar: Icon(
+                                        Icons.refresh_rounded,
+                                        size: 16,
+                                        color: context.textSecondary,
+                                      ),
+                                      label: Text(
+                                        'Muat ulang',
+                                        style: TextStyle(
+                                          color: context.textPrimary,
+                                        ),
+                                      ),
+                                      backgroundColor: context.surfaceVariant,
+                                      onPressed: controller.loading
+                                          ? null
+                                          : () => unawaited(
+                                              controller.select(
+                                                controller.accountId,
+                                                controller.date,
+                                              ),
+                                            ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  isSnapshot
+                                      ? 'Menampilkan estimasi nilai pasar & potensi untung/rugi pada ${DateFormatter.calendarDate(controller.date)}.'
+                                      : 'Menampilkan daftar aset aktif yang dipegang & total modal rata-rata akun ini.',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: context.textSecondary,
+                                    height: 1.35,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Text(
-                            read == null
-                                ? 'Data server • Hanya baca'
-                                : controller.stale
-                                ? 'Cache belum diverifikasi • Bukan real-time'
-                                : 'Data server • Bukan real-time',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: read != null && controller.stale
-                                  ? AppColors.warning
-                                  : AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
+                          const SizedBox(height: 12),
 
-                        if (read != null) ...[
-                          if (positions.isEmpty) _buildEmptyPortfolio(),
-                          for (var i = 0; i < positions.length; i++)
-                            _buildPositionCard(
-                              position: positions[i],
-                              accentColor:
-                                  _allocationPalette[i %
-                                      _allocationPalette.length],
-                              totalAccountValue: totalAccountVal,
+                          // 2. Hero Summary Card
+                          _buildHeroSummary(
+                            account: selectedAccount,
+                            read: read,
+                            snapshotDate: controller.date,
+                            hidden: hidden,
+                          ),
+                          const SizedBox(height: 12),
+
+                          // 3. Quick Action Shortcuts to Investment Lifecycle
+                          _buildQuickActions(),
+                          const SizedBox(height: 14),
+
+                          // 4. Portfolio Composition Bar
+                          if (positions.isNotEmpty) ...[
+                            _buildAllocationCard(
+                              positions,
                               isSnapshot: isSnapshot,
                               hidden: hidden,
                             ),
-                        ] else if (!controller.loading)
-                          Container(
-                            padding: const EdgeInsets.all(24),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: const Center(
-                              child: Text(
-                                'Belum ada cache portofolio untuk pilihan ini.',
-                                style: TextStyle(
-                                  color: AppColors.textMuted,
-                                  fontSize: 13,
-                                ),
+                            const SizedBox(height: 16),
+                          ],
+
+                          // 5. Section Header: Posisi Investasi
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.donut_small_rounded,
+                                size: 18,
+                                color: context.brandColor,
                               ),
-                            ),
-                          ),
-                      ],
-                      const SizedBox(height: 12),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: ExpansionTile(
-                          key: const ValueKey('portfolio-data-help'),
-                          tilePadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 2,
-                          ),
-                          childrenPadding: const EdgeInsets.fromLTRB(
-                            14,
-                            0,
-                            14,
-                            14,
-                          ),
-                          shape: const Border(),
-                          collapsedShape: const Border(),
-                          leading: const Icon(
-                            Icons.info_outline_rounded,
-                            color: AppColors.primary,
-                            size: 20,
-                          ),
-                          title: const Text(
-                            'Tentang data portofolio',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          children: [
-                            const Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                'Hanya baca • Data server, bukan ledger lokal tersinkron lengkap. '
-                                'Harga bukan real-time. Snapshot menggunakan batas hari UTC.',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  height: 1.5,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                            if (read != null) ...[
-                              const SizedBox(height: 8),
-                              Align(
-                                alignment: Alignment.centerLeft,
+                              const SizedBox(width: 8),
+                              Expanded(
                                 child: Text(
-                                  'Cache diambil: ${DateFormatter.formatFull(read.fetchedAt, timeZone: AppStateScope.of(context).timeZone)}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  controller.stale
-                                      ? 'Data cache usang / belum diverifikasi ulang.'
-                                      : 'Terakhir berhasil dimuat dari server; bukan harga real-time.',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textSecondary,
+                                  !isSnapshot
+                                      ? 'Posisi Aset (${positions.length})'
+                                      : 'Posisi per ${DateFormatter.calendarDate(controller.date)} — Snapshot',
+                                  style: TextStyle(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: context.textPrimary,
                                   ),
                                 ),
                               ),
                             ],
-                          ],
+                          ),
+                          const SizedBox(height: 6),
+
+                          if (controller.loading)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: LinearProgressIndicator(
+                                color: context.brandColor,
+                              ),
+                            ),
+                          if (controller.error != null)
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              margin: const EdgeInsets.only(bottom: 8),
+                              decoration: BoxDecoration(
+                                color: context.expenseBg,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: context.expenseColor.withValues(
+                                    alpha: 0.25,
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.warning_amber_rounded,
+                                    size: 18,
+                                    color: context.expenseColor,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      controller.error!,
+                                      style: TextStyle(
+                                        color: context.expenseColor,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Text(
+                              read == null
+                                  ? 'Data server • Hanya baca'
+                                  : controller.stale
+                                  ? 'Cache belum diverifikasi • Bukan real-time'
+                                  : 'Data server • Bukan real-time',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: read != null && controller.stale
+                                    ? context.warningColor
+                                    : context.textSecondary,
+                              ),
+                            ),
+                          ),
+
+                          if (read != null) ...[
+                            if (positions.isEmpty) _buildEmptyPortfolio(),
+                            for (var i = 0; i < positions.length; i++)
+                              _buildPositionCard(
+                                position: positions[i],
+                                accentColor:
+                                    _allocationPalette[i %
+                                        _allocationPalette.length],
+                                totalAccountValue: totalAccountVal,
+                                isSnapshot: isSnapshot,
+                                hidden: hidden,
+                              ),
+                          ] else if (!controller.loading)
+                            Container(
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color: context.surface,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: context.borderColor),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'Belum ada cache portofolio untuk pilihan ini.',
+                                  style: TextStyle(
+                                    color: context.textMuted,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                        const SizedBox(height: 12),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: context.surface,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: context.borderColor),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: ExpansionTile(
+                            key: const ValueKey('portfolio-data-help'),
+                            tilePadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 2,
+                            ),
+                            childrenPadding: const EdgeInsets.fromLTRB(
+                              14,
+                              0,
+                              14,
+                              14,
+                            ),
+                            shape: const Border(),
+                            collapsedShape: const Border(),
+                            leading: Icon(
+                              Icons.info_outline_rounded,
+                              color: context.brandColor,
+                              size: 20,
+                            ),
+                            title: Text(
+                              'Tentang data portofolio',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: context.textPrimary,
+                              ),
+                            ),
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  'Hanya baca • Data server, bukan ledger lokal tersinkron lengkap. '
+                                  'Harga bukan real-time. Snapshot menggunakan batas hari UTC.',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    height: 1.5,
+                                    color: context.textSecondary,
+                                  ),
+                                ),
+                              ),
+                              if (read != null) ...[
+                                const SizedBox(height: 8),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    'Cache diambil: ${DateFormatter.formatFull(read.fetchedAt, timeZone: AppStateScope.of(context).timeZone)}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: context.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    controller.stale
+                                        ? 'Data cache usang / belum diverifikasi ulang.'
+                                        : 'Terakhir berhasil dimuat dari server; bukan harga real-time.',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: context.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              );
+                );
               },
             ),
     );
@@ -1444,10 +1438,10 @@ class _QuickActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: context.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: context.borderColor),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1459,29 +1453,29 @@ class _QuickActionTile extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: AppColors.accentLight,
+                  color: context.brandSoftBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, size: 18, color: AppColors.primary),
+                child: Icon(icon, size: 18, color: context.brandColor),
               ),
               const SizedBox(height: 6),
               Text(
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               Text(
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10.5,
-                  color: AppColors.textMuted,
+                  color: context.textMuted,
                 ),
               ),
             ],
@@ -1513,9 +1507,9 @@ class _PositionMetricRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
-            color: AppColors.textSecondary,
+            color: context.textSecondary,
           ),
         ),
         const SizedBox(width: 8),
@@ -1530,7 +1524,7 @@ class _PositionMetricRow extends StatelessWidget {
               fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
               color:
                   valueColor ??
-                  (muted ? AppColors.textMuted : AppColors.textPrimary),
+                  (muted ? context.textMuted : context.textPrimary),
             ),
           ),
         ),
@@ -1553,14 +1547,14 @@ class _SetupStepRow extends StatelessWidget {
           width: 22,
           height: 22,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: AppColors.primary,
+          decoration: BoxDecoration(
+            color: context.brandColor,
             shape: BoxShape.circle,
           ),
           child: Text(
             step,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: context.onBrand,
               fontSize: 11,
               fontWeight: FontWeight.w700,
             ),
@@ -1570,9 +1564,9 @@ class _SetupStepRow extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
               fontWeight: FontWeight.w500,
             ),
           ),

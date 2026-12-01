@@ -2,9 +2,12 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_hero_card.dart';
 import '../models/net_worth_assessment.dart';
 
 /// Owner-scoped read assessment, never a replacement for unsynced local balances.
@@ -140,10 +143,10 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
         : CurrencyFormatter.formatCurrency(data!.amounts[key]);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         title: const Text(
-          'Penilaian kekayaan pribadi',
+          'Valuasi Kekayaan Pribadi',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: [
@@ -161,57 +164,14 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Top Info Banner
+            // Date Selector & Action Controls Bar
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceVariant.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: const Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    size: 16,
-                    color: AppColors.textMuted,
-                  ),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Data server milik Anda saja (bukan total household). Perubahan lokal yang belum tersinkron belum masuk.',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textMuted,
-                        height: 1.35,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Date Selector & Action Controls Card
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
+              padding: const EdgeInsets.all(10),
+              decoration: context.cardDecoration(radius: 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -222,13 +182,12 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
-                              vertical: 12,
+                              vertical: 11,
                             ),
-                            backgroundColor: AppColors.surfaceVariant
-                                .withValues(alpha: 0.5),
-                            side: const BorderSide(color: AppColors.border),
+                            backgroundColor: context.surfaceVariant,
+                            side: BorderSide.none,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(13),
                             ),
                           ),
                           onPressed: _loading
@@ -265,19 +224,19 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                                     }
                                   }
                                 },
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.calendar_today_rounded,
-                            size: 15,
-                            color: AppColors.primary,
+                            size: 14,
+                            color: context.brandColor,
                           ),
                           label: Text(
                             _date == null
                                 ? 'Tanggal acuan: terbaru'
-                                : 'Tanggal acuan: ${DateFormatter.formatShort(_date!)}',
-                            style: const TextStyle(
+                                : 'Acuan: ${DateFormatter.formatShort(_date!)}',
+                            style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 12.5,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -288,21 +247,22 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
+                            horizontal: 14,
+                            vertical: 11,
                           ),
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: context.brandColor,
+                          foregroundColor: context.onBrand,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(13),
                           ),
                         ),
                         onPressed: _loading ? null : _load,
-                        icon: const Icon(Icons.refresh_rounded, size: 16),
+                        icon: const Icon(Icons.refresh_rounded, size: 15),
                         label: const Text(
                           'Muat penilaian',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            fontSize: 13,
+                            fontSize: 12.5,
                           ),
                         ),
                       ),
@@ -310,7 +270,7 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                   ),
                   if (_date != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.only(top: 6),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: TextButton.icon(
@@ -345,6 +305,33 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                 ],
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Icon(
+                      Icons.info_outline_rounded,
+                      size: 13.5,
+                      color: context.textMuted,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Data server milik Anda saja (bukan total household). Perubahan lokal yang belum tersinkron belum masuk.',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: context.textMuted,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
             if (_loading)
               const Padding(
@@ -357,25 +344,25 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                 margin: const EdgeInsets.only(top: 14),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.expenseLight,
+                  color: context.expenseBg,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: AppColors.expense.withValues(alpha: 0.3),
+                    color: context.expenseColor.withValues(alpha: 0.35),
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.error_outline_rounded,
-                      color: AppColors.expense,
+                      color: context.expenseColor,
                       size: 18,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         _error!,
-                        style: const TextStyle(
-                          color: AppColors.expense,
+                        style: TextStyle(
+                          color: context.expenseColor,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
                         ),
@@ -391,34 +378,36 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                   margin: const EdgeInsets.only(top: 14),
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.surface,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.border),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.02),
-                        blurRadius: 10,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    border: Border.all(color: context.borderColor),
+                    boxShadow: context.isDark
+                        ? const []
+                        : [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.02),
+                              blurRadius: 10,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Icon(
                             Icons.history_toggle_off_rounded,
                             size: 22,
-                            color: AppColors.warning,
+                            color: context.warningColor,
                           ),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Text(
                             'Riwayat Belum Tersedia',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 15,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
                             ),
                           ),
                         ],
@@ -426,17 +415,17 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                       const SizedBox(height: 8),
                       Text(
                         'Waktu respons: ${DateFormatter.timestamp(data.observedAt, timeZone: AppStateScope.of(context).timeZone)} (bukan bukti historis)',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textMuted,
+                          color: context.textMuted,
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Histori belum tersedia untuk tanggal ini karena data saldo historis belum tercatat.',
                         style: TextStyle(
                           fontSize: 12.5,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                           height: 1.4,
                         ),
                       ),
@@ -501,206 +490,248 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
         ? _calculateRatio(posLiab, combined)
         : 0.0;
 
-    return Container(
-      margin: const EdgeInsets.only(top: 14),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            AppColors.primaryGradientStart,
-            AppColors.primaryGradientEnd,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.2),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.account_balance_rounded,
-                    size: 16,
-                    color: Colors.white70,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    data.complete
-                        ? 'Net Worth Tercatat'
-                        : 'Subtotal Teridentifikasi',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
-                      color: Colors.white70,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                decoration: BoxDecoration(
-                  color: data.complete
-                      ? AppColors.accent.withValues(alpha: 0.25)
-                      : AppColors.gold.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  data.complete ? 'Lengkap' : 'Parsial',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: data.complete
-                        ? AppColors.accentLight
-                        : const Color(0xFFFEF08A),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              data.complete
-                  ? 'Net worth tercatat: ${money('net_worth')}'
-                  : 'Subtotal diketahui: ${money('known_net_worth')}',
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-                letterSpacing: -0.3,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
+    final heroAmountText = data.complete
+        ? money('net_worth')
+        : money('known_net_worth');
 
-          // Visual Split Ratio Bar: Aset vs Kewajiban
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: AppColors.accent,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    Flexible(
-                      child: Text(
-                        'Aset: ${(assetRatio * 100).toStringAsFixed(0)}%',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white70,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF87171),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    Flexible(
-                      child: Text(
-                        'Kewajiban: ${(liabRatio * 100).toStringAsFixed(0)}%',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white70,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: SizedBox(
-              height: 7,
-              child: Row(
-                children: [
-                  if (assetRatio > 0)
-                    Expanded(
-                      flex: (assetRatio * 1000).toInt().clamp(1, 1000),
-                      child: Container(color: AppColors.accent),
-                    ),
-                  if (liabRatio > 0)
-                    Expanded(
-                      flex: (liabRatio * 1000).toInt().clamp(1, 1000),
-                      child: Container(color: const Color(0xFFF87171)),
-                    ),
-                ],
-              ),
-            ),
-          ),
-
-          if (data.amounts['obligation_liabilities'] != null ||
-              data.amounts['receivables_value'] != null) ...[
-            const Divider(color: Colors.white24, height: 22),
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: AppHeroCard(
+        padding: const EdgeInsets.all(20),
+        borderRadius: 26,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if (data.amounts['obligation_liabilities'] != null)
-                  Expanded(
-                    child: Text(
-                      'Sisa utang: ${money('obligation_liabilities')}',
-                      style: const TextStyle(
-                        fontSize: 12,
+                Row(
+                  children: [
+                    Icon(
+                      Icons.account_balance_rounded,
+                      size: 15,
+                      color: Colors.white.withValues(alpha: 0.78),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      data.complete
+                          ? 'Kekayaan Bersih Tercatat'
+                          : 'Subtotal Teridentifikasi',
+                      style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFFFCA5A5),
+                        fontSize: 12.5,
+                        color: Colors.white.withValues(alpha: 0.8),
                       ),
                     ),
+                  ],
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
                   ),
-                if (data.amounts['receivables_value'] != null)
-                  Expanded(
-                    child: Text(
-                      'Sisa piutang: ${money('receivables_value')}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.accentLight,
-                      ),
+                  decoration: BoxDecoration(
+                    color: data.complete
+                        ? AppColors.accent.withValues(alpha: 0.22)
+                        : AppColors.gold.withValues(alpha: 0.24),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: (data.complete ? AppColors.accent : AppColors.gold)
+                          .withValues(alpha: 0.35),
                     ),
                   ),
+                  child: Text(
+                    data.complete ? 'Lengkap' : 'Parsial',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: data.complete
+                          ? const Color(0xFF6EE7B7)
+                          : const Color(0xFFFEF08A),
+                    ),
+                  ),
+                ),
               ],
             ),
+            const SizedBox(height: 10),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                heroAmountText,
+                style: AppTextStyles.heroMoney(fontSize: 30),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Visual Split Ratio Bar: Aset vs Kewajiban
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF34D399),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Aset ${(assetRatio * 100).toStringAsFixed(0)}%',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white.withValues(alpha: 0.85),
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFF87171),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Kewajiban ${(liabRatio * 100).toStringAsFixed(0)}%',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white.withValues(alpha: 0.85),
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 7),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(5),
+              child: SizedBox(
+                height: 6,
+                child: Row(
+                  children: [
+                    if (assetRatio > 0)
+                      Expanded(
+                        flex: (assetRatio * 1000).toInt().clamp(1, 1000),
+                        child: Container(color: const Color(0xFF34D399)),
+                      ),
+                    if (liabRatio > 0)
+                      Expanded(
+                        flex: (liabRatio * 1000).toInt().clamp(1, 1000),
+                        child: Container(color: const Color(0xFFF87171)),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+
+            if (data.amounts['obligation_liabilities'] != null ||
+                data.amounts['receivables_value'] != null) ...[
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 11,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.12),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    if (data.amounts['obligation_liabilities'] != null)
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Sisa Utang',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white.withValues(alpha: 0.72),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              money('obligation_liabilities'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.money(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFFFCA5A5),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (data.amounts['obligation_liabilities'] != null &&
+                        data.amounts['receivables_value'] != null)
+                      Container(
+                        width: 1,
+                        height: 28,
+                        margin: const EdgeInsets.symmetric(horizontal: 12),
+                        color: Colors.white.withValues(alpha: 0.14),
+                      ),
+                    if (data.amounts['receivables_value'] != null)
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Sisa Piutang',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white.withValues(alpha: 0.72),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              money('receivables_value'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.money(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF6EE7B7),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -726,7 +757,9 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
         segments.add(
           _AllocationSegment(
             label: 'Kas & Tabungan',
-            color: const Color(0xFF0D9488),
+            color: context.isDark
+                ? const Color(0xFF2DD4BF)
+                : const Color(0xFF0D9488),
             percentage: _calculateRatio(cashCents, totalAssetsCents) * 100,
             formattedAmount: money('cash_balance'),
           ),
@@ -736,7 +769,9 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
         segments.add(
           _AllocationSegment(
             label: 'Kas Investasi',
-            color: const Color(0xFF2563EB),
+            color: context.isDark
+                ? const Color(0xFF60A5FA)
+                : const Color(0xFF2563EB),
             percentage: _calculateRatio(invCashCents, totalAssetsCents) * 100,
             formattedAmount: money('investment_cash_balance'),
           ),
@@ -746,7 +781,7 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
         segments.add(
           _AllocationSegment(
             label: 'Holdings Efek',
-            color: const Color(0xFF7C3AED),
+            color: context.investColor,
             percentage: _calculateRatio(holdingsCents, totalAssetsCents) * 100,
             formattedAmount: money('holdings_value'),
           ),
@@ -756,7 +791,9 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
         segments.add(
           _AllocationSegment(
             label: 'Piutang',
-            color: const Color(0xFFD97706),
+            color: context.isDark
+                ? const Color(0xFFFBBF24)
+                : const Color(0xFFD97706),
             percentage: _calculateRatio(recvCents, totalAssetsCents) * 100,
             formattedAmount: money('receivables_value'),
           ),
@@ -798,27 +835,27 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
             spacing: 8,
             runSpacing: 6,
             children: [
-              const Text(
+              Text(
                 'Rincian Posisi & Alokasi',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                   letterSpacing: -0.2,
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.incomeLight,
+                  color: context.incomeBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   'Aset diketahui: ${money('known_assets')}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.income,
+                    color: context.incomeColor,
                   ),
                 ),
               ),
@@ -828,85 +865,88 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 10,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
+          decoration: context.cardDecoration(radius: 22),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Asset Components with Visual Bars
               _buildComponentBarItem(
                 icon: Icons.account_balance_wallet_rounded,
-                iconColor: const Color(0xFF0D9488),
-                iconBg: const Color(0xFFE6FFFA),
-                label: 'Kas: ${money('cash_balance')}',
+                iconColor: context.isDark
+                    ? const Color(0xFF2DD4BF)
+                    : const Color(0xFF0D9488),
+                iconBg: context.isDark
+                    ? const Color(0xFF2DD4BF).withValues(alpha: 0.15)
+                    : const Color(0xFFE6FFFA),
+                title: 'Kas & Tabungan',
+                amountText: money('cash_balance'),
                 description: 'Saldo kas tunai & rekening bank utama',
                 ratio: _calculateRatio(cashCents, knownAssetsCents),
               ),
-              const SizedBox(height: 10),
+              Divider(height: 22, color: context.dividerColor),
 
               _buildComponentBarItem(
                 icon: Icons.swap_horizontal_circle_rounded,
-                iconColor: const Color(0xFF2563EB),
-                iconBg: const Color(0xFFEFF6FF),
-                label:
-                    'Kas akun investasi: ${money('investment_cash_balance')}',
+                iconColor: context.isDark
+                    ? const Color(0xFF60A5FA)
+                    : const Color(0xFF2563EB),
+                iconBg: context.isDark
+                    ? const Color(0xFF60A5FA).withValues(alpha: 0.15)
+                    : const Color(0xFFEFF6FF),
+                title: 'Kas Akun Investasi',
+                amountText: money('investment_cash_balance'),
                 description: 'Kas mengendap pada rekening sekuritas (RDN)',
                 ratio: _calculateRatio(invCashCents, knownAssetsCents),
               ),
-              const SizedBox(height: 10),
+              Divider(height: 22, color: context.dividerColor),
 
               _buildComponentBarItem(
                 icon: Icons.trending_up_rounded,
-                iconColor: const Color(0xFF7C3AED),
-                iconBg: const Color(0xFFF3E8FF),
-                label: 'Nilai holdings: ${money('holdings_value')}',
+                iconColor: context.investColor,
+                iconBg: context.investBg,
+                title: 'Nilai Holdings',
+                amountText: money('holdings_value'),
                 description: 'Valuasi pasar instrumen efek & investasi',
                 ratio: _calculateRatio(holdingsCents, knownAssetsCents),
               ),
 
               if (data.amounts['receivables_value'] != null) ...[
-                const SizedBox(height: 10),
+                Divider(height: 22, color: context.dividerColor),
                 _buildComponentBarItem(
                   icon: Icons.call_received_rounded,
-                  iconColor: const Color(0xFFD97706),
-                  iconBg: const Color(0xFFFEF3C7),
-                  label: 'Sisa piutang: ${money('receivables_value')}',
+                  iconColor: context.isDark
+                      ? const Color(0xFFFBBF24)
+                      : const Color(0xFFD97706),
+                  iconBg: context.warningBg,
+                  title: 'Sisa Piutang',
+                  amountText: money('receivables_value'),
                   description: 'Hak penerimaan dana dari pihak luar',
                   ratio: _calculateRatio(recvCents, knownAssetsCents),
                 ),
               ],
 
+              const SizedBox(height: 16),
+              Divider(height: 1, color: context.dividerColor),
               const SizedBox(height: 14),
-              const Divider(height: 1),
-              const SizedBox(height: 12),
 
               // Liabilities Components
-              const Text(
+              Text(
                 'Kewajiban & Pengurang Saldo',
                 style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: context.textPrimary,
+                  letterSpacing: -0.1,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
 
               _buildComponentBarItem(
                 icon: Icons.credit_card_off_rounded,
-                iconColor: AppColors.expense,
-                iconBg: AppColors.expenseLight,
-                label:
-                    'Kewajiban saldo negatif: ${money('known_balance_liabilities')}',
+                iconColor: context.expenseColor,
+                iconBg: context.expenseBg,
+                title: 'Saldo Negatif',
+                amountText: money('known_balance_liabilities'),
                 description: 'Cerukan atau saldo negatif pada rekening',
                 ratio: _calculateRatio(
                   liabBalanceCents,
@@ -915,12 +955,17 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
               ),
 
               if (data.amounts['obligation_liabilities'] != null) ...[
-                const SizedBox(height: 10),
+                Divider(height: 22, color: context.dividerColor),
                 _buildComponentBarItem(
                   icon: Icons.money_off_rounded,
-                  iconColor: const Color(0xFFEA580C),
-                  iconBg: const Color(0xFFFFEDD5),
-                  label: 'Sisa utang: ${money('obligation_liabilities')}',
+                  iconColor: context.isDark
+                      ? const Color(0xFFFB923C)
+                      : const Color(0xFFEA580C),
+                  iconBg: context.isDark
+                      ? const Color(0xFFFB923C).withValues(alpha: 0.15)
+                      : const Color(0xFFFFEDD5),
+                  title: 'Sisa Utang',
+                  amountText: money('obligation_liabilities'),
                   description:
                       'Pinjaman & kewajiban cicilan yang masih berjalan',
                   ratio: _calculateRatio(
@@ -931,12 +976,12 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
               ],
 
               if (!data.complete) ...[
-                const SizedBox(height: 10),
-                const Text(
+                const SizedBox(height: 12),
+                Text(
                   'Sebagian posisi belum memiliki harga pasar dan tidak dihitung nol.',
                   style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.textMuted,
+                    color: context.textMuted,
                     height: 1.35,
                   ),
                 ),
@@ -952,88 +997,91 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
     required IconData icon,
     required Color iconColor,
     required Color iconBg,
-    required String label,
+    required String title,
+    required String amountText,
     required String description,
     required double ratio,
   }) {
     final pctText = '${(ratio * 100).toStringAsFixed(1)}%';
 
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceVariant.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, color: iconColor, size: 16),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius: BorderRadius.circular(11),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
+              child: Icon(icon, color: iconColor, size: 19),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: context.textPrimary,
                     ),
-                    Text(
-                      description,
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        color: AppColors.textMuted,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    description,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: context.textMuted,
                     ),
-                  ],
-                ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  amountText,
+                  style: AppTextStyles.money(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: context.textPrimary,
+                  ),
                 ),
-                child: Text(
+                const SizedBox(height: 2),
+                Text(
                   pctText,
                   style: TextStyle(
-                    fontSize: 10.5,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: iconColor,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: LinearProgressIndicator(
-              value: ratio.clamp(0.0, 1.0),
-              minHeight: 5,
-              backgroundColor: AppColors.border.withValues(alpha: 0.8),
-              valueColor: AlwaysStoppedAnimation<Color>(iconColor),
+              ],
             ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: ratio.clamp(0.0, 1.0),
+            minHeight: 4.5,
+            backgroundColor: context.surfaceVariant,
+            valueColor: AlwaysStoppedAnimation<Color>(iconColor),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -1048,27 +1096,27 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'Daftar Kepemilikan (Holdings)',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
-                color: AppColors.textPrimary,
+                color: context.textPrimary,
                 letterSpacing: -0.2,
               ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.surfaceVariant,
+                color: context.surfaceVariant,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 '${data.holdings.length} Instrumen',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                 ),
               ),
             ),
@@ -1100,9 +1148,9 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
-                  side: const BorderSide(color: AppColors.border),
+                  side: BorderSide(color: context.borderColor),
                 ),
-                color: Colors.white,
+                color: context.surface,
                 margin: const EdgeInsets.only(bottom: 8),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -1118,12 +1166,12 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                             width: 34,
                             height: 34,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF3E8FF),
+                              color: context.investBg,
                               borderRadius: BorderRadius.circular(9),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.candlestick_chart_rounded,
-                              color: Color(0xFF7C3AED),
+                              color: context.investColor,
                               size: 18,
                             ),
                           ),
@@ -1136,10 +1184,10 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                                   primaryLabel,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14,
-                                    color: AppColors.textPrimary,
+                                    color: context.textPrimary,
                                   ),
                                 ),
                                 if (secondaryLabel != null)
@@ -1147,9 +1195,9 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                                     secondaryLabel,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11.5,
-                                      color: AppColors.textSecondary,
+                                      color: context.textSecondary,
                                     ),
                                   ),
                               ],
@@ -1164,10 +1212,10 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                                     row.marketValue,
                                   )
                                 : 'Tidak dinilai',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13.5,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
                             ),
                           ),
                         ],
@@ -1178,8 +1226,8 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                         style: TextStyle(
                           fontSize: 11,
                           color: row.stale == true
-                              ? AppColors.expense
-                              : AppColors.textMuted,
+                              ? context.expenseColor
+                              : context.textMuted,
                           fontWeight: row.stale == true
                               ? FontWeight.w600
                               : FontWeight.w400,
@@ -1202,28 +1250,28 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.fact_check_outlined,
                 size: 16,
-                color: AppColors.primary,
+                color: context.brandColor,
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Tanggal penilaian: ${DateFormatter.calendarDate(data.snapshotDate)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: context.textPrimary,
                   ),
                 ),
               ),
@@ -1234,9 +1282,9 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
             data.unavailable
                 ? 'Waktu respons: ${DateFormatter.timestamp(data.observedAt, timeZone: AppStateScope.of(context).timeZone)} (bukan bukti historis)'
                 : 'Waktu observasi: ${DateFormatter.timestamp(data.observedAt, timeZone: AppStateScope.of(context).timeZone)}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11.5,
-              color: AppColors.textSecondary,
+              color: context.textSecondary,
             ),
           ),
           if (!data.unavailable) ...[
@@ -1245,19 +1293,19 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
               data.isHistoricalObservation
                   ? 'Observasi historis pertama yang tersimpan.'
                   : 'Observasi saldo tercatat saat ini.',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: AppColors.textMuted,
+                color: context.textMuted,
               ),
             ),
           ],
           if (!data.complete) ...[
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Observasi ini masih parsial karena sebagian komponen belum tersedia.',
               style: TextStyle(
                 fontSize: 11,
-                color: AppColors.warning,
+                color: context.warningColor,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -1273,12 +1321,14 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                 tilePadding: EdgeInsets.zero,
                 childrenPadding: const EdgeInsets.only(top: 4),
                 dense: true,
-                title: const Text(
+                iconColor: context.textSecondary,
+                collapsedIconColor: context.textSecondary,
+                title: Text(
                   'Detail cakupan penilaian',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                   ),
                 ),
                 children: [
@@ -1289,17 +1339,17 @@ class _NetWorthAssessmentPageState extends State<NetWorthAssessmentPage> {
                       children: [
                         Text(
                           'Komponen belum tersedia: ${data.missingComponents.isEmpty ? 'Tidak ada' : data.missingComponents.map(_formatMissingComponent).join(', ')}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
-                            color: AppColors.textMuted,
+                            color: context.textMuted,
                           ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           'Akun dikecualikan: ${data.excludedAccountCount}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
-                            color: AppColors.textMuted,
+                            color: context.textMuted,
                           ),
                         ),
                       ],
@@ -1354,8 +1404,8 @@ class _DonutAllocationWidgetState extends State<_DonutAllocationWidget> {
       sections.add(
         PieChartSectionData(
           value: 100,
-          color: AppColors.border,
-          radius: 30,
+          color: context.borderColor,
+          radius: 24,
           showTitle: false,
         ),
       );
@@ -1367,7 +1417,7 @@ class _DonutAllocationWidgetState extends State<_DonutAllocationWidget> {
           PieChartSectionData(
             value: seg.percentage.clamp(0.01, 100.0),
             color: seg.color,
-            radius: isTouched ? 38 : 30,
+            radius: isTouched ? 30 : 24,
             showTitle: false,
           ),
         );
@@ -1382,42 +1432,31 @@ class _DonutAllocationWidgetState extends State<_DonutAllocationWidget> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Alokasi Komposisi Aset',
           style: TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w800,
+            color: context.textPrimary,
             letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 10),
         Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 10,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
+          padding: const EdgeInsets.all(18),
+          decoration: context.cardDecoration(radius: 22),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                height: 180,
+                height: 184,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     PieChart(
                       PieChartData(
                         sections: sections,
-                        centerSpaceRadius: 52,
+                        centerSpaceRadius: 56,
                         sectionsSpace: 3,
                         pieTouchData: PieTouchData(
                           touchCallback: (event, response) {
@@ -1436,7 +1475,7 @@ class _DonutAllocationWidgetState extends State<_DonutAllocationWidget> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 60),
+                      padding: const EdgeInsets.symmetric(horizontal: 64),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -1445,10 +1484,10 @@ class _DonutAllocationWidgetState extends State<_DonutAllocationWidget> {
                             textAlign: TextAlign.center,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textMuted,
+                              color: context.textMuted,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -1459,28 +1498,47 @@ class _DonutAllocationWidgetState extends State<_DonutAllocationWidget> {
                             textAlign: TextAlign.center,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 13,
+                            style: AppTextStyles.money(
+                              fontSize: 15,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
                             ),
                           ),
+                          if (activeSegment != null) ...[
+                            const SizedBox(height: 1),
+                            Text(
+                              activeSegment.formattedAmount,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.money(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: context.textSecondary,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               Wrap(
                 spacing: 8,
                 runSpacing: 6,
                 alignment: WrapAlignment.center,
                 children: [
                   for (var i = 0; i < widget.segments.length; i++)
-                    _buildLegendPill(
-                      widget.segments[i],
-                      isSelected: i == _touchedIndex,
+                    GestureDetector(
+                      onTap: () => setState(
+                        () => _touchedIndex = _touchedIndex == i ? -1 : i,
+                      ),
+                      child: _buildLegendPill(
+                        widget.segments[i],
+                        isSelected: i == _touchedIndex,
+                      ),
                     ),
                 ],
               ),
@@ -1496,13 +1554,17 @@ class _DonutAllocationWidgetState extends State<_DonutAllocationWidget> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: isSelected
-            ? seg.color.withValues(alpha: 0.15)
-            : AppColors.surfaceVariant.withValues(alpha: 0.6),
+            ? seg.color.withValues(alpha: context.isDark ? 0.22 : 0.15)
+            : context.surfaceVariant.withValues(
+                alpha: context.isDark ? 0.85 : 0.6,
+              ),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: isSelected
               ? seg.color
-              : AppColors.border.withValues(alpha: 0.6),
+              : context.borderColor.withValues(
+                  alpha: context.isDark ? 0.85 : 0.6,
+                ),
         ),
       ),
       child: Row(
@@ -1519,7 +1581,7 @@ class _DonutAllocationWidgetState extends State<_DonutAllocationWidget> {
             style: TextStyle(
               fontSize: 11,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              color: isSelected ? seg.color : AppColors.textSecondary,
+              color: isSelected ? seg.color : context.textSecondary,
             ),
           ),
         ],

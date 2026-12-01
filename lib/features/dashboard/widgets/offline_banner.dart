@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../sync/widgets/sync_status_sheet.dart';
 
 class OfflineBanner extends StatelessWidget {
@@ -47,14 +48,12 @@ class OfflineBanner extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: state.isOfflineMode
-              ? AppColors.warningLight
-              : AppColors.infoLight,
+          color: state.isOfflineMode ? context.warningBg : context.infoBg,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: state.isOfflineMode
-                ? AppColors.warning.withValues(alpha: 0.4)
-                : AppColors.info.withValues(alpha: 0.4),
+                ? context.warningColor.withValues(alpha: 0.4)
+                : context.infoColor.withValues(alpha: 0.4),
           ),
         ),
         child: Row(
@@ -74,7 +73,9 @@ class OfflineBanner extends StatelessWidget {
                 state.isOfflineMode
                     ? Icons.cloud_off_rounded
                     : Icons.sync_problem_rounded,
-                color: state.isOfflineMode ? AppColors.warning : AppColors.info,
+                color: state.isOfflineMode
+                    ? context.warningColor
+                    : context.infoColor,
                 size: 22,
               ),
             const SizedBox(width: 12),
@@ -88,8 +89,12 @@ class OfflineBanner extends StatelessWidget {
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: state.isOfflineMode
-                          ? const Color(0xFF78350F)
-                          : const Color(0xFF0369A1),
+                          ? (context.isDark
+                                ? const Color(0xFFFDE68A)
+                                : const Color(0xFF78350F))
+                          : (context.isDark
+                                ? const Color(0xFFBAE6FD)
+                                : const Color(0xFF0369A1)),
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -98,8 +103,16 @@ class OfflineBanner extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11,
                       color: state.isOfflineMode
-                          ? const Color(0xFF92400E)
-                          : const Color(0xFF075985),
+                          ? (context.isDark
+                                ? const Color(0xFFFEF3C7).withValues(
+                                    alpha: 0.88,
+                                  )
+                                : const Color(0xFF92400E))
+                          : (context.isDark
+                                ? const Color(0xFFE0F2FE).withValues(
+                                    alpha: 0.88,
+                                  )
+                                : const Color(0xFF075985)),
                       height: 1.3,
                     ),
                   ),
@@ -132,7 +145,12 @@ class OfflineBanner extends StatelessWidget {
                                               state.pendingSyncCount == 0
                                           ? AppColors.primary
                                           : AppColors.warning,
-                                      content: Text(state.syncFeedbackMessage),
+                                      content: Text(
+                                        state.syncFeedbackMessage,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                        ),
+                                      ),
                                     ),
                                   );
                                 },

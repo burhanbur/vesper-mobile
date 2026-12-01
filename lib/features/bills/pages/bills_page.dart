@@ -9,6 +9,7 @@ import '../../../core/widgets/app_segmented_control.dart';
 import '../../../core/widgets/currency_amount_input.dart';
 import '../../../core/widgets/nominal_quick_keys.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../goals/data/goals_repository.dart';
 import '../../obligations/data/obligations_repository.dart';
 import '../../obligations/pages/obligations_page.dart';
@@ -130,7 +131,7 @@ class _BillsPageState extends State<BillsPage> {
     bool enabled = bill?['reminder_enabled'] as bool? ?? true,
         isActive = bill?['active'] as bool? ?? true,
         saved = false;
-    List<Widget> buildAdminFeeFields(StateSetter update) => [
+    List<Widget> buildAdminFeeFields(BuildContext ctx, StateSetter update) => [
       const SizedBox(height: 10),
       TextField(
         key: const ValueKey('bill_admin_fee_input'),
@@ -141,11 +142,16 @@ class _BillsPageState extends State<BillsPage> {
           labelText: 'Biaya admin (opsional)',
           hintText: '0 (jika gratis)',
           prefixText: 'Rp ',
-          labelStyle: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 13,
-          ),
+          labelStyle: TextStyle(color: ctx.textSecondary, fontSize: 13),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: ctx.borderColor),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: ctx.brandColor, width: 1.5),
+          ),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 14,
             vertical: 12,
@@ -159,14 +165,14 @@ class _BillsPageState extends State<BillsPage> {
           for (final preset in [2500, 6500])
             ActionChip(
               visualDensity: VisualDensity.compact,
-              backgroundColor: Colors.white,
-              side: const BorderSide(color: AppColors.border),
+              backgroundColor: ctx.surface,
+              side: BorderSide(color: ctx.borderColor),
               label: Text(
                 CurrencyFormatter.formatRupiah(preset),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: ctx.textPrimary,
                 ),
               ),
               onPressed: () {
@@ -187,700 +193,666 @@ class _BillsPageState extends State<BillsPage> {
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (ctx) => StatefulBuilder(
-          builder: (ctx, update) => Material(
-            color: Colors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            clipBehavior: Clip.antiAlias,
-            child: SafeArea(
-              top: false,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(ctx).size.height * 0.85,
-                ),
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    bottom: MediaQuery.of(ctx).viewInsets.bottom,
+          builder: (ctx, update) {
+            InputDecoration fieldDeco({
+              required String labelText,
+              String? hintText,
+              String? helperText,
+              String? prefixText,
+              Widget? prefixIcon,
+              Widget? suffixIcon,
+            }) => InputDecoration(
+              labelText: labelText,
+              hintText: hintText,
+              helperText: helperText,
+              prefixText: prefixText,
+              prefixIcon: prefixIcon,
+              suffixIcon: suffixIcon,
+              labelStyle: TextStyle(color: ctx.textSecondary, fontSize: 13),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: ctx.borderColor),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: ctx.brandColor, width: 1.5),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
+            );
+            return Material(
+              color: ctx.surface,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: SafeArea(
+                top: false,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.of(ctx).size.height * 0.85,
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(
-                        child: Container(
-                          margin: const EdgeInsets.only(top: 12, bottom: 8),
-                          width: 36,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade300,
-                            borderRadius: BorderRadius.circular(2),
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.of(ctx).viewInsets.bottom,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: Container(
+                            margin: const EdgeInsets.only(top: 12, bottom: 8),
+                            width: 36,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: ctx.borderColor,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 12, 12),
-                        child: Row(
-                          children: [
-                            Text(
-                              bill == null ? 'Buat jadwal' : 'Ubah pengingat / arsip',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const Spacer(),
-                            if (bill != null)
-                              IconButton(
-                                tooltip: 'Hapus jadwal',
-                                icon: const Icon(
-                                  Icons.delete_outline_rounded,
-                                  color: AppColors.expense,
-                                  size: 22,
-                                ),
-                                onPressed: () => confirmAndDeleteSchedule(
-                                  bill,
-                                  sheetContext: ctx,
-                                ),
-                              ),
-                            IconButton(
-                              icon: const Icon(Icons.close, size: 20),
-                              onPressed: () => Navigator.pop(ctx),
-                              visualDensity: VisualDensity.compact,
-                            ),
-                          ],
-                        ),
-                      ),
-                      Flexible(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 12, 12),
+                          child: Row(
                             children: [
-                              TextField(
-                                controller: title,
-                                maxLength: 120,
-                                decoration: InputDecoration(
-                                  labelText: 'Judul',
-                                  labelStyle: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 13,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 12,
-                                  ),
+                              Text(
+                                bill == null
+                                    ? 'Buat jadwal'
+                                    : 'Ubah pengingat / arsip',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
+                                  color: ctx.textPrimary,
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              if (bill == null) ...[
-                                DropdownButtonFormField<String>(
-                                  initialValue: debt,
-                                  isExpanded: true,
-                                  decoration: InputDecoration(
-                                    labelText: 'Cicilan pinjaman (opsional)',
-                                    labelStyle: const TextStyle(
-                                      color: AppColors.textSecondary,
-                                      fontSize: 13,
-                                    ),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 12,
-                                    ),
+                              const Spacer(),
+                              if (bill != null)
+                                IconButton(
+                                  tooltip: 'Hapus jadwal',
+                                  icon: Icon(
+                                    Icons.delete_outline_rounded,
+                                    color: ctx.expenseColor,
+                                    size: 22,
                                   ),
-                                  items: [
-                                    const DropdownMenuItem<String>(
-                                      value: null,
-                                      child: Text(
-                                        'Transaksi rutin biasa',
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    for (final d in repo.debts)
-                                      DropdownMenuItem(
-                                        value: d['id'] as String,
-                                        child: Text(
-                                          '${d['counterparty']}',
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                  ],
-                                  onChanged: (v) => update(() {
-                                    debt = v;
-                                    category = null;
-                                    if (v != null) {
-                                      final d = repo.debts.firstWhere((d) => d['id'] == v),
-                                          first = (d['installments'] as List).first;
-                                      frequency = 'INSTALLMENTS';
-                                      type = d['kind'] == 'PAYABLE' ? 'EXPENSE' : 'INCOME';
-                                      amountType = 'FIXED';
-                                      amount.text = CurrencyAmountInput.fromDecimal(
-                                        '${first['principal']}',
-                                      );
-                                      anchor.text = '${first['due_date']}';
-                                    } else {
-                                      frequency = 'MONTHLY';
-                                    }
-                                  }),
+                                  onPressed: () => confirmAndDeleteSchedule(
+                                    bill,
+                                    sheetContext: ctx,
+                                  ),
                                 ),
-                                const SizedBox(height: 10),
-                                if (debt == null) ...[
+                              IconButton(
+                                icon: Icon(
+                                  Icons.close,
+                                  size: 20,
+                                  color: ctx.textSecondary,
+                                ),
+                                onPressed: () => Navigator.pop(ctx),
+                                visualDensity: VisualDensity.compact,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Flexible(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                TextField(
+                                  controller: title,
+                                  maxLength: 120,
+                                  decoration: fieldDeco(labelText: 'Judul'),
+                                ),
+                                const SizedBox(height: 8),
+                                if (bill == null) ...[
                                   DropdownButtonFormField<String>(
-                                    key: ValueKey('type:$type'),
-                                    initialValue: type,
+                                    initialValue: debt,
                                     isExpanded: true,
-                                    decoration: InputDecoration(
-                                      labelText: 'Jenis transaksi',
-                                      labelStyle: const TextStyle(
-                                        color: AppColors.textSecondary,
-                                        fontSize: 13,
-                                      ),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 12,
-                                      ),
-                                    ),
-                                    items: const [
-                                      DropdownMenuItem(
-                                        value: 'EXPENSE',
-                                        child: Text('Pengeluaran'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: 'INCOME',
-                                        child: Text('Pemasukan'),
-                                      ),
-                                    ],
-                                    onChanged: (v) => update(() {
-                                      type = v!;
-                                      category = null;
-                                    }),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  DropdownButtonFormField<String>(
-                                    initialValue: amountType,
-                                    isExpanded: true,
-                                    decoration: InputDecoration(
-                                      labelText: 'Nominal',
-                                      labelStyle: const TextStyle(
-                                        color: AppColors.textSecondary,
-                                        fontSize: 13,
-                                      ),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 12,
-                                      ),
-                                    ),
-                                    items: const [
-                                      DropdownMenuItem(
-                                        value: 'FIXED',
-                                        child: Text('Tetap'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: 'ESTIMATED',
-                                        child: Text(
-                                          'Perkiraan — isi aktual saat bayar',
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
-                                    onChanged: (v) => update(() => amountType = v!),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  TextField(
-                                    controller: amount,
-                                    inputFormatters: const [CurrencyAmountInput()],
-                                    keyboardType: const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                    decoration: InputDecoration(
-                                      labelText: 'Nominal IDR bulat',
-                                      prefixText: 'Rp ',
-                                      labelStyle: const TextStyle(
-                                        color: AppColors.textSecondary,
-                                        fontSize: 13,
-                                      ),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 12,
-                                      ),
-                                    ),
-                                  ),
-                                  NominalQuickKeys(
-                                    controller: amount,
-                                    mode: NominalFormatMode.currencyAmountInput,
-                                    keyPrefix: 'bill_amount',
-                                  ),
-                                  if (type == 'EXPENSE')
-                                    ...buildAdminFeeFields(update),
-                                  const SizedBox(height: 10),
-                                  DropdownButtonFormField<String>(
-                                    key: ValueKey('frequency:$frequency'),
-                                    initialValue: frequency,
-                                    isExpanded: true,
-                                    decoration: InputDecoration(
-                                      labelText: 'Pengulangan',
-                                      labelStyle: const TextStyle(
-                                        color: AppColors.textSecondary,
-                                        fontSize: 13,
-                                      ),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 12,
-                                      ),
+                                    dropdownColor: ctx.surface,
+                                    decoration: fieldDeco(
+                                      labelText: 'Cicilan pinjaman (opsional)',
                                     ),
                                     items: [
-                                      for (final f in [
-                                        'ONCE',
-                                        'WEEKLY',
-                                        'MONTHLY',
-                                        'YEARLY',
-                                      ])
-                                        DropdownMenuItem(
-                                          value: f,
-                                          child: Text(_frequencyLabel(f)),
-                                        ),
-                                    ],
-                                    onChanged: (v) => update(() => frequency = v!),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  TextField(
-                                    controller: anchor,
-                                    readOnly: true,
-                                    onTap: () async {
-                                      final current = DateTime.tryParse(anchor.text) ?? DateTime.now();
-                                      final picked = await showDatePicker(
-                                        context: ctx,
-                                        initialDate: current,
-                                        firstDate: DateTime(2000),
-                                        lastDate: DateTime(2100),
-                                        helpText: 'PILIH TANGGAL AWAL',
-                                      );
-                                      if (picked != null) {
-                                        update(() {
-                                          anchor.text = goalDay(picked);
-                                        });
-                                      }
-                                    },
-                                    decoration: InputDecoration(
-                                      labelText: 'Tanggal mulai',
-                                      helperText: anchor.text.isNotEmpty
-                                          ? DateFormatter.calendarDate(anchor.text)
-                                          : null,
-                                      prefixIcon: const Icon(
-                                        Icons.calendar_today_rounded,
-                                        size: 18,
-                                        color: AppColors.primary,
-                                      ),
-                                      suffixIcon: const Icon(
-                                        Icons.arrow_drop_down_rounded,
-                                        size: 24,
-                                        color: AppColors.textSecondary,
-                                      ),
-                                      labelStyle: const TextStyle(
-                                        color: AppColors.textSecondary,
-                                        fontSize: 13,
-                                      ),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 12,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  TextField(
-                                    controller: end,
-                                    readOnly: true,
-                                    onTap: () async {
-                                      final current = DateTime.tryParse(end.text) ??
-                                          (DateTime.tryParse(anchor.text) ?? DateTime.now());
-                                      final picked = await showDatePicker(
-                                        context: ctx,
-                                        initialDate: current,
-                                        firstDate: DateTime(2000),
-                                        lastDate: DateTime(2100),
-                                        helpText: 'PILIH TANGGAL AKHIR',
-                                      );
-                                      if (picked != null) {
-                                        update(() {
-                                          end.text = goalDay(picked);
-                                        });
-                                      }
-                                    },
-                                    decoration: InputDecoration(
-                                      labelText: 'Tanggal berakhir (opsional)',
-                                      hintText: 'Pilih tanggal selesai',
-                                      helperText: end.text.isNotEmpty
-                                          ? DateFormatter.calendarDate(end.text)
-                                          : null,
-                                      prefixIcon: const Icon(
-                                        Icons.event_rounded,
-                                        size: 18,
-                                        color: AppColors.textSecondary,
-                                      ),
-                                      suffixIcon: end.text.isNotEmpty
-                                          ? IconButton(
-                                              icon: const Icon(
-                                                Icons.clear_rounded,
-                                                size: 18,
-                                                color: AppColors.textSecondary,
-                                              ),
-                                              tooltip: 'Hapus tanggal akhir',
-                                              onPressed: () => update(() => end.clear()),
-                                            )
-                                          : const Icon(
-                                              Icons.arrow_drop_down_rounded,
-                                              size: 24,
-                                              color: AppColors.textSecondary,
-                                            ),
-                                      labelStyle: const TextStyle(
-                                        color: AppColors.textSecondary,
-                                        fontSize: 13,
-                                      ),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 12,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                ] else
-                                  const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 8),
-                                    child: Text(
-                                      'Tanggal dan pokok disalin dari cicilan pinjaman aktif. Catat pembayaran di Utang & Piutang, lalu tautkan buktinya; tidak dibuat pengeluaran baru.',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.textSecondary,
-                                      ),
-                                    ),
-                                  ),
-                                DropdownButtonFormField<String>(
-                                  initialValue: account,
-                                  isExpanded: true,
-                                  decoration: InputDecoration(
-                                    labelText: 'Akun kas IDR milik saya',
-                                    labelStyle: const TextStyle(
-                                      color: AppColors.textSecondary,
-                                      fontSize: 13,
-                                    ),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 12,
-                                    ),
-                                  ),
-                                  items: [
-                                    for (final a in repo.accounts)
-                                      DropdownMenuItem(
-                                        value: a['id'] as String,
+                                      const DropdownMenuItem<String>(
+                                        value: null,
                                         child: Text(
-                                          state.accountDisplayNameById(
-                                            a['id'] as String,
-                                            fallback: '${a['name']}',
-                                          ),
+                                          'Transaksi rutin biasa',
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
-                                  ],
-                                  onChanged: (v) => update(() => account = v),
-                                ),
-                                if (debt == null) ...[
-                                  const SizedBox(height: 10),
-                                  DropdownButtonFormField<String>(
-                                    key: ValueKey('category:$type:$category'),
-                                    initialValue: category,
-                                    isExpanded: true,
-                                    decoration: InputDecoration(
-                                      labelText: 'Kategori',
-                                      labelStyle: const TextStyle(
-                                        color: AppColors.textSecondary,
-                                        fontSize: 13,
-                                      ),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 12,
-                                      ),
-                                    ),
-                                    items: [
-                                      for (final c in repo.categories(type))
+                                      for (final d in repo.debts)
                                         DropdownMenuItem(
-                                          value: c['id'] as String,
+                                          value: d['id'] as String,
                                           child: Text(
-                                            '${c['name']}',
+                                            '${d['counterparty']}',
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
                                     ],
-                                    onChanged: (v) => update(() => category = v),
+                                    onChanged: (v) => update(() {
+                                      debt = v;
+                                      category = null;
+                                      if (v != null) {
+                                        final d = repo.debts.firstWhere(
+                                              (d) => d['id'] == v,
+                                            ),
+                                            first =
+                                                (d['installments'] as List).first;
+                                        frequency = 'INSTALLMENTS';
+                                        type = d['kind'] == 'PAYABLE'
+                                            ? 'EXPENSE'
+                                            : 'INCOME';
+                                        amountType = 'FIXED';
+                                        amount.text =
+                                            CurrencyAmountInput.fromDecimal(
+                                              '${first['principal']}',
+                                            );
+                                        anchor.text = '${first['due_date']}';
+                                      } else {
+                                        frequency = 'MONTHLY';
+                                      }
+                                    }),
                                   ),
-                                ],
-                                const SizedBox(height: 10),
-                                DropdownButtonFormField<int>(
-                                  initialValue: offset,
-                                  isExpanded: true,
-                                  decoration: InputDecoration(
-                                    labelText: 'Zona waktu tetap (tanpa DST)',
-                                    labelStyle: const TextStyle(
-                                      color: AppColors.textSecondary,
-                                      fontSize: 13,
-                                    ),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 12,
-                                    ),
-                                  ),
-                                  items: const [
-                                    DropdownMenuItem(value: 0, child: Text('GMT+00:00')),
-                                    DropdownMenuItem(value: 420, child: Text('WIB')),
-                                    DropdownMenuItem(value: 480, child: Text('WITA')),
-                                    DropdownMenuItem(value: 540, child: Text('WIT')),
-                                  ],
-                                  onChanged: (v) => update(() => offset = v!),
-                                ),
-                              ] else ...[
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 8),
-                                  child: Text(
-                                    'Syarat finansial/tanggal tidak berubah. Untuk perubahan nominal, akun atau pengulangan, arsipkan seri ini dan buat seri baru. Riwayat lama tetap disimpan.',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ),
-                                if (type == 'EXPENSE' && debt == null)
-                                  ...buildAdminFeeFields(update),
-                              ],
-                              const SizedBox(height: 6),
-                              SwitchListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: const Text(
-                                  'Jadwal aktif',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                value: isActive,
-                                onChanged: (v) => update(() => isActive = v),
-                              ),
-                              SwitchListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: const Text(
-                                  'Pengingat dalam aplikasi',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                value: enabled,
-                                onChanged: (v) => update(() => enabled = v),
-                              ),
-                              const SizedBox(height: 4),
-                              TextField(
-                                controller: days,
-                                keyboardType: TextInputType.number,
-                                decoration: InputDecoration(
-                                  labelText: 'Ingatkan sebelum jatuh tempo (0–30 hari)',
-                                  labelStyle: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 13,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 12,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              const Text(
-                                'Pengingat tampil saat aplikasi dibuka/disinkronkan. Tidak meminta izin notifikasi sistem, tidak dikirim saat aplikasi tertutup, dan tidak membuat transaksi otomatis. Bulanan/tahunan memakai tanggal asal yang dijepit pada akhir bulan.',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textSecondary,
-                                  height: 1.35,
-                                ),
-                              ),
-                              if (bill != null) ...[
-                                const SizedBox(height: 16),
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: AppColors.expense,
-                                      side: const BorderSide(
-                                        color: AppColors.expense,
+                                  const SizedBox(height: 10),
+                                  if (debt == null) ...[
+                                    DropdownButtonFormField<String>(
+                                      key: ValueKey('type:$type'),
+                                      initialValue: type,
+                                      isExpanded: true,
+                                      dropdownColor: ctx.surface,
+                                      decoration: fieldDeco(
+                                        labelText: 'Jenis transaksi',
                                       ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
+                                      items: const [
+                                        DropdownMenuItem(
+                                          value: 'EXPENSE',
+                                          child: Text('Pengeluaran'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'INCOME',
+                                          child: Text('Pemasukan'),
+                                        ),
+                                      ],
+                                      onChanged: (v) => update(() {
+                                        type = v!;
+                                        category = null;
+                                      }),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    DropdownButtonFormField<String>(
+                                      initialValue: amountType,
+                                      isExpanded: true,
+                                      dropdownColor: ctx.surface,
+                                      decoration: fieldDeco(
+                                        labelText: 'Nominal',
                                       ),
+                                      items: const [
+                                        DropdownMenuItem(
+                                          value: 'FIXED',
+                                          child: Text('Tetap'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'ESTIMATED',
+                                          child: Text(
+                                            'Perkiraan — isi aktual saat bayar',
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                      onChanged: (v) =>
+                                          update(() => amountType = v!),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    TextField(
+                                      controller: amount,
+                                      inputFormatters: const [
+                                        CurrencyAmountInput(),
+                                      ],
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
+                                      decoration: fieldDeco(
+                                        labelText: 'Nominal IDR bulat',
+                                        prefixText: 'Rp ',
+                                      ),
+                                    ),
+                                    NominalQuickKeys(
+                                      controller: amount,
+                                      mode: NominalFormatMode.currencyAmountInput,
+                                      keyPrefix: 'bill_amount',
+                                    ),
+                                    if (type == 'EXPENSE')
+                                      ...buildAdminFeeFields(ctx, update),
+                                    const SizedBox(height: 10),
+                                    DropdownButtonFormField<String>(
+                                      key: ValueKey('frequency:$frequency'),
+                                      initialValue: frequency,
+                                      isExpanded: true,
+                                      dropdownColor: ctx.surface,
+                                      decoration: fieldDeco(
+                                        labelText: 'Pengulangan',
+                                      ),
+                                      items: [
+                                        for (final f in [
+                                          'ONCE',
+                                          'WEEKLY',
+                                          'MONTHLY',
+                                          'YEARLY',
+                                        ])
+                                          DropdownMenuItem(
+                                            value: f,
+                                            child: Text(_frequencyLabel(f)),
+                                          ),
+                                      ],
+                                      onChanged: (v) =>
+                                          update(() => frequency = v!),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    TextField(
+                                      controller: anchor,
+                                      readOnly: true,
+                                      onTap: () async {
+                                        final current =
+                                            DateTime.tryParse(anchor.text) ??
+                                            DateTime.now();
+                                        final picked = await showDatePicker(
+                                          context: ctx,
+                                          initialDate: current,
+                                          firstDate: DateTime(2000),
+                                          lastDate: DateTime(2100),
+                                          helpText: 'PILIH TANGGAL AWAL',
+                                        );
+                                        if (picked != null) {
+                                          update(() {
+                                            anchor.text = goalDay(picked);
+                                          });
+                                        }
+                                      },
+                                      decoration: fieldDeco(
+                                        labelText: 'Tanggal mulai',
+                                        helperText: anchor.text.isNotEmpty
+                                            ? DateFormatter.calendarDate(
+                                                anchor.text,
+                                              )
+                                            : null,
+                                        prefixIcon: Icon(
+                                          Icons.calendar_today_rounded,
+                                          size: 18,
+                                          color: ctx.brandColor,
+                                        ),
+                                        suffixIcon: Icon(
+                                          Icons.arrow_drop_down_rounded,
+                                          size: 24,
+                                          color: ctx.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    TextField(
+                                      controller: end,
+                                      readOnly: true,
+                                      onTap: () async {
+                                        final current =
+                                            DateTime.tryParse(end.text) ??
+                                            (DateTime.tryParse(anchor.text) ??
+                                                DateTime.now());
+                                        final picked = await showDatePicker(
+                                          context: ctx,
+                                          initialDate: current,
+                                          firstDate: DateTime(2000),
+                                          lastDate: DateTime(2100),
+                                          helpText: 'PILIH TANGGAL AKHIR',
+                                        );
+                                        if (picked != null) {
+                                          update(() {
+                                            end.text = goalDay(picked);
+                                          });
+                                        }
+                                      },
+                                      decoration: fieldDeco(
+                                        labelText: 'Tanggal berakhir (opsional)',
+                                        hintText: 'Pilih tanggal selesai',
+                                        helperText: end.text.isNotEmpty
+                                            ? DateFormatter.calendarDate(
+                                                end.text,
+                                              )
+                                            : null,
+                                        prefixIcon: Icon(
+                                          Icons.event_rounded,
+                                          size: 18,
+                                          color: ctx.textSecondary,
+                                        ),
+                                        suffixIcon: end.text.isNotEmpty
+                                            ? IconButton(
+                                                icon: Icon(
+                                                  Icons.clear_rounded,
+                                                  size: 18,
+                                                  color: ctx.textSecondary,
+                                                ),
+                                                tooltip: 'Hapus tanggal akhir',
+                                                onPressed: () =>
+                                                    update(() => end.clear()),
+                                              )
+                                            : Icon(
+                                                Icons.arrow_drop_down_rounded,
+                                                size: 24,
+                                                color: ctx.textSecondary,
+                                              ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                  ] else
+                                    Padding(
                                       padding: const EdgeInsets.symmetric(
-                                        vertical: 12,
+                                        vertical: 8,
+                                      ),
+                                      child: Text(
+                                        'Tanggal dan pokok disalin dari cicilan pinjaman aktif. Catat pembayaran di Utang & Piutang, lalu tautkan buktinya; tidak dibuat pengeluaran baru.',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: ctx.textSecondary,
+                                        ),
                                       ),
                                     ),
-                                    icon: const Icon(
-                                      Icons.delete_outline_rounded,
-                                      size: 18,
+                                  DropdownButtonFormField<String>(
+                                    initialValue: account,
+                                    isExpanded: true,
+                                    dropdownColor: ctx.surface,
+                                    decoration: fieldDeco(
+                                      labelText: 'Akun kas IDR milik saya',
                                     ),
-                                    label: const Text('Hapus jadwal ini'),
-                                    onPressed: () => confirmAndDeleteSchedule(
-                                      bill,
-                                      sheetContext: ctx,
+                                    items: [
+                                      for (final a in repo.accounts)
+                                        DropdownMenuItem(
+                                          value: a['id'] as String,
+                                          child: Text(
+                                            state.accountDisplayNameById(
+                                              a['id'] as String,
+                                              fallback: '${a['name']}',
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                    ],
+                                    onChanged: (v) => update(() => account = v),
+                                  ),
+                                  if (debt == null) ...[
+                                    const SizedBox(height: 10),
+                                    DropdownButtonFormField<String>(
+                                      key: ValueKey('category:$type:$category'),
+                                      initialValue: category,
+                                      isExpanded: true,
+                                      dropdownColor: ctx.surface,
+                                      decoration: fieldDeco(
+                                        labelText: 'Kategori',
+                                      ),
+                                      items: [
+                                        for (final c in repo.categories(type))
+                                          DropdownMenuItem(
+                                            value: c['id'] as String,
+                                            child: Text(
+                                              '${c['name']}',
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                      ],
+                                      onChanged: (v) =>
+                                          update(() => category = v),
+                                    ),
+                                  ],
+                                  const SizedBox(height: 10),
+                                  DropdownButtonFormField<int>(
+                                    initialValue: offset,
+                                    isExpanded: true,
+                                    dropdownColor: ctx.surface,
+                                    decoration: fieldDeco(
+                                      labelText:
+                                          'Zona waktu tetap (tanpa DST)',
+                                    ),
+                                    items: const [
+                                      DropdownMenuItem(
+                                        value: 0,
+                                        child: Text('GMT+00:00'),
+                                      ),
+                                      DropdownMenuItem(
+                                        value: 420,
+                                        child: Text('WIB'),
+                                      ),
+                                      DropdownMenuItem(
+                                        value: 480,
+                                        child: Text('WITA'),
+                                      ),
+                                      DropdownMenuItem(
+                                        value: 540,
+                                        child: Text('WIT'),
+                                      ),
+                                    ],
+                                    onChanged: (v) => update(() => offset = v!),
+                                  ),
+                                ] else ...[
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8,
+                                    ),
+                                    child: Text(
+                                      'Syarat finansial/tanggal tidak berubah. Untuk perubahan nominal, akun atau pengulangan, arsipkan seri ini dan buat seri baru. Riwayat lama tetap disimpan.',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: ctx.textSecondary,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
-                              if (error != null)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 8),
-                                  child: Text(
-                                    error!,
+                                  if (type == 'EXPENSE' && debt == null)
+                                    ...buildAdminFeeFields(ctx, update),
+                                ],
+                                const SizedBox(height: 6),
+                                SwitchListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(
+                                    'Jadwal aktif',
                                     style: TextStyle(
-                                      color: Theme.of(ctx).colorScheme.error,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
+                                      color: ctx.textPrimary,
                                     ),
                                   ),
+                                  value: isActive,
+                                  onChanged: (v) => update(() => isActive = v),
                                 ),
+                                SwitchListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(
+                                    'Pengingat dalam aplikasi',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                      color: ctx.textPrimary,
+                                    ),
+                                  ),
+                                  value: enabled,
+                                  onChanged: (v) => update(() => enabled = v),
+                                ),
+                                const SizedBox(height: 4),
+                                TextField(
+                                  controller: days,
+                                  keyboardType: TextInputType.number,
+                                  decoration: fieldDeco(
+                                    labelText:
+                                        'Ingatkan sebelum jatuh tempo (0–30 hari)',
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  'Pengingat tampil saat aplikasi dibuka/disinkronkan. Tidak meminta izin notifikasi sistem, tidak dikirim saat aplikasi tertutup, dan tidak membuat transaksi otomatis. Bulanan/tahunan memakai tanggal asal yang dijepit pada akhir bulan.',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: ctx.textSecondary,
+                                    height: 1.35,
+                                  ),
+                                ),
+                                if (bill != null) ...[
+                                  const SizedBox(height: 16),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: OutlinedButton.icon(
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: ctx.expenseColor,
+                                        side: BorderSide(
+                                          color: ctx.expenseColor,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 12,
+                                        ),
+                                      ),
+                                      icon: const Icon(
+                                        Icons.delete_outline_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Hapus jadwal ini'),
+                                      onPressed: () => confirmAndDeleteSchedule(
+                                        bill,
+                                        sheetContext: ctx,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                if (error != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: Text(
+                                      error!,
+                                      style: TextStyle(
+                                        color: Theme.of(ctx).colorScheme.error,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () => Navigator.pop(ctx),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: ctx.textPrimary,
+                                    side: BorderSide(color: ctx.borderColor),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 14,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  child: const Text('Batal'),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: FilledButton(
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: ctx.brandColor,
+                                    foregroundColor: ctx.onBrand,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 14,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  onPressed: saved
+                                      ? null
+                                      : () {
+                                          final data = <String, dynamic>{
+                                            'title': title.text,
+                                            'reminder_enabled': enabled,
+                                            'reminder_days':
+                                                int.tryParse(days.text) ?? -1,
+                                          };
+                                          if (bill != null) {
+                                            data['active'] = isActive;
+                                            if (bill['transaction_type'] ==
+                                                    'EXPENSE' &&
+                                                bill['obligation_id'] == null) {
+                                              data['admin_fee'] = adminFee.text
+                                                      .trim()
+                                                      .isEmpty
+                                                  ? '0.00'
+                                                  : CurrencyAmountInput.toDecimal(
+                                                      adminFee.text.trim(),
+                                                    );
+                                            }
+                                          } else {
+                                            data.addAll({
+                                              'transaction_type': type,
+                                              'amount_type': amountType,
+                                              'amount':
+                                                  CurrencyAmountInput.toDecimal(
+                                                    amount.text.trim(),
+                                                  ),
+                                              'admin_fee':
+                                                  (type == 'EXPENSE' &&
+                                                      debt == null &&
+                                                      adminFee.text
+                                                          .trim()
+                                                          .isNotEmpty)
+                                                  ? CurrencyAmountInput.toDecimal(
+                                                      adminFee.text.trim(),
+                                                    )
+                                                  : '0.00',
+                                              'account_id': account ?? '',
+                                              'category_id': category,
+                                              'obligation_id': debt,
+                                              'frequency': frequency,
+                                              'anchor_date': anchor.text.trim(),
+                                              'end_date':
+                                                  end.text.trim().isEmpty
+                                                  ? null
+                                                  : end.text.trim(),
+                                              'utc_offset_minutes': offset,
+                                            });
+                                          }
+                                          final ok = active.save(
+                                            () => repo.saveSchedule(
+                                              data,
+                                              id: bill?['id'] as String?,
+                                            ),
+                                          );
+                                          if (ok) {
+                                            saved = true;
+                                            Navigator.pop(ctx);
+                                          } else {
+                                            update(() => error = active.error);
+                                          }
+                                        },
+                                  child: const Text('Simpan jadwal'),
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: () => Navigator.pop(ctx),
-                                style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                child: const Text('Batal'),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: FilledButton(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                onPressed: saved
-                                    ? null
-                                    : () {
-                                        final data = <String, dynamic>{
-                                          'title': title.text,
-                                          'reminder_enabled': enabled,
-                                          'reminder_days': int.tryParse(days.text) ?? -1,
-                                        };
-                                        if (bill != null) {
-                                          data['active'] = isActive;
-                                          if (bill['transaction_type'] ==
-                                                  'EXPENSE' &&
-                                              bill['obligation_id'] == null) {
-                                            data['admin_fee'] = adminFee.text
-                                                    .trim()
-                                                    .isEmpty
-                                                ? '0.00'
-                                                : CurrencyAmountInput.toDecimal(
-                                                    adminFee.text.trim(),
-                                                  );
-                                          }
-                                        } else {
-                                          data.addAll({
-                                            'transaction_type': type,
-                                            'amount_type': amountType,
-                                            'amount': CurrencyAmountInput.toDecimal(
-                                              amount.text.trim(),
-                                            ),
-                                            'admin_fee':
-                                                (type == 'EXPENSE' &&
-                                                    debt == null &&
-                                                    adminFee.text
-                                                        .trim()
-                                                        .isNotEmpty)
-                                                ? CurrencyAmountInput.toDecimal(
-                                                    adminFee.text.trim(),
-                                                  )
-                                                : '0.00',
-                                            'account_id': account ?? '',
-                                            'category_id': category,
-                                            'obligation_id': debt,
-                                            'frequency': frequency,
-                                            'anchor_date': anchor.text.trim(),
-                                            'end_date': end.text.trim().isEmpty
-                                                ? null
-                                                : end.text.trim(),
-                                            'utc_offset_minutes': offset,
-                                          });
-                                        }
-                                        final ok = active.save(
-                                          () => repo.saveSchedule(
-                                            data,
-                                            id: bill?['id'] as String?,
-                                          ),
-                                        );
-                                        if (ok) {
-                                          saved = true;
-                                          Navigator.pop(ctx);
-                                        } else {
-                                          update(() => error = active.error);
-                                        }
-                                      },
-                                child: const Text('Simpan jadwal'),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       );
       await Navigator.of(context).push(route);
@@ -925,7 +897,7 @@ class _BillsPageState extends State<BillsPage> {
         backgroundColor: Colors.transparent,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, update) => Material(
-            color: Colors.white,
+            color: ctx.surface,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             clipBehavior: Clip.antiAlias,
             child: SafeArea(
@@ -948,7 +920,7 @@ class _BillsPageState extends State<BillsPage> {
                           width: 36,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: Colors.grey.shade300,
+                            color: ctx.borderColor,
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -966,15 +938,19 @@ class _BillsPageState extends State<BillsPage> {
                                     : action == 'REOPEN'
                                     ? 'Buka kembali kejadian'
                                     : 'Tautkan pembayaran yang sudah dicatat',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 18,
-                                  color: AppColors.textPrimary,
+                                  color: ctx.textPrimary,
                                 ),
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.close, size: 20),
+                              icon: Icon(
+                                Icons.close,
+                                size: 20,
+                                color: ctx.textSecondary,
+                              ),
                               onPressed: () => Navigator.pop(ctx),
                               visualDensity: VisualDensity.compact,
                             ),
@@ -992,24 +968,24 @@ class _BillsPageState extends State<BillsPage> {
                                 width: double.infinity,
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
-                                  color: AppColors.surfaceVariant.withValues(
-                                    alpha: 0.7,
+                                  color: ctx.surfaceVariant.withValues(
+                                    alpha: ctx.isDark ? 0.85 : 0.7,
                                   ),
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: AppColors.border),
+                                  border: Border.all(color: ctx.borderColor),
                                 ),
                                 child: Row(
                                   children: [
                                     Container(
                                       padding: const EdgeInsets.all(8),
                                       decoration: BoxDecoration(
-                                        color: AppColors.accentLight,
+                                        color: ctx.brandSoftBg,
                                         borderRadius: BorderRadius.circular(10),
                                       ),
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.receipt_long_rounded,
                                         size: 18,
-                                        color: AppColors.primary,
+                                        color: ctx.brandColor,
                                       ),
                                     ),
                                     const SizedBox(width: 12),
@@ -1020,18 +996,18 @@ class _BillsPageState extends State<BillsPage> {
                                         children: [
                                           Text(
                                             '${item.bill['title']}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontWeight: FontWeight.w700,
                                               fontSize: 14,
-                                              color: AppColors.textPrimary,
+                                              color: ctx.textPrimary,
                                             ),
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
                                             '${DateFormatter.calendarDate(item.date)} • ${state.accountDisplayNameById(item.bill['account_id'] as String?, fallback: '-')}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 11.5,
-                                              color: AppColors.textSecondary,
+                                              color: ctx.textSecondary,
                                             ),
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -1047,10 +1023,10 @@ class _BillsPageState extends State<BillsPage> {
                                           CurrencyFormatter.formatCurrency(
                                             item.amount,
                                           ),
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontWeight: FontWeight.w800,
                                             fontSize: 14,
-                                            color: AppColors.primary,
+                                            color: ctx.brandColor,
                                           ),
                                         ),
                                         if (hasDefaultFee &&
@@ -1058,10 +1034,10 @@ class _BillsPageState extends State<BillsPage> {
                                                 'EXPENSE')
                                           Text(
                                             '+ Admin ${CurrencyFormatter.formatCurrency(defaultFeeRaw)}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 10.5,
                                               fontWeight: FontWeight.w600,
-                                              color: AppColors.textSecondary,
+                                              color: ctx.textSecondary,
                                             ),
                                           ),
                                       ],
@@ -1080,12 +1056,25 @@ class _BillsPageState extends State<BillsPage> {
                                   decoration: InputDecoration(
                                     labelText: 'Nominal aktual IDR bulat',
                                     prefixText: 'Rp ',
-                                    labelStyle: const TextStyle(
-                                      color: AppColors.textSecondary,
+                                    labelStyle: TextStyle(
+                                      color: ctx.textSecondary,
                                       fontSize: 13,
                                     ),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide(
+                                        color: ctx.borderColor,
+                                      ),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide(
+                                        color: ctx.brandColor,
+                                        width: 1.5,
+                                      ),
                                     ),
                                     contentPadding: const EdgeInsets.symmetric(
                                       horizontal: 14,
@@ -1117,12 +1106,25 @@ class _BillsPageState extends State<BillsPage> {
                                       labelText: 'Biaya admin (opsional)',
                                       hintText: '0 (jika gratis)',
                                       prefixText: 'Rp ',
-                                      labelStyle: const TextStyle(
-                                        color: AppColors.textSecondary,
+                                      labelStyle: TextStyle(
+                                        color: ctx.textSecondary,
                                         fontSize: 13,
                                       ),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: BorderSide(
+                                          color: ctx.borderColor,
+                                        ),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: BorderSide(
+                                          color: ctx.brandColor,
+                                          width: 1.5,
+                                        ),
                                       ),
                                       contentPadding:
                                           const EdgeInsets.symmetric(
@@ -1138,18 +1140,18 @@ class _BillsPageState extends State<BillsPage> {
                                       for (final preset in [2500, 6500])
                                         ActionChip(
                                           visualDensity: VisualDensity.compact,
-                                          backgroundColor: Colors.white,
-                                          side: const BorderSide(
-                                            color: AppColors.border,
+                                          backgroundColor: ctx.surface,
+                                          side: BorderSide(
+                                            color: ctx.borderColor,
                                           ),
                                           label: Text(
                                             CurrencyFormatter.formatRupiah(
                                               preset,
                                             ),
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 11.5,
                                               fontWeight: FontWeight.w600,
-                                              color: AppColors.textPrimary,
+                                              color: ctx.textPrimary,
                                             ),
                                           ),
                                           onPressed: () {
@@ -1170,22 +1172,22 @@ class _BillsPageState extends State<BillsPage> {
                                   ),
                                 ],
                                 const SizedBox(height: 8),
-                                const Text(
+                                Text(
                                   'Membuat satu transaksi baru saat ini dan mengubah saldo kas. Jika sudah dicatat sebelumnya, batalkan lalu pilih Tautkan transaksi; jangan bayar dua kali.',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: AppColors.textSecondary,
+                                    color: ctx.textSecondary,
                                     height: 1.35,
                                   ),
                                 ),
                               ],
                               if (action.startsWith('LINK_')) ...[
-                                const Text(
+                                Text(
                                   'Pilih bukti pembayaran yang sesuai',
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
+                                    color: ctx.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -1203,30 +1205,29 @@ class _BillsPageState extends State<BillsPage> {
                                         width: double.infinity,
                                         padding: const EdgeInsets.all(14),
                                         decoration: BoxDecoration(
-                                          color: AppColors.surfaceVariant
+                                          color: ctx.surfaceVariant
                                               .withValues(alpha: 0.5),
                                           borderRadius: BorderRadius.circular(
                                             12,
                                           ),
                                           border: Border.all(
-                                            color: AppColors.border,
+                                            color: ctx.borderColor,
                                           ),
                                         ),
-                                        child: const Row(
+                                        child: Row(
                                           children: [
                                             Icon(
                                               Icons.info_outline_rounded,
                                               size: 16,
-                                              color: AppColors.textMuted,
+                                              color: ctx.textMuted,
                                             ),
-                                            SizedBox(width: 8),
+                                            const SizedBox(width: 8),
                                             Expanded(
                                               child: Text(
                                                 'Belum ada transaksi cocok yang dapat ditautkan untuk akun dan kategori ini.',
                                                 style: TextStyle(
                                                   fontSize: 12,
-                                                  color:
-                                                      AppColors.textSecondary,
+                                                  color: ctx.textSecondary,
                                                 ),
                                               ),
                                             ),
@@ -1273,11 +1274,8 @@ class _BillsPageState extends State<BillsPage> {
                                                 ),
                                                 child: Material(
                                                   color: selected
-                                                      ? AppColors.primary
-                                                            .withValues(
-                                                              alpha: 0.06,
-                                                            )
-                                                      : Colors.white,
+                                                      ? ctx.brandSoftBg
+                                                      : ctx.surface,
                                                   shape: RoundedRectangleBorder(
                                                     borderRadius:
                                                         BorderRadius.circular(
@@ -1285,8 +1283,8 @@ class _BillsPageState extends State<BillsPage> {
                                                         ),
                                                     side: BorderSide(
                                                       color: selected
-                                                          ? AppColors.primary
-                                                          : AppColors.border,
+                                                          ? ctx.brandColor
+                                                          : ctx.borderColor,
                                                       width: selected
                                                           ? 1.5
                                                           : 1.0,
@@ -1316,10 +1314,8 @@ class _BillsPageState extends State<BillsPage> {
                                                                       .radio_button_off_rounded,
                                                             size: 20,
                                                             color: selected
-                                                                ? AppColors
-                                                                      .primary
-                                                                : AppColors
-                                                                      .textMuted,
+                                                                ? ctx.brandColor
+                                                                : ctx.textMuted,
                                                           ),
                                                           const SizedBox(
                                                             width: 10,
@@ -1336,13 +1332,13 @@ class _BillsPageState extends State<BillsPage> {
                                                                   overflow:
                                                                       TextOverflow
                                                                           .ellipsis,
-                                                                  style: const TextStyle(
+                                                                  style: TextStyle(
                                                                     fontSize:
                                                                         13,
                                                                     fontWeight:
                                                                         FontWeight
                                                                             .w700,
-                                                                    color: AppColors
+                                                                    color: ctx
                                                                         .textPrimary,
                                                                   ),
                                                                 ),
@@ -1360,10 +1356,10 @@ class _BillsPageState extends State<BillsPage> {
                                                                   overflow:
                                                                       TextOverflow
                                                                           .ellipsis,
-                                                                  style: const TextStyle(
+                                                                  style: TextStyle(
                                                                     fontSize:
                                                                         11,
-                                                                    color: AppColors
+                                                                    color: ctx
                                                                         .textSecondary,
                                                                   ),
                                                                 ),
@@ -1381,9 +1377,9 @@ class _BillsPageState extends State<BillsPage> {
                                                                   FontWeight
                                                                       .w800,
                                                               color: selected
-                                                                  ? AppColors
-                                                                        .primary
-                                                                  : AppColors
+                                                                  ? ctx
+                                                                        .brandColor
+                                                                  : ctx
                                                                         .textPrimary,
                                                             ),
                                                           ),
@@ -1400,23 +1396,25 @@ class _BillsPageState extends State<BillsPage> {
                                   },
                                 ),
                                 const SizedBox(height: 6),
-                                const Text(
+                                Text(
                                   'Hanya menautkan bukti. Tidak mengurangi kas atau membuat transaksi lagi. Pembayaran cicilan besar dapat dibagi ke beberapa kejadian selama total pokoknya cukup.',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: AppColors.textSecondary,
+                                    color: ctx.textSecondary,
                                     height: 1.35,
                                   ),
                                 ),
                               ],
                               if (action == 'REOPEN')
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 4),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                  ),
                                   child: Text(
                                     'Tidak mengubah uang. Pembayaran yang masih valid tidak dapat dibuka kembali. Koreksi dahulu melalui transaksi/Utang & Piutang bila perlu.',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: AppColors.textSecondary,
+                                      color: ctx.textSecondary,
                                       height: 1.35,
                                     ),
                                   ),
@@ -1429,12 +1427,25 @@ class _BillsPageState extends State<BillsPage> {
                                   labelText: action == 'SKIP'
                                       ? 'Alasan wajib'
                                       : 'Catatan opsional',
-                                  labelStyle: const TextStyle(
-                                    color: AppColors.textSecondary,
+                                  labelStyle: TextStyle(
+                                    color: ctx.textSecondary,
                                     fontSize: 13,
                                   ),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: BorderSide(
+                                      color: ctx.borderColor,
+                                    ),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: BorderSide(
+                                      color: ctx.brandColor,
+                                      width: 1.5,
+                                    ),
                                   ),
                                   contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 14,
@@ -1466,7 +1477,11 @@ class _BillsPageState extends State<BillsPage> {
                               child: OutlinedButton(
                                 onPressed: () => Navigator.pop(ctx),
                                 style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  foregroundColor: ctx.textPrimary,
+                                  side: BorderSide(color: ctx.borderColor),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -1478,8 +1493,11 @@ class _BillsPageState extends State<BillsPage> {
                             Expanded(
                               child: FilledButton(
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  backgroundColor: ctx.brandColor,
+                                  foregroundColor: ctx.onBrand,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -1551,19 +1569,19 @@ class _BillsPageState extends State<BillsPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: ctx.cardShape(radius: 20),
         actionsOverflowButtonSpacing: 8,
-        backgroundColor: Colors.white,
-        title: const Text(
+        backgroundColor: ctx.surface,
+        title: Text(
           'Ajukan pembatalan perintah?',
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: ctx.textPrimary,
           ),
         ),
-        content: const Text(
+        content: Text(
           'Server membatalkan hanya jika perintah belum pernah diterapkan. Pembayaran yang sudah masuk tidak dibalik; keadaan server akan dipulihkan ke perangkat.',
-          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 13, color: ctx.textSecondary),
         ),
         actions: [
           TextButton(
@@ -1573,6 +1591,7 @@ class _BillsPageState extends State<BillsPage> {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.expense,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -1599,24 +1618,25 @@ class _BillsPageState extends State<BillsPage> {
     final state = AppStateScope.of(context), active = controller;
     if (active == null || !active.isCurrent()) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         appBar: AppBar(
-          backgroundColor: AppColors.background,
+          backgroundColor: context.bg,
           elevation: 0,
           scrolledUnderElevation: 0,
-          title: const Text(
+          foregroundColor: context.textPrimary,
+          title: Text(
             'Tagihan & Jadwal',
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 18,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
           ),
         ),
-        body: const Center(
+        body: Center(
           child: Text(
             'Masuk untuk membuka tagihan.',
-            style: TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.textSecondary),
           ),
         ),
       );
@@ -1708,18 +1728,18 @@ class _BillsPageState extends State<BillsPage> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: AppColors.textPrimary,
-        title: const Text(
+        foregroundColor: context.textPrimary,
+        title: Text(
           'Tagihan & Jadwal',
           style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 18,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
           ),
         ),
         actions: [
@@ -1742,7 +1762,8 @@ class _BillsPageState extends State<BillsPage> {
         ],
       ),
       body: RefreshIndicator(
-        color: AppColors.primary,
+        color: context.brandColor,
+        backgroundColor: context.surface,
         onRefresh: () async {
           await state.refresh();
           if (mounted) setState(() {});
@@ -1766,13 +1787,18 @@ class _BillsPageState extends State<BillsPage> {
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(22),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.24),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+                border: context.isDark
+                    ? Border.all(color: Colors.white.withValues(alpha: 0.08))
+                    : null,
+                boxShadow: context.isDark
+                    ? const []
+                    : [
+                        BoxShadow(
+                          color: AppColors.primary.withValues(alpha: 0.24),
+                          blurRadius: 16,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1782,7 +1808,7 @@ class _BillsPageState extends State<BillsPage> {
                       const Icon(
                         Icons.event_repeat_rounded,
                         size: 15,
-                        color: AppColors.accentLight,
+                        color: AppColors.sageMuted,
                       ),
                       const SizedBox(width: 6),
                       Expanded(
@@ -1946,36 +1972,36 @@ class _BillsPageState extends State<BillsPage> {
                 icon: Icons.cloud_sync_rounded,
                 text:
                     'Sinkronkan riwayat awal sebelum mencatat kejadian. Jadwal baru tetap dapat disimpan offline.',
-                color: AppColors.warning,
-                bg: AppColors.warningLight,
+                color: context.warningColor,
+                bg: context.warningBg,
               ),
             if (message.isNotEmpty)
               banner(
                 icon: Icons.check_circle_rounded,
                 text: message,
-                color: AppColors.income,
-                bg: AppColors.incomeLight,
+                color: context.incomeColor,
+                bg: context.incomeBg,
               ),
             if (active.error != null)
               banner(
                 icon: Icons.error_outline_rounded,
                 text: active.error!,
-                color: AppColors.expense,
-                bg: AppColors.expenseLight,
+                color: context.expenseColor,
+                bg: context.expenseBg,
               ),
             if (state.dataError != null)
               banner(
                 icon: Icons.cloud_off_rounded,
                 text: state.dataError!,
-                color: AppColors.expense,
-                bg: AppColors.expenseLight,
+                color: context.expenseColor,
+                bg: context.expenseBg,
               ),
             if (loadError != null)
               banner(
                 icon: Icons.error_outline_rounded,
                 text: loadError,
-                color: AppColors.expense,
-                bg: AppColors.expenseLight,
+                color: context.expenseColor,
+                bg: context.expenseBg,
               ),
 
             if (repo.queue.isNotEmpty)
@@ -1983,10 +2009,10 @@ class _BillsPageState extends State<BillsPage> {
                 margin: const EdgeInsets.only(top: 10),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.warningLight,
+                  color: context.warningBg,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.warning.withValues(alpha: 0.3),
+                    color: context.warningColor.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Column(
@@ -1998,10 +2024,10 @@ class _BillsPageState extends State<BillsPage> {
                         children: [
                           Text(
                             '${item['entity_type']}: ${item['status']} — ${item['error'] ?? 'menunggu sinkronisasi'}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.warning,
+                              color: context.warningColor,
                             ),
                           ),
                           if (item['entity_type'] == 'bill_schedules' &&
@@ -2080,9 +2106,9 @@ class _BillsPageState extends State<BillsPage> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: context.borderColor),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2090,27 +2116,37 @@ class _BillsPageState extends State<BillsPage> {
                     DropdownButtonFormField<String>(
                       initialValue: view,
                       isExpanded: true,
+                      dropdownColor: context.surface,
                       decoration: InputDecoration(
                         labelText: 'Tampilan jadwal',
                         isDense: true,
-                        prefixIcon: const Icon(
+                        prefixIcon: Icon(
                           Icons.filter_list_rounded,
                           size: 19,
-                          color: AppColors.primary,
+                          color: context.brandColor,
                         ),
-                        labelStyle: const TextStyle(
-                          color: AppColors.textSecondary,
+                        labelStyle: TextStyle(
+                          color: context.textSecondary,
                           fontSize: 13,
                         ),
                         filled: true,
-                        fillColor: AppColors.background,
+                        fillColor: context.isDark
+                            ? context.surfaceVariant
+                            : context.bg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: AppColors.border),
+                          borderSide: BorderSide(color: context.borderColor),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: AppColors.border),
+                          borderSide: BorderSide(color: context.borderColor),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(
+                            color: context.brandColor,
+                            width: 1.5,
+                          ),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -2134,11 +2170,13 @@ class _BillsPageState extends State<BillsPage> {
                       FilterChip(
                         selected: older,
                         onSelected: (v) => setState(() => older = v),
-                        selectedColor: AppColors.accentLight,
-                        backgroundColor: AppColors.background,
-                        checkmarkColor: AppColors.primary,
+                        selectedColor: context.brandSoftBg,
+                        backgroundColor: context.bg,
+                        checkmarkColor: context.brandColor,
                         side: BorderSide(
-                          color: older ? AppColors.primary : AppColors.border,
+                          color: older
+                              ? context.brandColor
+                              : context.borderColor,
                         ),
                         label: Text(
                           'Sertakan tunggakan lama',
@@ -2148,8 +2186,8 @@ class _BillsPageState extends State<BillsPage> {
                                 ? FontWeight.w700
                                 : FontWeight.w500,
                             color: older
-                                ? AppColors.primary
-                                : AppColors.textSecondary,
+                                ? context.brandColor
+                                : context.textSecondary,
                           ),
                         ),
                       ),
@@ -2166,22 +2204,22 @@ class _BillsPageState extends State<BillsPage> {
                     horizontal: 20,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.surface,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: context.borderColor),
                   ),
                   child: Column(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: AppColors.accentLight.withValues(alpha: 0.7),
+                          color: context.brandSoftBg,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.event_available_rounded,
                           size: 32,
-                          color: AppColors.primary,
+                          color: context.brandColor,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -2189,10 +2227,10 @@ class _BillsPageState extends State<BillsPage> {
                         view == 'HISTORY'
                             ? 'Belum ada riwayat pembayaran.'
                             : 'Tidak ada tagihan aktif saat ini.',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -2201,17 +2239,17 @@ class _BillsPageState extends State<BillsPage> {
                             ? 'Tagihan yang sudah dibayar atau dilewati akan muncul di sini.'
                             : 'Tambahkan jadwal tagihan rutin agar tidak terlewat.',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                       ),
                       if (view != 'HISTORY') ...[
                         const SizedBox(height: 14),
                         FilledButton.icon(
                           style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
+                            backgroundColor: context.brandColor,
+                            foregroundColor: context.onBrand,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -2242,31 +2280,31 @@ class _BillsPageState extends State<BillsPage> {
                     horizontal: 20,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.surface,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: context.borderColor),
                   ),
                   child: Column(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.event_repeat_rounded,
                         size: 34,
-                        color: AppColors.primary,
+                        color: context.brandColor,
                       ),
                       const SizedBox(height: 10),
-                      const Text(
+                      Text(
                         'Belum ada seri jadwal tagihan.',
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 14),
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
+                          backgroundColor: context.brandColor,
+                          foregroundColor: context.onBrand,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -2284,9 +2322,9 @@ class _BillsPageState extends State<BillsPage> {
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: context.borderColor),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -2298,8 +2336,8 @@ class _BillsPageState extends State<BillsPage> {
                             height: 42,
                             decoration: BoxDecoration(
                               color: bill['active'] == true
-                                  ? AppColors.accentLight
-                                  : AppColors.surfaceVariant,
+                                  ? context.brandSoftBg
+                                  : context.surfaceVariant,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(
@@ -2307,8 +2345,8 @@ class _BillsPageState extends State<BillsPage> {
                                   ? Icons.event_rounded
                                   : Icons.repeat_rounded,
                               color: bill['active'] == true
-                                  ? AppColors.primary
-                                  : AppColors.textMuted,
+                                  ? context.brandColor
+                                  : context.textMuted,
                               size: 20,
                             ),
                           ),
@@ -2319,10 +2357,10 @@ class _BillsPageState extends State<BillsPage> {
                               children: [
                                 Text(
                                   '${bill['title']}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 15,
-                                    color: AppColors.textPrimary,
+                                    color: context.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -2332,25 +2370,25 @@ class _BillsPageState extends State<BillsPage> {
                                   children: [
                                     _BillTag(
                                       label: _frequencyLabel(bill['frequency']),
-                                      bg: AppColors.surfaceVariant,
-                                      fg: AppColors.textSecondary,
+                                      bg: context.surfaceVariant,
+                                      fg: context.textSecondary,
                                     ),
                                     _BillTag(
                                       label: bill['active'] == true
                                           ? 'Aktif'
                                           : 'Diarsipkan',
                                       bg: bill['active'] == true
-                                          ? AppColors.incomeLight
-                                          : AppColors.surfaceVariant,
+                                          ? context.incomeBg
+                                          : context.surfaceVariant,
                                       fg: bill['active'] == true
-                                          ? AppColors.income
-                                          : AppColors.textMuted,
+                                          ? context.incomeColor
+                                          : context.textMuted,
                                     ),
                                     if (bill['reminder_enabled'] == true)
                                       _BillTag(
                                         label: 'H-${bill['reminder_days']}',
-                                        bg: AppColors.infoLight,
-                                        fg: AppColors.info,
+                                        bg: context.infoBg,
+                                        fg: context.infoColor,
                                       ),
                                     if (bill['admin_fee'] != null &&
                                         !RegExp(
@@ -2359,8 +2397,8 @@ class _BillsPageState extends State<BillsPage> {
                                       _BillTag(
                                         label:
                                             '+ Admin ${CurrencyFormatter.formatCurrency(bill['admin_fee'])}',
-                                        bg: AppColors.surfaceVariant,
-                                        fg: AppColors.textSecondary,
+                                        bg: context.surfaceVariant,
+                                        fg: context.textSecondary,
                                       ),
                                   ],
                                 ),
@@ -2374,10 +2412,10 @@ class _BillsPageState extends State<BillsPage> {
                                 : CurrencyFormatter.formatCurrency(
                                     bill['amount'],
                                   ),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
+                              color: context.brandColor,
                             ),
                           ),
                         ],
@@ -2388,8 +2426,8 @@ class _BillsPageState extends State<BillsPage> {
                         children: [
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.primary,
-                              side: const BorderSide(color: AppColors.border),
+                              foregroundColor: context.brandColor,
+                              side: BorderSide(color: context.borderColor),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10),
                               ),
@@ -2408,9 +2446,9 @@ class _BillsPageState extends State<BillsPage> {
                           const SizedBox(width: 6),
                           IconButton(
                             tooltip: 'Hapus jadwal',
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.delete_rounded,
-                              color: AppColors.expense,
+                              color: context.expenseColor,
                               size: 20,
                             ),
                             visualDensity: VisualDensity.compact,
@@ -2426,20 +2464,25 @@ class _BillsPageState extends State<BillsPage> {
             // 5. Collapsible Guide at the bottom (no clutter at the top!)
             const SizedBox(height: 16),
             Material(
-              color: Colors.white,
+              color: context.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: AppColors.border),
+                side: BorderSide(color: context.borderColor),
               ),
               clipBehavior: Clip.antiAlias,
-              child: const ExpansionTile(
-                tilePadding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-                childrenPadding: EdgeInsets.fromLTRB(14, 0, 14, 14),
-                shape: Border(),
-                collapsedShape: Border(),
+              child: ExpansionTile(
+                tilePadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 2,
+                ),
+                childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                shape: const Border(),
+                collapsedShape: const Border(),
+                iconColor: context.textSecondary,
+                collapsedIconColor: context.textSecondary,
                 leading: Icon(
                   Icons.info_rounded,
-                  color: AppColors.primary,
+                  color: context.brandColor,
                   size: 20,
                 ),
                 title: Text(
@@ -2447,7 +2490,7 @@ class _BillsPageState extends State<BillsPage> {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: context.textPrimary,
                   ),
                 ),
                 children: [
@@ -2455,7 +2498,7 @@ class _BillsPageState extends State<BillsPage> {
                     'Pengingat dalam aplikasi, bukan pembayaran otomatis. Transaksi baru dicatat setelah Anda konfirmasi. Waktu jatuh tempo mengikuti zona tetap tiap jadwal; lewat tanggal berarti tertunggak.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                       height: 1.45,
                     ),
                   ),
@@ -2494,38 +2537,40 @@ class _BillsPageState extends State<BillsPage> {
     final isNeedsReview = o.status == 'NEEDS_REVIEW';
     final isOverduePending = o.overdue && o.status == 'PENDING';
     final accentColor = isPaid
-        ? AppColors.income
+        ? context.incomeColor
         : isOverduePending
-        ? AppColors.expense
+        ? context.expenseColor
         : isNeedsReview
-        ? AppColors.warning
-        : AppColors.primary;
+        ? context.warningColor
+        : context.brandColor;
     final accentBg = isPaid
-        ? AppColors.incomeLight
+        ? context.incomeBg
         : isOverduePending
-        ? AppColors.expenseLight
+        ? context.expenseBg
         : isNeedsReview
-        ? AppColors.warningLight
-        : AppColors.accentLight;
+        ? context.warningBg
+        : context.brandSoftBg;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isOverduePending
-              ? AppColors.expense.withValues(alpha: 0.35)
-              : AppColors.border,
+              ? context.expenseColor.withValues(alpha: 0.35)
+              : context.borderColor,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: context.isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2557,10 +2602,10 @@ class _BillsPageState extends State<BillsPage> {
                   children: [
                     Text(
                       '${o.bill['title']}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 15.5,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                         height: 1.2,
                       ),
                     ),
@@ -2572,9 +2617,9 @@ class _BillsPageState extends State<BillsPage> {
                       children: [
                         Text(
                           '${DateFormatter.calendarDate(o.date)} • ${DateFormatter.fixedZone(o.bill['utc_offset_minutes'] as int)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                           ),
                         ),
                         _BillTag(
@@ -2582,19 +2627,19 @@ class _BillsPageState extends State<BillsPage> {
                               ? 'Lewat tempo'
                               : _billStatusLabel(o.status),
                           bg: isPaid
-                              ? AppColors.incomeLight
+                              ? context.incomeBg
                               : isOverduePending
-                              ? AppColors.expenseLight
+                              ? context.expenseBg
                               : isNeedsReview
-                              ? AppColors.warningLight
-                              : AppColors.surfaceVariant,
+                              ? context.warningBg
+                              : context.surfaceVariant,
                           fg: isPaid
-                              ? AppColors.income
+                              ? context.incomeColor
                               : isOverduePending
-                              ? AppColors.expense
+                              ? context.expenseColor
                               : isNeedsReview
-                              ? AppColors.warning
-                              : AppColors.textSecondary,
+                              ? context.warningColor
+                              : context.textSecondary,
                         ),
                       ],
                     ),
@@ -2613,17 +2658,14 @@ class _BillsPageState extends State<BillsPage> {
                       fontSize: 14.5,
                       fontWeight: FontWeight.w800,
                       color: isOverduePending
-                          ? AppColors.expense
-                          : AppColors.textPrimary,
+                          ? context.expenseColor
+                          : context.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     o.bill['amount_type'] == 'FIXED' ? 'Tetap' : 'Perkiraan',
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      color: AppColors.textMuted,
-                    ),
+                    style: TextStyle(fontSize: 10.5, color: context.textMuted),
                   ),
                   if (o.bill['admin_fee'] != null &&
                       !RegExp(
@@ -2633,20 +2675,20 @@ class _BillsPageState extends State<BillsPage> {
                       state.isBalanceHidden
                           ? '+ Admin •••'
                           : '+ Admin ${CurrencyFormatter.formatCurrency(o.bill['admin_fee'])}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                 ],
               ),
               IconButton(
                 tooltip: 'Kelola jadwal',
-                icon: const Icon(
+                icon: Icon(
                   Icons.more_vert_rounded,
                   size: 20,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                 ),
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
@@ -2660,10 +2702,7 @@ class _BillsPageState extends State<BillsPage> {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 '${o.record!['note']}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textMuted,
-                ),
+                style: TextStyle(fontSize: 12, color: context.textMuted),
               ),
             ),
           if (!['PAID', 'SKIPPED'].contains(o.status) &&
@@ -2677,8 +2716,8 @@ class _BillsPageState extends State<BillsPage> {
                     o.status != 'NEEDS_REVIEW')
                   FilledButton.tonalIcon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.accentLight,
-                      foregroundColor: AppColors.primary,
+                      backgroundColor: context.brandSoftBg,
+                      foregroundColor: context.brandColor,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -2699,8 +2738,8 @@ class _BillsPageState extends State<BillsPage> {
                   ),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.border),
+                    foregroundColor: context.brandColor,
+                    side: BorderSide(color: context.borderColor),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -2725,8 +2764,8 @@ class _BillsPageState extends State<BillsPage> {
                 if (o.bill['obligation_id'] != null)
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.border),
+                      foregroundColor: context.brandColor,
+                      side: BorderSide(color: context.borderColor),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -2748,7 +2787,7 @@ class _BillsPageState extends State<BillsPage> {
                 if (o.status == 'PENDING')
                   TextButton(
                     style: TextButton.styleFrom(
-                      foregroundColor: AppColors.textMuted,
+                      foregroundColor: context.textMuted,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 7,

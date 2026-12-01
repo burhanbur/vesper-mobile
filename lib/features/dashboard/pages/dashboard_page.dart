@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../app/widgets/app_header.dart';
 import '../../../app/widgets/shell_management_scope.dart';
 import '../../../database/transaction_query.dart';
-import '../../accounts/pages/accounts_page.dart';
 import '../../accounts/pages/account_detail_page.dart';
+import '../../accounts/pages/accounts_page.dart';
 import '../../accounts/widgets/account_card.dart';
 import '../../bills/pages/bills_page.dart';
 import '../../reports/pages/budget_page.dart';
 import '../../transactions/widgets/transaction_item_tile.dart';
+import '../widgets/dashboard_insights_panel.dart';
+import '../widgets/main_menu_card.dart';
 import '../widgets/net_worth_card.dart';
 import '../widgets/offline_banner.dart';
-import '../widgets/main_menu_card.dart';
-import '../widgets/dashboard_insights_panel.dart';
 import 'net_worth_assessment_page.dart';
 
 class DashboardPage extends StatelessWidget {
@@ -41,10 +41,10 @@ class DashboardPage extends StatelessWidget {
         .items;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       body: SafeArea(
         child: RefreshIndicator(
-          color: AppColors.primary,
+          color: context.brandColor,
           onRefresh: () async {
             if (!state.isOfflineMode) {
               await state.syncPendingNow();
@@ -55,23 +55,24 @@ class DashboardPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Top App Header (Avatar, Greeting, Household Selector, Bell)
+                // Top App Header
                 AppHeader(onHouseholdTap: onNavigateToHousehold),
 
                 // Offline Mode Banner
                 const OfflineBanner(),
 
-                // Hero Total Kekayaan Card (includes Pemasukan, Pengeluaran, Surplus/Defisit)
+                // Signature Luxury Hero Balance Card
                 const NetWorthCard(),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
 
-                // Highlighted Main Menu Card matching Screenshot 1
+                // Floating Clean Fintech Squircle Shortcut Dock
                 MainMenuCard(
                   onNavigateToInvestments: onNavigateToInvestments,
                   onNavigateToReports: onNavigateToReports,
                 ),
 
+                // Sekilas Insights Card
                 DashboardInsightsPanel(
                   insights: state.dashboardInsights,
                   hidden: isHidden,
@@ -87,9 +88,9 @@ class DashboardPage extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
 
-                // Akun Terdaftar (Horizontal List) with "Lihat Semua"
+                // Akun & Rekening (Horizontal Wallet Carousel)
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
@@ -103,13 +104,13 @@ class DashboardPage extends StatelessWidget {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           'Akun & Rekening',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                            letterSpacing: -0.2,
+                            fontWeight: FontWeight.w800,
+                            color: context.textPrimary,
+                            letterSpacing: -0.3,
                           ),
                         ),
                         InkWell(
@@ -119,18 +120,18 @@ class DashboardPage extends StatelessWidget {
                               const AccountsPage(),
                             );
                           },
-                          borderRadius: BorderRadius.circular(8),
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 2,
+                          borderRadius: BorderRadius.circular(10),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 3,
                             ),
                             child: Text(
                               'Lihat semua',
                               style: TextStyle(
                                 fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.accentDark,
+                                fontWeight: FontWeight.w700,
+                                color: context.brandSoftFg,
                               ),
                             ),
                           ),
@@ -141,16 +142,49 @@ class DashboardPage extends StatelessWidget {
                 ),
 
                 if (accounts.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    child: Text(
-                      'Belum ada akun',
-                      style: TextStyle(color: AppColors.textMuted),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(18),
+                      decoration: context.cardDecoration(radius: 20),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: context.surfaceVariant,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.account_balance_wallet_outlined,
+                              color: context.textMuted,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Belum ada akun',
+                              style: TextStyle(
+                                color: context.textSecondary,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   )
                 else
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 4,
@@ -198,29 +232,29 @@ class DashboardPage extends StatelessWidget {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           'Transaksi Terbaru',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                            letterSpacing: -0.2,
+                            fontWeight: FontWeight.w800,
+                            color: context.textPrimary,
+                            letterSpacing: -0.3,
                           ),
                         ),
                         InkWell(
                           onTap: onNavigateToTransactions,
-                          borderRadius: BorderRadius.circular(8),
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 2,
+                          borderRadius: BorderRadius.circular(10),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 3,
                             ),
                             child: Text(
                               'Lihat semua',
                               style: TextStyle(
                                 fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.accentDark,
+                                fontWeight: FontWeight.w700,
+                                color: context.brandSoftFg,
                               ),
                             ),
                           ),
@@ -230,91 +264,83 @@ class DashboardPage extends StatelessWidget {
                   ),
                 ),
 
-                // Transactions List Card Container
+                // Transactions Borderless Elevated Card
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: AppColors.border.withValues(alpha: 0.75),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.025),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: transactions.isEmpty
-                        ? Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 28,
-                              horizontal: 24,
-                            ),
-                            child: Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 48,
-                                    height: 48,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.surfaceVariant,
-                                      borderRadius: BorderRadius.circular(24),
-                                    ),
-                                    child: const Icon(
-                                      Icons.receipt_long_outlined,
-                                      color: AppColors.textMuted,
-                                      size: 24,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  const Text(
-                                    'Belum ada transaksi',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.textSecondary,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  const Text(
-                                    'Catat transaksi pertama Anda',
-                                    style: TextStyle(
-                                      color: AppColors.textMuted,
-                                      fontSize: 11,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
+                    decoration: context.cardDecoration(radius: 22),
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(22),
+                      clipBehavior: Clip.antiAlias,
+                      child: transactions.isEmpty
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 28,
+                                horizontal: 24,
                               ),
+                              child: Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 48,
+                                      height: 48,
+                                      decoration: BoxDecoration(
+                                        color: context.surfaceVariant,
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      child: Icon(
+                                        Icons.receipt_long_outlined,
+                                        color: context.textMuted,
+                                        size: 24,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      'Belum ada transaksi',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: context.textPrimary,
+                                        fontSize: 13.5,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      'Catat transaksi pertama Anda',
+                                      style: TextStyle(
+                                        color: context.textMuted,
+                                        fontSize: 12,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              itemCount: transactions.length,
+                              separatorBuilder: (context, index) => Divider(
+                                height: 1,
+                                color: context.dividerColor,
+                                indent: 64,
+                                endIndent: 16,
+                              ),
+                              itemBuilder: (context, index) {
+                                return TransactionItemTile(
+                                  transaction: transactions[index],
+                                  isCompact: true,
+                                );
+                              },
                             ),
-                          )
-                        : ListView.separated(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            padding: const EdgeInsets.symmetric(vertical: 2),
-                            itemCount: transactions.length,
-                            separatorBuilder: (context, index) => Divider(
-                              height: 1,
-                              color: AppColors.divider.withValues(alpha: 0.8),
-                              indent: 62,
-                              endIndent: 14,
-                            ),
-                            itemBuilder: (context, index) {
-                              return TransactionItemTile(
-                                transaction: transactions[index],
-                                isCompact: true,
-                              );
-                            },
-                          ),
+                    ),
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 28),
               ],
             ),
           ),

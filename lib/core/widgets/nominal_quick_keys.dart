@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../utils/currency_formatter.dart';
 import 'currency_amount_input.dart';
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_theme_ext.dart';
 
 enum NominalFormatMode {
   /// Formats as `Rp 10.000` (used by AddTransactionModal).
@@ -96,12 +96,12 @@ class NominalQuickKeys extends StatelessWidget {
       child: Row(
         mainAxisAlignment: alignment,
         children: [
-          const Text(
+          Text(
             'Tambah nol:',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,
-              color: AppColors.textMuted,
+              color: context.textSecondary,
             ),
           ),
           const SizedBox(width: 8),
@@ -145,10 +145,10 @@ class _ZeroKeyButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surfaceVariant,
+      color: context.surfaceVariant,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: context.borderColor),
       ),
       child: InkWell(
         onTap: () {
@@ -160,10 +160,10 @@ class _ZeroKeyButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: AppColors.primary,
+              color: context.brandSoftFg,
             ),
           ),
         ),

@@ -7,7 +7,7 @@ import '../../../app/app_state.dart';
 import '../../../core/utils/app_time_zone.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../data/export_file.dart';
 import '../data/financial_export_controller.dart';
 import '../data/financial_export_repository.dart';
@@ -178,33 +178,31 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        backgroundColor: Colors.white,
+        backgroundColor: ctx.surface,
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: isSurplus
-                    ? AppColors.incomeLight
-                    : AppColors.expenseLight,
+                color: isSurplus ? ctx.incomeBg : ctx.expenseBg,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 isSurplus
                     ? Icons.arrow_downward_rounded
                     : Icons.arrow_upward_rounded,
-                color: isSurplus ? AppColors.income : AppColors.expense,
+                color: isSurplus ? ctx.incomeColor : ctx.expenseColor,
                 size: 20,
               ),
             ),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Text(
                 'Catat penyesuaian saldo?',
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: ctx.textPrimary,
                 ),
               ),
             ),
@@ -217,22 +215,24 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.surfaceVariant.withValues(alpha: 0.6),
+                color: ctx.surfaceVariant.withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: ctx.borderColor),
               ),
               child: Column(
                 children: [
-                  _dialogRow('Saldo tercatat', recordedFormatted),
+                  _dialogRow(ctx, 'Saldo tercatat', recordedFormatted),
                   const SizedBox(height: 6),
-                  _dialogRow('Saldo rekening koran', statementFormatted),
-                  const Divider(height: 16),
+                  _dialogRow(ctx, 'Saldo rekening koran', statementFormatted),
+                  Divider(height: 16, color: ctx.dividerColor),
                   _dialogRow(
+                    ctx,
                     isSurplus ? 'Selisih pemasukan' : 'Selisih pengeluaran',
                     '${isSurplus ? '+' : '-'}$diffFormatted',
                     isHighlight: true,
-                    highlightColor:
-                        isSurplus ? AppColors.income : AppColors.expense,
+                    highlightColor: isSurplus
+                        ? ctx.incomeColor
+                        : ctx.expenseColor,
                   ),
                 ],
               ),
@@ -240,20 +240,20 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
             const SizedBox(height: 12),
             Text(
               'Referensi: ${preview.reference}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: AppColors.textSecondary,
+                color: ctx.textSecondary,
                 fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Selisih dicatat sebagai transaksi pemasukan/pengeluaran baru hari ini '
               'dan memengaruhi laporan. Riwayat lama tetap ada. '
               'Pastikan tidak ada transaksi bank yang belum dicatat.',
               style: TextStyle(
                 fontSize: 11.5,
-                color: AppColors.textMuted,
+                color: ctx.textMuted,
                 height: 1.35,
               ),
             ),
@@ -266,7 +266,8 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: ctx.brandColor,
+              foregroundColor: ctx.onBrand,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -377,6 +378,7 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
   }
 
   static Widget _dialogRow(
+    BuildContext context,
     String label,
     String value, {
     bool isHighlight = false,
@@ -390,7 +392,7 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: isHighlight ? FontWeight.w700 : FontWeight.w500,
-            color: isHighlight ? AppColors.textPrimary : AppColors.textSecondary,
+            color: isHighlight ? context.textPrimary : context.textSecondary,
           ),
         ),
         Text(
@@ -398,7 +400,7 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
           style: TextStyle(
             fontSize: isHighlight ? 14 : 12,
             fontWeight: isHighlight ? FontWeight.w800 : FontWeight.w600,
-            color: highlightColor ?? AppColors.textPrimary,
+            color: highlightColor ?? context.textPrimary,
           ),
         ),
       ],
@@ -414,7 +416,7 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
   }) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: AppColors.textSecondary),
+        Icon(icon, size: 16, color: context.textSecondary),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -422,7 +424,7 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
-              color: AppColors.textSecondary,
+              color: context.textSecondary,
             ),
           ),
         ),
@@ -432,7 +434,7 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
           style: TextStyle(
             fontSize: isBold ? 13 : 12,
             fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
-            color: valueColor ?? AppColors.textPrimary,
+            color: valueColor ?? context.textPrimary,
           ),
         ),
       ],
@@ -445,24 +447,24 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
     final active = controller;
     if (active == null || !active.isCurrent) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         appBar: AppBar(
-          backgroundColor: AppColors.background,
+          backgroundColor: context.bg,
           elevation: 0,
           scrolledUnderElevation: 0,
-          title: const Text(
+          title: Text(
             'Ekspor & Rekonsiliasi',
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 18,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
           ),
         ),
-        body: const Center(
+        body: Center(
           child: Text(
             'Masuk dan tunggu data lokal tersedia.',
-            style: TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.textSecondary),
           ),
         ),
       );
@@ -493,7 +495,7 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
-              color: activeTab ? AppColors.primary : Colors.transparent,
+              color: activeTab ? context.brandColor : Colors.transparent,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -502,7 +504,7 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
                 Icon(
                   icon,
                   size: 16,
-                  color: activeTab ? Colors.white : AppColors.textSecondary,
+                  color: activeTab ? context.onBrand : context.textSecondary,
                 ),
                 const SizedBox(width: 6),
                 Flexible(
@@ -512,7 +514,9 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: activeTab ? Colors.white : AppColors.textSecondary,
+                      color: activeTab
+                          ? context.onBrand
+                          : context.textSecondary,
                     ),
                   ),
                 ),
@@ -524,17 +528,17 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: const Text(
+        title: Text(
           'Ekspor & Rekonsiliasi',
           style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 18,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
           ),
         ),
         actions: [
@@ -544,7 +548,7 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
               hidden
                   ? Icons.visibility_off_rounded
                   : Icons.visibility_rounded,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
             onPressed: state.toggleHideBalance,
           ),
@@ -557,9 +561,9 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: AppColors.surfaceVariant,
+              color: context.surfaceVariant,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: context.borderColor),
             ),
             child: Row(
               children: [
@@ -577,16 +581,10 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.surface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
+                border: Border.all(color: context.borderColor),
+                boxShadow: context.softCardShadow,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -596,759 +594,769 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.accentLight,
+                          color: context.brandSoftBg,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.table_chart_rounded,
                           size: 20,
-                          color: AppColors.primary,
+                          color: context.brandColor,
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Ekspor data',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: context.textPrimary,
                           ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.textPrimary,
-                          side: const BorderSide(color: AppColors.border),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onPressed: saving ? null : () => pickDate(true),
-                        icon: const Icon(
-                          Icons.calendar_today_rounded,
-                          size: 15,
-                          color: AppColors.primary,
-                        ),
-                        label: Text(
-                          'Dari ${DateFormatter.formatShort(start)}',
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.textPrimary,
-                          side: const BorderSide(color: AppColors.border),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onPressed: saving ? null : () => pickDate(false),
-                        icon: const Icon(
-                          Icons.calendar_today_rounded,
-                          size: 15,
-                          color: AppColors.primary,
-                        ),
-                        label: Text(
-                          'Sampai ${DateFormatter.formatShort(end)}',
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  key: ValueKey('currency:$currency'),
-                  initialValue: currency,
-                  decoration: InputDecoration(
-                    labelText: 'Mata uang',
-                    labelStyle: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-                  items: [
-                    for (final code in currencies)
-                      DropdownMenuItem(value: code, child: Text(code)),
-                  ],
-                  onChanged: saving
-                      ? null
-                      : (v) => setState(() {
-                          currency = v!;
-                          accountId = null;
-                          result = null;
-                          message = null;
-                        }),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: saving ? null : () => saveExport(backup: true),
-                  icon: const Icon(Icons.backup_rounded, size: 18),
-                  label: Text('Simpan backup $currency (.mmbak)'),
-                ),
-                const SizedBox(height: 14),
-                DropdownButtonFormField<String>(
-                  key: ValueKey('export-account:$selectedAccount:$currency'),
-                  initialValue: selectedAccount,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: 'Akun ekspor',
-                    labelStyle: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-                  items: [
-                    const DropdownMenuItem<String>(
-                      value: null,
-                      child: Text('Semua akun milik sendiri'),
-                    ),
-                    for (final a in accounts)
-                      DropdownMenuItem(
-                        value: a['id'] as String,
-                        child: Text('${a['name']}'),
-                      ),
-                  ],
-                  onChanged: saving
-                      ? null
-                      : (v) => setState(() {
-                          accountId = v;
-                          result = null;
-                          message = null;
-                        }),
-                ),
-                const SizedBox(height: 14),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: saving
-                      ? null
-                      : () => perform(() {
-                          if (end.isBefore(start)) {
-                            throw StateError(
-                              'Tanggal akhir harus setelah tanggal awal.',
-                            );
-                          }
-                          result = repo.exportCalendar(
-                            startDate: start,
-                            endDate: end,
-                            timeZone: state.timeZone,
-                            currency: currency,
-                            accountId: selectedAccount,
-                          );
-                          message = null;
-                        }),
-                  icon: const Icon(Icons.table_view_outlined, size: 18),
-                  label: const Text(
-                    'Siapkan Excel',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-                if (result case final export?) ...[
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceVariant.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${export.excelRowCount} baris • ${export.currency}\n'
-                          'Uang masuk: ${hidden ? '••••••' : CurrencyFormatter.formatCurrency(financialDecimal(export.credits), currency: export.currency)}\n'
-                          'Uang keluar: ${hidden ? '••••••' : CurrencyFormatter.formatCurrency(financialDecimal(export.debits), currency: export.currency)}\n'
-                          'Selisih: ${hidden ? '••••••' : CurrencyFormatter.formatCurrency(financialDecimal(export.credits - export.debits), currency: export.currency)}',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            height: 1.4,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            FilledButton.icon(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: AppColors.primary,
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              onPressed: saving ? null : () => saveExport(),
-                              icon: const Icon(
-                                Icons.download_rounded,
-                                size: 16,
-                              ),
-                              label: Text(
-                                saving ? 'Menyimpan…' : 'Simpan Excel',
-                              ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: context.textPrimary,
+                            side: BorderSide(color: context.borderColor),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                          ],
+                          ),
+                          onPressed: saving ? null : () => pickDate(true),
+                          icon: Icon(
+                            Icons.calendar_today_rounded,
+                            size: 15,
+                            color: context.brandColor,
+                          ),
+                          label: Text(
+                            'Dari ${DateFormatter.formatShort(start)}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
                         ),
-                      ],
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: context.textPrimary,
+                            side: BorderSide(color: context.borderColor),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onPressed: saving ? null : () => pickDate(false),
+                          icon: Icon(
+                            Icons.calendar_today_rounded,
+                            size: 15,
+                            color: context.brandColor,
+                          ),
+                          label: Text(
+                            'Sampai ${DateFormatter.formatShort(end)}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    key: ValueKey('currency:$currency'),
+                    initialValue: currency,
+                    dropdownColor: context.surface,
+                    decoration: InputDecoration(
+                      labelText: 'Mata uang',
+                      labelStyle: TextStyle(
+                        color: context.textSecondary,
+                        fontSize: 13,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.borderColor),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.borderColor),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: context.brandColor,
+                          width: 1.5,
+                        ),
+                      ),
+                    ),
+                    items: [
+                      for (final code in currencies)
+                        DropdownMenuItem(value: code, child: Text(code)),
+                    ],
+                    onChanged: saving
+                        ? null
+                        : (v) => setState(() {
+                            currency = v!;
+                            accountId = null;
+                            result = null;
+                            message = null;
+                          }),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: saving ? null : () => saveExport(backup: true),
+                    icon: const Icon(Icons.backup_rounded, size: 18),
+                    label: Text('Simpan backup $currency (.mmbak)'),
+                  ),
+                  const SizedBox(height: 14),
+                  DropdownButtonFormField<String>(
+                    key: ValueKey('export-account:$selectedAccount:$currency'),
+                    initialValue: selectedAccount,
+                    isExpanded: true,
+                    dropdownColor: context.surface,
+                    decoration: InputDecoration(
+                      labelText: 'Akun ekspor',
+                      labelStyle: TextStyle(
+                        color: context.textSecondary,
+                        fontSize: 13,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.borderColor),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.borderColor),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: context.brandColor,
+                          width: 1.5,
+                        ),
+                      ),
+                    ),
+                    items: [
+                      const DropdownMenuItem<String>(
+                        value: null,
+                        child: Text('Semua akun milik sendiri'),
+                      ),
+                      for (final a in accounts)
+                        DropdownMenuItem(
+                          value: a['id'] as String,
+                          child: Text('${a['name']}'),
+                        ),
+                    ],
+                    onChanged: saving
+                        ? null
+                        : (v) => setState(() {
+                            accountId = v;
+                            result = null;
+                            message = null;
+                          }),
+                  ),
+                  const SizedBox(height: 14),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: context.brandColor,
+                      foregroundColor: context.onBrand,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: saving
+                        ? null
+                        : () => perform(() {
+                            if (end.isBefore(start)) {
+                              throw StateError(
+                                'Tanggal akhir harus setelah tanggal awal.',
+                              );
+                            }
+                            result = repo.exportCalendar(
+                              startDate: start,
+                              endDate: end,
+                              timeZone: state.timeZone,
+                              currency: currency,
+                              accountId: selectedAccount,
+                            );
+                            message = null;
+                          }),
+                    icon: const Icon(Icons.table_view_outlined, size: 18),
+                    label: const Text(
+                      'Siapkan Excel',
+                      style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
-                ],
-              ],
-            ),
-          )
-          else
-          // Section 2: Rekonsiliasi Saldo Card
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.border),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
+                  if (result case final export?) ...[
+                    const SizedBox(height: 14),
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.accentLight,
-                        borderRadius: BorderRadius.circular(10),
+                        color: context.surfaceVariant.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: context.borderColor),
                       ),
-                      child: const Icon(
-                        Icons.balance_rounded,
-                        size: 20,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Rekonsiliasi saldo saat ini',
+                            '${export.excelRowCount} baris • ${export.currency}\n'
+                            'Uang masuk: ${hidden ? '••••••' : CurrencyFormatter.formatCurrency(financialDecimal(export.credits), currency: export.currency)}\n'
+                            'Uang keluar: ${hidden ? '••••••' : CurrencyFormatter.formatCurrency(financialDecimal(export.debits), currency: export.currency)}\n'
+                            'Selisih: ${hidden ? '••••••' : CurrencyFormatter.formatCurrency(financialDecimal(export.credits - export.debits), currency: export.currency)}',
                             style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              height: 1.4,
+                              color: context.textPrimary,
                             ),
                           ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Cocokkan catatan aplikasi dengan mutasi bank',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: AppColors.textMuted,
-                            ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              FilledButton.icon(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: context.brandColor,
+                                  foregroundColor: context.onBrand,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                                onPressed: saving ? null : () => saveExport(),
+                                icon: const Icon(
+                                  Icons.download_rounded,
+                                  size: 16,
+                                ),
+                                label: Text(
+                                  saving ? 'Menyimpan…' : 'Simpan Excel',
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 14),
-                DropdownButtonFormField<String>(
-                  key: ValueKey('cash:$selectedCash'),
-                  initialValue: selectedCash,
-                  isExpanded: true,
-                  hint: const Text(
-                    'Pilih rekening kas / bank',
-                    style: TextStyle(fontSize: 13, color: AppColors.textMuted),
-                  ),
-                  decoration: InputDecoration(
-                    labelText: 'Akun rekonsiliasi',
-                    labelStyle: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    prefixIcon: const Icon(
-                      Icons.account_balance_wallet_outlined,
-                      size: 20,
-                      color: AppColors.primary,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 14,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
+                ],
+              ),
+            )
+          else
+            // Section 2: Rekonsiliasi Saldo Card
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: context.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: context.borderColor),
+                boxShadow: context.softCardShadow,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: context.brandSoftBg,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.balance_rounded,
+                          size: 20,
+                          color: context.brandColor,
+                        ),
                       ),
-                    ),
-                  ),
-                  items: [
-                    for (final a in cash)
-                      DropdownMenuItem(
-                        value: a['id'] as String,
-                        child: Row(
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: Text(
-                                '${a['name']}',
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13,
-                                  color: AppColors.textPrimary,
-                                ),
+                            Text(
+                              'Rekonsiliasi saldo saat ini',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: context.textPrimary,
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.surfaceVariant,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                hidden
-                                    ? '••••••'
-                                    : CurrencyFormatter.formatCurrency(
-                                        a['balance'],
-                                        currency: '${a['currency'] ?? 'IDR'}',
-                                      ),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
-                                ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Cocokkan catatan aplikasi dengan mutasi bank',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: context.textMuted,
                               ),
                             ),
                           ],
                         ),
                       ),
-                  ],
-                  onChanged: (v) => setState(() {
-                    reconciliationId = v;
-                    comparison = null;
-                    message = null;
-                  }),
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: statement,
-                  decoration: InputDecoration(
-                    labelText: 'Saldo rekening koran',
-                    hintText: '0',
-                    prefixText: 'Rp ',
-                    prefixStyle: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                      color: AppColors.textPrimary,
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  DropdownButtonFormField<String>(
+                    key: ValueKey('cash:$selectedCash'),
+                    initialValue: selectedCash,
+                    isExpanded: true,
+                    dropdownColor: context.surface,
+                    hint: Text(
+                      'Pilih rekening kas / bank',
+                      style: TextStyle(fontSize: 13, color: context.textMuted),
                     ),
-                    prefixIcon: const Icon(
-                      Icons.receipt_long_rounded,
-                      size: 20,
-                      color: AppColors.primary,
-                    ),
-                    helperText:
-                        'Saldo riil saat ini (mendukung minus jika overdraft)',
-                    helperMaxLines: 2,
-                    helperStyle: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textMuted,
-                    ),
-                    labelStyle: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 14,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
+                    decoration: InputDecoration(
+                      labelText: 'Akun rekonsiliasi',
+                      labelStyle: TextStyle(
+                        color: context.textSecondary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.account_balance_wallet_outlined,
+                        size: 20,
+                        color: context.brandColor,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 14,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.borderColor),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.borderColor),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: context.brandColor,
+                          width: 1.5,
+                        ),
                       ),
                     ),
-                  ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    signed: true,
-                  ),
-                  onChanged: _onStatementChanged,
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: reference,
-                  maxLength: 500,
-                  decoration: InputDecoration(
-                    labelText: 'Referensi rekening koran / alasan',
-                    hintText: 'Contoh: Rekening koran per 10 Nov 2026',
-                    prefixIcon: const Icon(
-                      Icons.description_outlined,
-                      size: 20,
-                      color: AppColors.textSecondary,
-                    ),
-                    helperText: 'Wajib diisi sebagai catatan audit rekonsiliasi',
-                    helperStyle: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textMuted,
-                    ),
-                    labelStyle: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 14,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-                  onChanged: (_) => setState(() => comparison = null),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.2,
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () => perform(() {
-                    comparison = repo.compare(
-                      selectedCash ?? '',
-                      normalizeStatementAmount(statement.text),
-                      reference.text,
-                    );
-                    message = null;
-                  }),
-                  icon: const Icon(
-                    Icons.compare_arrows_rounded,
-                    size: 18,
-                    color: AppColors.primary,
-                  ),
-                  label: const Text(
-                    'Bandingkan saldo',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13.5,
-                    ),
-                  ),
-                ),
-                if (comparison case final preview?) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: preview.difference == BigInt.zero
-                          ? AppColors.incomeLight.withValues(alpha: 0.5)
-                          : AppColors.surfaceVariant.withValues(alpha: 0.7),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: preview.difference == BigInt.zero
-                            ? AppColors.income.withValues(alpha: 0.3)
-                            : AppColors.border,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: preview.difference == BigInt.zero
-                                    ? AppColors.income
-                                    : (preview.difference > BigInt.zero
-                                          ? AppColors.primary
-                                          : AppColors.expense),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                preview.difference == BigInt.zero
-                                    ? Icons.check_rounded
-                                    : (preview.difference > BigInt.zero
-                                          ? Icons.add_rounded
-                                          : Icons.remove_rounded),
-                                size: 14,
-                                color: Colors.white,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                preview.difference == BigInt.zero
-                                    ? 'Saldo Cocok & Sesuai'
-                                    : (preview.difference > BigInt.zero
-                                          ? 'Selisih Lebih (Surplus)'
-                                          : 'Selisih Kurang (Defisit)'),
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: preview.difference == BigInt.zero
-                                      ? AppColors.income
-                                      : AppColors.textPrimary,
+                    items: [
+                      for (final a in cash)
+                        DropdownMenuItem(
+                          value: a['id'] as String,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${a['name']}',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                    color: context.textPrimary,
+                                  ),
                                 ),
                               ),
-                            ),
-                            if (preview.difference == BigInt.zero)
+                              const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.income.withValues(
-                                    alpha: 0.15,
-                                  ),
+                                  color: context.surfaceVariant,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
-                                child: const Text(
-                                  'Cocok',
+                                child: Text(
+                                  hidden
+                                      ? '••••••'
+                                      : CurrencyFormatter.formatCurrency(
+                                          a['balance'],
+                                          currency: '${a['currency'] ?? 'IDR'}',
+                                        ),
                                   style: TextStyle(
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.income,
+                                    color: context.brandColor,
                                   ),
                                 ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: AppColors.border.withValues(alpha: 0.6),
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              _summaryRow(
-                                icon: Icons.account_balance_wallet_rounded,
-                                label: 'Saldo Tercatat di Aplikasi',
-                                value: hidden
-                                    ? '••••••'
-                                    : CurrencyFormatter.formatMinorRupiah(
-                                        preview.recorded,
-                                      ),
-                              ),
-                              const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 8),
-                                child: Divider(height: 1),
-                              ),
-                              _summaryRow(
-                                icon: Icons.receipt_long_rounded,
-                                label: 'Saldo Rekening Koran Bank',
-                                value: hidden
-                                    ? '••••••'
-                                    : CurrencyFormatter.formatMinorRupiah(
-                                        preview.statement,
-                                      ),
-                              ),
-                              const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 8),
-                                child: Divider(height: 1),
-                              ),
-                              _summaryRow(
-                                icon: Icons.difference_rounded,
-                                label: 'Selisih Penyesuaian',
-                                value: hidden
-                                    ? '••••••'
-                                    : preview.difference == BigInt.zero
-                                    ? 'Rp 0'
-                                    : '${preview.difference > BigInt.zero ? '+' : '-'}${CurrencyFormatter.formatMinorRupiah(preview.difference.abs())}',
-                                valueColor: preview.difference == BigInt.zero
-                                    ? AppColors.income
-                                    : (preview.difference > BigInt.zero
-                                          ? AppColors.income
-                                          : AppColors.expense),
-                                isBold: true,
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        if (preview.difference == BigInt.zero)
-                          const Text(
-                            'Saldo lokal Anda sudah identik dengan rekening koran. Tidak ada transaksi penyesuaian yang perlu dibuat.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textMuted,
-                              height: 1.35,
+                    ],
+                    onChanged: (v) => setState(() {
+                      reconciliationId = v;
+                      comparison = null;
+                      message = null;
+                    }),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: statement,
+                    decoration: InputDecoration(
+                      labelText: 'Saldo rekening koran',
+                      hintText: '0',
+                      prefixText: 'Rp ',
+                      prefixStyle: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                        color: context.textPrimary,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.receipt_long_rounded,
+                        size: 20,
+                        color: context.brandColor,
+                      ),
+                      helperText:
+                          'Saldo riil saat ini (mendukung minus jika overdraft)',
+                      helperMaxLines: 2,
+                      helperStyle: TextStyle(
+                        fontSize: 11,
+                        color: context.textMuted,
+                      ),
+                      labelStyle: TextStyle(
+                        color: context.textSecondary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 14,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.borderColor),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.borderColor),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: context.brandColor,
+                          width: 1.5,
+                        ),
+                      ),
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      signed: true,
+                    ),
+                    onChanged: _onStatementChanged,
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: reference,
+                    maxLength: 500,
+                    decoration: InputDecoration(
+                      labelText: 'Referensi rekening koran / alasan',
+                      hintText: 'Contoh: Rekening koran per 10 Nov 2026',
+                      prefixIcon: Icon(
+                        Icons.description_outlined,
+                        size: 20,
+                        color: context.textSecondary,
+                      ),
+                      helperText:
+                          'Wajib diisi sebagai catatan audit rekonsiliasi',
+                      helperStyle: TextStyle(
+                        fontSize: 11,
+                        color: context.textMuted,
+                      ),
+                      labelStyle: TextStyle(
+                        color: context.textSecondary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 14,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.borderColor),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.borderColor),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: context.brandColor,
+                          width: 1.5,
+                        ),
+                      ),
+                    ),
+                    onChanged: (_) => setState(() => comparison = null),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: context.brandColor,
+                      side: BorderSide(
+                        color: context.brandColor,
+                        width: 1.2,
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: () => perform(() {
+                      comparison = repo.compare(
+                        selectedCash ?? '',
+                        normalizeStatementAmount(statement.text),
+                        reference.text,
+                      );
+                      message = null;
+                    }),
+                    icon: Icon(
+                      Icons.compare_arrows_rounded,
+                      size: 18,
+                      color: context.brandColor,
+                    ),
+                    label: const Text(
+                      'Bandingkan saldo',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  ),
+                  if (comparison case final preview?) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: preview.difference == BigInt.zero
+                            ? context.incomeBg
+                            : context.surfaceVariant.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: preview.difference == BigInt.zero
+                              ? context.incomeColor.withValues(alpha: 0.3)
+                              : context.borderColor,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: preview.difference == BigInt.zero
+                                      ? context.incomeColor
+                                      : (preview.difference > BigInt.zero
+                                            ? context.brandColor
+                                            : context.expenseColor),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  preview.difference == BigInt.zero
+                                      ? Icons.check_rounded
+                                      : (preview.difference > BigInt.zero
+                                            ? Icons.add_rounded
+                                            : Icons.remove_rounded),
+                                  size: 14,
+                                  color: context.onBrand,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  preview.difference == BigInt.zero
+                                      ? 'Saldo Cocok & Sesuai'
+                                      : (preview.difference > BigInt.zero
+                                            ? 'Selisih Lebih (Surplus)'
+                                            : 'Selisih Kurang (Defisit)'),
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: preview.difference == BigInt.zero
+                                        ? context.incomeColor
+                                        : context.textPrimary,
+                                  ),
+                                ),
+                              ),
+                              if (preview.difference == BigInt.zero)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: context.incomeColor.withValues(
+                                      alpha: 0.15,
+                                    ),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    'Cocok',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: context.incomeColor,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: context.surface,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: context.borderColor.withValues(
+                                  alpha: 0.6,
+                                ),
+                              ),
                             ),
-                          )
-                        else ...[
-                          Text(
-                            preview.difference > BigInt.zero
-                                ? 'Saldo rekening koran lebih tinggi. Menyetujui akan mencatat transaksi pemasukan penyesuaian baru.'
-                                : 'Saldo rekening koran lebih rendah. Menyetujui akan mencatat transaksi pengeluaran penyesuaian baru.',
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: AppColors.textMuted,
-                              height: 1.35,
+                            child: Column(
+                              children: [
+                                _summaryRow(
+                                  icon: Icons.account_balance_wallet_rounded,
+                                  label: 'Saldo Tercatat di Aplikasi',
+                                  value: hidden
+                                      ? '••••••'
+                                      : CurrencyFormatter.formatMinorRupiah(
+                                          preview.recorded,
+                                        ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  child: Divider(
+                                    height: 1,
+                                    color: context.dividerColor,
+                                  ),
+                                ),
+                                _summaryRow(
+                                  icon: Icons.receipt_long_rounded,
+                                  label: 'Saldo Rekening Koran Bank',
+                                  value: hidden
+                                      ? '••••••'
+                                      : CurrencyFormatter.formatMinorRupiah(
+                                          preview.statement,
+                                        ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  child: Divider(
+                                    height: 1,
+                                    color: context.dividerColor,
+                                  ),
+                                ),
+                                _summaryRow(
+                                  icon: Icons.difference_rounded,
+                                  label: 'Selisih Penyesuaian',
+                                  value: hidden
+                                      ? '••••••'
+                                      : preview.difference == BigInt.zero
+                                      ? 'Rp 0'
+                                      : '${preview.difference > BigInt.zero ? '+' : '-'}${CurrencyFormatter.formatMinorRupiah(preview.difference.abs())}',
+                                  valueColor: preview.difference == BigInt.zero
+                                      ? context.incomeColor
+                                      : (preview.difference > BigInt.zero
+                                            ? context.incomeColor
+                                            : context.expenseColor),
+                                  isBold: true,
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 12),
-                          FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 14,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              elevation: 0,
-                            ),
-                            icon: const Icon(Icons.tune_rounded, size: 18),
-                            onPressed: confirm,
-                            label: const Text(
-                              'Tinjau penyesuaian',
+                          if (preview.difference == BigInt.zero)
+                            Text(
+                              'Saldo lokal Anda sudah identik dengan rekening koran. Tidak ada transaksi penyesuaian yang perlu dibuat.',
                               style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13.5,
+                                fontSize: 12,
+                                color: context.textMuted,
+                                height: 1.35,
+                              ),
+                            )
+                          else ...[
+                            Text(
+                              preview.difference > BigInt.zero
+                                  ? 'Saldo rekening koran lebih tinggi. Menyetujui akan mencatat transaksi pemasukan penyesuaian baru.'
+                                  : 'Saldo rekening koran lebih rendah. Menyetujui akan mencatat transaksi pengeluaran penyesuaian baru.',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: context.textMuted,
+                                height: 1.35,
                               ),
                             ),
-                          ),
+                            const SizedBox(height: 12),
+                            FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: context.brandColor,
+                                foregroundColor: context.onBrand,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                elevation: 0,
+                              ),
+                              icon: const Icon(Icons.tune_rounded, size: 18),
+                              onPressed: confirm,
+                              label: const Text(
+                                'Tinjau penyesuaian',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
           if (error != null)
             Container(
               margin: const EdgeInsets.only(top: 12),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.expenseLight,
+                color: context.expenseBg,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: AppColors.expense.withValues(alpha: 0.3),
+                  color: context.expenseColor.withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.error_outline_rounded,
                     size: 16,
-                    color: AppColors.expense,
+                    color: context.expenseColor,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       error!,
-                      style: const TextStyle(
-                        color: AppColors.expense,
+                      style: TextStyle(
+                        color: context.expenseColor,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1362,26 +1370,26 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
               margin: const EdgeInsets.only(top: 12),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.incomeLight,
+                color: context.incomeBg,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: AppColors.income.withValues(alpha: 0.3),
+                  color: context.incomeColor.withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.check_circle_outline_rounded,
                     size: 16,
-                    color: AppColors.income,
+                    color: context.incomeColor,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: SelectableText(
                       message!,
-                      style: const TextStyle(
-                        color: AppColors.income,
+                      style: TextStyle(
+                        color: context.incomeColor,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1392,28 +1400,28 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
             ),
           const SizedBox(height: 16),
           Material(
-            color: Colors.white,
+            color: context.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: AppColors.border),
+              side: BorderSide(color: context.borderColor),
             ),
             clipBehavior: Clip.antiAlias,
-            child: const ExpansionTile(
-              tilePadding: EdgeInsets.symmetric(horizontal: 16),
-              childrenPadding: EdgeInsets.fromLTRB(16, 0, 16, 14),
-              shape: Border(),
-              collapsedShape: Border(),
+            child: ExpansionTile(
+              tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              shape: const Border(),
+              collapsedShape: const Border(),
               leading: Icon(
                 Icons.info_outline_rounded,
                 size: 18,
-                color: AppColors.textSecondary,
+                color: context.textSecondary,
               ),
               title: Text(
                 'Catatan ekspor & rekonsiliasi',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               children: [
@@ -1423,7 +1431,7 @@ class _FinancialExportPageState extends State<FinancialExportPage> {
                   '• Rekonsiliasi membandingkan saldo kas IDR saat ini dengan rekening koran dan mencatat selisih sebagai transaksi penyesuaian baru.',
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                     height: 1.5,
                   ),
                 ),

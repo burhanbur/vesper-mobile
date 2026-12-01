@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_theme_ext.dart';
 
 class AppSegmentOption<T> {
   final T value;
@@ -17,8 +18,7 @@ class AppSegmentOption<T> {
   });
 }
 
-/// Standardized segmented pill control used across reports, budget, bills,
-/// obligations, and forms to replace ad-hoc tab containers.
+/// Modern Wise/Apple-inspired segmented control with tactile active pill.
 class AppSegmentedControl<T> extends StatelessWidget {
   final List<AppSegmentOption<T>> options;
   final T selectedValue;
@@ -32,7 +32,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
     required this.selectedValue,
     required this.onChanged,
     this.padding = const EdgeInsets.all(4),
-    this.borderRadius = 14,
+    this.borderRadius = 16,
   });
 
   @override
@@ -40,7 +40,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
+        color: context.surfaceVariant,
         borderRadius: BorderRadius.circular(borderRadius),
       ),
       child: Row(
@@ -52,7 +52,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                 label: option.label,
                 icon: option.icon,
                 selected: option.value == selectedValue,
-                radius: (borderRadius - 4).clamp(8.0, 14.0),
+                radius: (borderRadius - 4).clamp(10.0, 14.0),
                 onTap: () {
                   if (option.value == selectedValue) return;
                   HapticFeedback.selectionClick();
@@ -84,45 +84,67 @@ class _SegmentPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
+    final selectedBg = isDark ? AppColors.accent : AppColors.primary;
+    final selectedFg = isDark ? AppColors.primaryDark : Colors.white;
+    final unselectedFg = context.textSecondary;
+
     return Semantics(
       button: true,
       selected: selected,
-      child: Material(
-        color: selected ? AppColors.primary : Colors.transparent,
-        borderRadius: BorderRadius.circular(radius),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(
-                    icon,
-                    size: 15,
-                    color: selected ? Colors.white : AppColors.textSecondary,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        decoration: BoxDecoration(
+          color: selected ? selectedBg : Colors.transparent,
+          borderRadius: BorderRadius.circular(radius),
+          boxShadow: selected && !isDark
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.22),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
                   ),
-                  const SizedBox(width: 5),
-                ],
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: selected ? Colors.white : AppColors.textSecondary,
+                ]
+              : null,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(radius),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(
+                      icon,
+                      size: 15,
+                      color: selected ? selectedFg : unselectedFg,
+                    ),
+                    const SizedBox(width: 5),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                        color: selected ? selectedFg : unselectedFg,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

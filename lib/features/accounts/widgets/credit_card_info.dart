@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/error_formatter.dart';
 import '../../../core/widgets/app_bottom_sheet_scaffold.dart';
 import '../../../core/widgets/app_toast.dart';
@@ -118,21 +118,25 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildGuideRow(
+              ctx,
               Icons.shopping_bag_outlined,
               'Belanja: Pilih kartu ini saat mencatat transaksi pengeluaran.',
             ),
             const SizedBox(height: 10),
             _buildGuideRow(
+              ctx,
               Icons.swap_horiz_rounded,
               'Bayar Tagihan: Transfer saldo dari rekening bank fisik ke kartu ini.',
             ),
             const SizedBox(height: 10),
             _buildGuideRow(
+              ctx,
               Icons.verified_user_outlined,
               'Pencatatan ini tidak melakukan debet otomatis ke bank penerbit.',
             ),
             const SizedBox(height: 10),
             _buildGuideRow(
+              ctx,
               Icons.info_outline_rounded,
               'Kelebihan bayar bukan kas likuid dan tidak menambah limit penerbit.',
             ),
@@ -152,16 +156,18 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.05),
+        color: color.withValues(alpha: context.isDark ? 0.12 : 0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.18)),
+        border: Border.all(
+          color: color.withValues(alpha: context.isDark ? 0.28 : 0.18),
+        ),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
+              color: color.withValues(alpha: context.isDark ? 0.2 : 0.12),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(icon, size: 16, color: color),
@@ -173,9 +179,9 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.textMuted,
+                    color: context.textMuted,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -198,18 +204,18 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
     );
   }
 
-  Widget _buildGuideRow(IconData icon, String text) {
+  Widget _buildGuideRow(BuildContext ctx, IconData icon, String text) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 15, color: AppColors.primary),
+        Icon(icon, size: 15, color: ctx.brandColor),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppColors.textSecondary,
+              color: ctx.textSecondary,
               height: 1.35,
             ),
           ),
@@ -248,10 +254,10 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
         : 0.0;
     final percentStr = (percent * 100).toStringAsFixed(0);
     final barColor = percent > 0.8
-        ? AppColors.expense
+        ? context.expenseColor
         : percent > 0.5
-        ? AppColors.warning
-        : AppColors.primary;
+        ? context.warningColor
+        : context.brandColor;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -262,18 +268,14 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.surface,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: AppColors.border.withValues(alpha: 0.7),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+                color: context.borderColor.withValues(
+                  alpha: context.isDark ? 0.9 : 0.7,
                 ),
-              ],
+              ),
+              boxShadow: context.softCardShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,22 +288,22 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                         Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.1),
+                            color: context.brandColor.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.speed_rounded,
                             size: 16,
-                            color: AppColors.primary,
+                            color: context.brandColor,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Text(
+                        Text(
                           'Penggunaan Limit',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: context.textPrimary,
                           ),
                         ),
                       ],
@@ -316,7 +318,9 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: barColor.withValues(alpha: 0.1),
+                              color: barColor.withValues(
+                                alpha: context.isDark ? 0.16 : 0.1,
+                              ),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -338,10 +342,10 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                             minWidth: 30,
                             minHeight: 30,
                           ),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.help_outline_rounded,
                             size: 18,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                           ),
                           onPressed: _showCreditCardGuide,
                         ),
@@ -356,7 +360,7 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                     child: LinearProgressIndicator(
                       value: percent,
                       minHeight: 8,
-                      backgroundColor: AppColors.surfaceVariant,
+                      backgroundColor: context.surfaceVariant,
                       valueColor: AlwaysStoppedAnimation<Color>(barColor),
                     ),
                   ),
@@ -366,18 +370,18 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                     children: [
                       Text(
                         'Terpakai: ${money(summary.debt)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                       ),
                       Text(
                         'Total Limit: ${money(limitMinor)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                       ),
                     ],
@@ -389,23 +393,25 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceVariant.withValues(alpha: 0.6),
+                      color: context.surfaceVariant.withValues(
+                        alpha: context.isDark ? 0.85 : 0.6,
+                      ),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(
                           Icons.info_outline_rounded,
                           size: 15,
-                          color: AppColors.textMuted,
+                          color: context.textMuted,
                         ),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'Limit belum diatur. Atur limit kartu untuk memantau sisa kuota belanja.',
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textMuted,
+                              color: context.textMuted,
                             ),
                           ),
                         ),
@@ -418,27 +424,27 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppColors.expenseLight,
+                      color: context.expenseBg,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: AppColors.expense.withValues(alpha: 0.3),
+                        color: context.expenseColor.withValues(alpha: 0.35),
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(
                           Icons.warning_amber_rounded,
                           size: 16,
-                          color: AppColors.expense,
+                          color: context.expenseColor,
                         ),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'Melebihi limit kartu. Pencatatan pengeluaran tetap diperbolehkan.',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.expense,
+                              color: context.expenseColor,
                             ),
                           ),
                         ),
@@ -448,7 +454,7 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                 ],
 
                 const SizedBox(height: 16),
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: context.dividerColor),
                 const SizedBox(height: 12),
 
                 // Stats Metrics Grid
@@ -459,7 +465,7 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                         label: 'Utang Terpakai',
                         value: money(summary.debt),
                         icon: Icons.receipt_long_rounded,
-                        color: AppColors.expense,
+                        color: context.expenseColor,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -470,7 +476,7 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                             ? 'Tidak dilacak'
                             : money(summary.remaining!),
                         icon: Icons.pie_chart_outline_rounded,
-                        color: AppColors.primary,
+                        color: context.brandColor,
                       ),
                     ),
                   ],
@@ -481,7 +487,7 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                     label: 'Kelebihan Bayar',
                     value: money(summary.overpayment),
                     icon: Icons.account_balance_wallet_outlined,
-                    color: AppColors.info,
+                    color: context.infoColor,
                     fullWidth: true,
                   ),
                 ],
@@ -500,8 +506,8 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: pending
-                                ? AppColors.warning
-                                : AppColors.primary,
+                                ? context.warningColor
+                                : context.brandColor,
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -511,8 +517,8 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: pending
-                                ? AppColors.warning
-                                : AppColors.textSecondary,
+                                ? context.warningColor
+                                : context.textSecondary,
                           ),
                         ),
                       ],
@@ -523,13 +529,14 @@ class _CreditCardInfoState extends State<CreditCardInfo> {
                         true))
                       OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
+                          foregroundColor: context.brandColor,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 6,
                           ),
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          side: const BorderSide(color: AppColors.primary),
+                          side: BorderSide(color: context.brandColor),
                         ),
                         icon: const Icon(Icons.tune_rounded, size: 14),
                         label: Text(

@@ -403,6 +403,30 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   AppFlowStep get currentFlow => _currentFlow;
   bool get isOfflineMode => _offline;
   bool get isBalanceHidden => _hidden;
+
+  ThemeMode _themeMode = ThemeMode.light;
+  ThemeMode get themeMode {
+    final stored = repository?.state['theme_mode']?.toString();
+    switch (stored) {
+      case 'dark':
+        return ThemeMode.dark;
+      case 'system':
+        return ThemeMode.system;
+      case 'light':
+        return ThemeMode.light;
+      default:
+        return _themeMode;
+    }
+  }
+
+  void setThemeMode(ThemeMode mode) {
+    _themeMode = mode;
+    final repo = repository;
+    if (repo != null) {
+      repo.atomic(() => repo.state['theme_mode'] = mode.name);
+    }
+    _notify();
+  }
   void _notify() {
     if (!_disposed) notifyListeners();
   }

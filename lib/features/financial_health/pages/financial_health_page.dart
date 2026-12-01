@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -49,7 +50,7 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, update) => Material(
-          color: Colors.white,
+          color: ctx.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           clipBehavior: Clip.antiAlias,
           child: SafeArea(
@@ -68,7 +69,7 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.grey[300],
+                        color: ctx.borderColor,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -81,23 +82,23 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.1),
+                            color: ctx.brandSoftBg,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.health_and_safety_rounded,
-                            color: AppColors.primary,
+                            color: ctx.brandColor,
                             size: 20,
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'Asumsi indikator',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: ctx.textPrimary,
                             ),
                           ),
                         ),
@@ -110,7 +111,7 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                       ],
                     ),
                   ),
-                  const Divider(height: 1, color: AppColors.border),
+                  Divider(height: 1, color: ctx.borderColor),
                   Flexible(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.all(20),
@@ -121,27 +122,25 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceVariant.withValues(
-                                alpha: 0.6,
-                              ),
+                              color: ctx.surfaceVariant.withValues(alpha: 0.6),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppColors.border),
+                              border: Border.all(color: ctx.borderColor),
                             ),
-                            child: const Row(
+                            child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Icon(
                                   Icons.info_outline_rounded,
                                   size: 15,
-                                  color: AppColors.textMuted,
+                                  color: ctx.textMuted,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     'Disimpan hanya di perangkat ini. Tidak mengubah transaksi atau pengaturan Dana Darurat.',
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: AppColors.textMuted,
+                                      color: ctx.textMuted,
                                       height: 1.35,
                                     ),
                                   ),
@@ -153,10 +152,11 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                           DropdownButtonFormField<int>(
                             initialValue: months,
                             isExpanded: true,
+                            dropdownColor: ctx.surface,
                             decoration: InputDecoration(
                               labelText: 'Periode evaluasi (bulan penuh)',
-                              labelStyle: const TextStyle(
-                                color: AppColors.textSecondary,
+                              labelStyle: TextStyle(
+                                color: ctx.textSecondary,
                                 fontSize: 13,
                               ),
                               border: OutlineInputBorder(
@@ -179,24 +179,24 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                           const SizedBox(height: 8),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text(
+                            title: Text(
                               'Sertakan dividen neto sebagai pemasukan',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
-                                color: AppColors.textPrimary,
+                                color: ctx.textPrimary,
                               ),
                             ),
                             value: dividends,
                             onChanged: (v) => update(() => dividends = v),
                           ),
                           const SizedBox(height: 8),
-                          const Text(
+                          Text(
                             'Rekening kas IDR yang dihitung:',
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: ctx.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -237,9 +237,9 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                   ),
                   Container(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      border: Border(top: BorderSide(color: AppColors.border)),
+                    decoration: BoxDecoration(
+                      color: ctx.surface,
+                      border: Border(top: BorderSide(color: ctx.borderColor)),
                     ),
                     child: Row(
                       children: [
@@ -253,7 +253,8 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                         Expanded(
                           child: FilledButton(
                             style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.primary,
+                              backgroundColor: ctx.brandColor,
+                              foregroundColor: ctx.onBrand,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -306,7 +307,7 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -326,7 +327,7 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: ctx.borderColor,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -336,10 +337,10 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                     Expanded(
                       child: Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: ctx.textPrimary,
                         ),
                       ),
                     ),
@@ -351,7 +352,7 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                     ),
                   ],
                 ),
-                const Divider(height: 16, color: AppColors.border),
+                Divider(height: 16, color: ctx.borderColor),
                 if (current.netWorthSessionKey == session &&
                     current.isBalanceHidden == hidden)
                   ...children
@@ -372,24 +373,24 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
       padding: const EdgeInsets.all(14),
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant.withValues(alpha: 0.55),
+        color: context.surfaceVariant.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.borderColor),
       ),
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[
             if (i > 0)
-              const Divider(height: 14, color: AppColors.borderSubtle),
+              Divider(height: 14, color: context.borderSubtleColor),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Text(
                     rows[i].$1,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -399,10 +400,10 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                   child: Text(
                     rows[i].$2,
                     textAlign: TextAlign.right,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
                 ),
@@ -419,26 +420,26 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.06),
+        color: context.brandSoftBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.16)),
+        border: Border.all(color: context.brandColor.withValues(alpha: 0.25)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.functions_rounded,
             size: 16,
-            color: AppColors.primary,
+            color: context.brandColor,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               formula,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                color: context.textPrimary,
                 height: 1.35,
               ),
             ),
@@ -452,10 +453,10 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
     padding: const EdgeInsets.only(bottom: 10),
     child: Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 12.5,
         height: 1.45,
-        color: AppColors.textSecondary,
+        color: context.textSecondary,
       ),
     ),
   );
@@ -470,10 +471,10 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
     String? subtitle,
   }) {
     return Material(
-      color: Colors.white,
+      color: context.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: context.borderColor),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -492,10 +493,10 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
                   Text(
@@ -504,7 +505,7 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                       fontSize: valueText == 'Belum tersedia' ? 12 : 14,
                       fontWeight: FontWeight.w800,
                       color: valueText == 'Belum tersedia'
-                          ? AppColors.textMuted
+                          ? context.textMuted
                           : barColor,
                     ),
                   ),
@@ -516,7 +517,7 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                 child: LinearProgressIndicator(
                   value: progressValue.clamp(0.0, 1.0),
                   minHeight: 7,
-                  backgroundColor: const Color(0xFFF1F5F9),
+                  backgroundColor: context.surfaceVariant,
                   valueColor: AlwaysStoppedAnimation<Color>(barColor),
                 ),
               ),
@@ -524,9 +525,9 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                 const SizedBox(height: 6),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.textMuted,
+                    color: context.textMuted,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -601,11 +602,11 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
   }
 
   Color _getScoreColor(int? score) {
-    if (score == null) return AppColors.textMuted;
-    if (score >= 80) return AppColors.income;
-    if (score >= 65) return AppColors.income;
-    if (score >= 50) return AppColors.warning;
-    return AppColors.expense;
+    if (score == null) return context.textMuted;
+    if (score >= 80) return context.incomeColor;
+    if (score >= 65) return context.incomeColor;
+    if (score >= 50) return context.warningColor;
+    return context.expenseColor;
   }
 
   @override
@@ -613,10 +614,13 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
     final state = AppStateScope.of(context), repo = repository;
     if (repo == null) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         appBar: AppBar(title: const Text('Indikator Keuangan')),
-        body: const Center(
-          child: Text('Masuk untuk membuka indikator keuangan.'),
+        body: Center(
+          child: Text(
+            'Masuk untuk membuka indikator keuangan.',
+            style: TextStyle(color: context.textSecondary),
+          ),
         ),
       );
     }
@@ -639,17 +643,17 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
         : '${healthDecimal(value).replaceAll('.', ',')}$unit';
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: const Text(
+        title: Text(
           'Indikator Keuangan',
           style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 18,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
           ),
         ),
         actions: [
@@ -690,18 +694,18 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                     children: [
                       Text(
                         '${r.months} bulan penuh',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         '${DateFormatter.formatShort(state.timeZone.at(r.start))} – ${DateFormatter.formatShort(state.timeZone.at(r.end.subtract(const Duration(microseconds: 1))))}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                       ),
                     ],
@@ -710,7 +714,7 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                 TextButton(
                   onPressed: configure,
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primary,
+                    foregroundColor: context.brandColor,
                   ),
                   child: const Text('Ubah asumsi'),
                 ),
@@ -759,12 +763,12 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                                       ),
                                     ),
                                     const SizedBox(height: 2),
-                                    const Text(
+                                    Text(
                                       '/ 100',
                                       style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColors.textMuted,
+                                        color: context.textMuted,
                                       ),
                                     ),
                                   ],
@@ -778,14 +782,14 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                     Center(
                       child: Column(
                         children: [
-                          const Wrap(
+                          Wrap(
                             crossAxisAlignment: WrapCrossAlignment.center,
                             alignment: WrapAlignment.center,
                             spacing: 8,
                             children: [
                               Icon(
                                 Icons.monitor_heart_rounded,
-                                color: Color(0xFFEF4444),
+                                color: context.expenseColor,
                                 size: 22,
                               ),
                               Text(
@@ -794,20 +798,20 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
+                                  color: context.textPrimary,
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 6),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
                               'Ringkasan tabungan, likuiditas kas, dana darurat, dan beban utang.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textSecondary,
+                                color: context.textSecondary,
                                 height: 1.4,
                               ),
                             ),
@@ -819,7 +823,7 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: scoreColor.withValues(alpha: 0.1),
+                              color: scoreColor.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
                                 color: scoreColor.withValues(alpha: 0.3),
@@ -853,20 +857,20 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                   ? 0.0
                   : (r.savingPercent!.toDouble() / 2000.0).clamp(0.0, 1.0),
               barColor: r.savingPercent == null
-                  ? AppColors.textMuted
+                  ? context.textMuted
                   : r.savingPercent! >= BigInt.from(2000)
-                  ? AppColors.income
+                  ? context.incomeColor
                   : r.savingPercent! >= BigInt.from(1000)
-                  ? AppColors.warning
-                  : AppColors.expense,
+                  ? context.warningColor
+                  : context.expenseColor,
               subtitle: 'Porsi pemasukan yang tersisa (target ≥ 20%)',
               onTap: () => showDetails('Rasio tabungan', [
                 Text(
                   ratio(r.savingPercent, '%'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -889,15 +893,15 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
               title: 'Likuiditas Kas',
               valueText: ratio(r.liquidityMonths, ' bulan'),
               progressValue: (r.liquidityMonths?.toDouble() ?? 0) / 300.0,
-              barColor: const Color(0xFF8B5CF6),
+              barColor: context.investColor,
               subtitle: 'Cakupan kas bebas untuk kebutuhan rutin',
               onTap: () => showDetails('Likuiditas kas bebas', [
                 Text(
                   ratio(r.liquidityMonths, ' bulan'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -921,17 +925,17 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
               progressValue: r.emergencyMonths != null
                   ? (r.emergencyMonths!.toDouble() / 600.0)
                   : 0.0,
-              barColor: const Color(0xFF3B82F6),
+              barColor: context.infoColor,
               subtitle: r.emergencyMonths != null
                   ? '${ratio(r.emergencyMonths, ' bulan')} per hari ini'
                   : 'Cakupan pengeluaran wajib',
               onTap: () => showDetails('Cakupan dana darurat', [
                 Text(
                   ratio(r.emergencyMonths, ' bulan'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -967,20 +971,20 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                       1.0,
                     ),
               barColor: r.debtPercent == null
-                  ? AppColors.textMuted
+                  ? context.textMuted
                   : r.debtPercent! <= BigInt.from(3000)
-                  ? AppColors.income
+                  ? context.incomeColor
                   : r.debtPercent! <= BigInt.from(4500)
-                  ? AppColors.warning
-                  : AppColors.expense,
+                  ? context.warningColor
+                  : context.expenseColor,
               subtitle: 'Porsi pemasukan untuk cicilan utang',
               onTap: () => showDetails('Beban pembayaran utang', [
                 Text(
                   ratio(r.debtPercent, '%'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -998,7 +1002,7 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
             ),
             const SizedBox(height: 16),
 
-            // 4. Bottom Metric Cards (Harmonized Deep Emerald & Crisp White)
+            // 4. Bottom Metric Cards (Harmonized Deep Emerald & Adaptive Surface)
             Row(
               children: [
                 Expanded(
@@ -1060,19 +1064,19 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.surface,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(color: context.borderColor),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'RASIO MENABUNG',
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                             letterSpacing: 0.5,
                           ),
                         ),
@@ -1089,7 +1093,7 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                             style: AppTextStyles.money(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
+                              color: context.brandColor,
                             ),
                           ),
                         ),
@@ -1105,7 +1109,7 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Material(
-                  color: AppColors.surfaceVariant,
+                  color: context.surfaceVariant,
                   borderRadius: BorderRadius.circular(12),
                   child: InkWell(
                     key: const ValueKey('health_notes'),
@@ -1117,25 +1121,25 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                       padding: const EdgeInsets.all(12),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.info_outline_rounded,
                             size: 18,
-                            color: AppColors.accentDark,
+                            color: context.brandSoftFg,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               '${r.warnings.length} catatan tentang kelengkapan data',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textSecondary,
+                                color: context.textSecondary,
                               ),
                             ),
                           ),
-                          const Icon(
+                          Icon(
                             Icons.chevron_right_rounded,
                             size: 18,
-                            color: AppColors.textMuted,
+                            color: context.textMuted,
                           ),
                         ],
                       ),
@@ -1187,7 +1191,7 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                 ),
               ]),
             ),
-            const Divider(color: AppColors.borderSubtle),
+            Divider(color: context.borderSubtleColor),
             Wrap(
               spacing: 12,
               children: [

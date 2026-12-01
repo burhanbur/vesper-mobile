@@ -11,6 +11,7 @@ import '../../obligations/pages/obligations_page.dart';
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../app/widgets/shell_management_scope.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/error_formatter.dart';
@@ -125,7 +126,7 @@ class _AccountsPageState extends State<AccountsPage> {
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (modalCtx, setModalState) => Material(
-          color: Colors.white,
+          color: modalCtx.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           child: Padding(
             padding: EdgeInsets.only(
@@ -145,7 +146,7 @@ class _AccountsPageState extends State<AccountsPage> {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        color: AppColors.border,
+                        color: modalCtx.borderColor,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -153,28 +154,31 @@ class _AccountsPageState extends State<AccountsPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Tambah Akun / Rekening Baru',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: modalCtx.textPrimary,
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: modalCtx.textSecondary,
+                        ),
                         onPressed: () => Navigator.of(ctx).pop(),
                       ),
                     ],
                   ),
                   const SizedBox(height: 14),
                   if (!isCreditCard)
-                    const Text(
+                    Text(
                       'Tipe Akun',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: modalCtx.textSecondary,
                       ),
                     ),
                   const SizedBox(height: 8),
@@ -185,17 +189,26 @@ class _AccountsPageState extends State<AccountsPage> {
                       children: newAccountTypes.map((def) {
                         final isSelected = selectedAccountTypeId == def['id'];
                         return ChoiceChip(
-                          avatar: const Icon(
+                          avatar: Icon(
                             Icons.account_balance_wallet_rounded,
                             size: 16,
+                            color: isSelected
+                                ? modalCtx.onBrand
+                                : modalCtx.textSecondary,
                           ),
                           label: Text(def['name'] as String),
                           selected: isSelected,
-                          selectedColor: AppColors.primary,
+                          selectedColor: modalCtx.brandColor,
+                          backgroundColor: modalCtx.surfaceVariant,
+                          side: BorderSide(
+                            color: isSelected
+                                ? modalCtx.brandColor
+                                : modalCtx.borderColor,
+                          ),
                           labelStyle: TextStyle(
                             color: isSelected
-                                ? Colors.white
-                                : AppColors.textPrimary,
+                                ? modalCtx.onBrand
+                                : modalCtx.textPrimary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -212,9 +225,13 @@ class _AccountsPageState extends State<AccountsPage> {
                     ),
                   const SizedBox(height: 16),
                   SwitchListTile(
-                    title: const Text('Kartu kredit'),
-                    subtitle: const Text(
+                    title: Text(
+                      'Kartu kredit',
+                      style: TextStyle(color: modalCtx.textPrimary),
+                    ),
+                    subtitle: Text(
                       'Catat belanja, tagihan, dan sisa limit kartu.',
+                      style: TextStyle(color: modalCtx.textSecondary),
                     ),
                     value: isCreditCard,
                     onChanged: (value) => setModalState(() {
@@ -257,6 +274,7 @@ class _AccountsPageState extends State<AccountsPage> {
                       controller: limitController,
                       inputFormatters: const [CurrencyAmountInput()],
                       keyboardType: TextInputType.number,
+                      style: TextStyle(color: modalCtx.textPrimary),
                       decoration: const InputDecoration(
                         labelText: 'Limit kartu (Rp)',
                         prefixText: 'Rp ',
@@ -270,12 +288,12 @@ class _AccountsPageState extends State<AccountsPage> {
                       keyPrefix: 'account_limit',
                     ),
                   ],
-                  const Text(
+                  Text(
                     'Nama Akun',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
+                      color: modalCtx.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -283,6 +301,7 @@ class _AccountsPageState extends State<AccountsPage> {
                     controller: nameController,
                     textCapitalization: TextCapitalization.words,
                     inputFormatters: const [CapitalizeWordsInputFormatter()],
+                    style: TextStyle(color: modalCtx.textPrimary),
                     decoration: const InputDecoration(
                       hintText: 'Contoh: BCA Tabungan atau Kantong Bersama',
                       prefixIcon: Icon(Icons.account_balance_wallet_outlined),
@@ -290,12 +309,12 @@ class _AccountsPageState extends State<AccountsPage> {
                   ),
                   const SizedBox(height: 16),
                   if (!isCreditCard) ...[
-                    const Text(
+                    Text(
                       'Saldo Awal (Rp)',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: modalCtx.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -304,6 +323,7 @@ class _AccountsPageState extends State<AccountsPage> {
                       enabled: !isCreditCard,
                       keyboardType: TextInputType.number,
                       inputFormatters: const [CurrencyTextInputFormatter()],
+                      style: TextStyle(color: modalCtx.textPrimary),
                       decoration: const InputDecoration(
                         hintText: 'Contoh: 1.000.000 (opsional)',
                         helperText:
@@ -318,30 +338,31 @@ class _AccountsPageState extends State<AccountsPage> {
                       keyPrefix: 'account_balance',
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'Nomor Rekening / Keterangan',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: modalCtx.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 6),
                     TextField(
                       controller: numberController,
                       enabled: !isCreditCard,
+                      style: TextStyle(color: modalCtx.textPrimary),
                       decoration: const InputDecoration(
                         hintText: 'Contoh: 1234 5678 90',
                         prefixIcon: Icon(Icons.numbers_rounded),
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'Kelas Aset (Alokasi Aset)',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: modalCtx.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -349,6 +370,11 @@ class _AccountsPageState extends State<AccountsPage> {
                       key: const ValueKey('account_asset_class_dropdown'),
                       initialValue: selectedAssetClass,
                       isExpanded: true,
+                      dropdownColor: modalCtx.surface,
+                      style: TextStyle(
+                        color: modalCtx.textPrimary,
+                        fontSize: 14,
+                      ),
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.pie_chart_outline_rounded),
                         helperText:
@@ -368,6 +394,7 @@ class _AccountsPageState extends State<AccountsPage> {
                             child: Text(
                               allocationLabels[kind] ?? kind,
                               overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: modalCtx.textPrimary),
                             ),
                           ),
                       ],
@@ -381,12 +408,12 @@ class _AccountsPageState extends State<AccountsPage> {
                   ],
                   // Nested Pocket Option
                   if (!isCreditCard) ...[
-                    const Text(
+                    Text(
                       'Jadikan Kantong (Child Pocket)?',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: modalCtx.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -394,21 +421,30 @@ class _AccountsPageState extends State<AccountsPage> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceVariant,
+                          color: modalCtx.surfaceVariant,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<String?>(
                             value: selectedParentId,
                             isExpanded: true,
-                            hint: const Text(
+                            dropdownColor: modalCtx.surface,
+                            style: TextStyle(
+                              color: modalCtx.textPrimary,
+                              fontSize: 14,
+                            ),
+                            hint: Text(
                               'Bukan Kantong (Akun Utama Terpisah)',
+                              style: TextStyle(color: modalCtx.textMuted),
                             ),
                             items: [
-                              const DropdownMenuItem<String?>(
+                              DropdownMenuItem<String?>(
                                 value: null,
                                 child: Text(
                                   'Bukan Kantong (Akun Utama Terpisah)',
+                                  style: TextStyle(
+                                    color: modalCtx.textPrimary,
+                                  ),
                                 ),
                               ),
                               ...parentCandidates.map(
@@ -416,6 +452,9 @@ class _AccountsPageState extends State<AccountsPage> {
                                   value: p.id,
                                   child: Text(
                                     'Di bawah ${p.name} (${p.institution})',
+                                    style: TextStyle(
+                                      color: modalCtx.textPrimary,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -433,26 +472,26 @@ class _AccountsPageState extends State<AccountsPage> {
                           vertical: 12,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceVariant.withValues(
-                            alpha: 0.5,
+                          color: modalCtx.surfaceVariant.withValues(
+                            alpha: modalCtx.isDark ? 0.85 : 0.5,
                           ),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.border),
+                          border: Border.all(color: modalCtx.borderColor),
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
                             Icon(
                               Icons.info_outline_rounded,
                               size: 16,
-                              color: AppColors.textMuted,
+                              color: modalCtx.textMuted,
                             ),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'Belum ada akun utama yang dapat dijadikan induk kantong.',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.textMuted,
+                                  color: modalCtx.textMuted,
                                 ),
                               ),
                             ),
@@ -508,7 +547,10 @@ class _AccountsPageState extends State<AccountsPage> {
                         SnackBar(
                           behavior: SnackBarBehavior.floating,
                           backgroundColor: AppColors.primary,
-                          content: Text('Akun "$name" berhasil ditambahkan!'),
+                          content: Text(
+                            'Akun "$name" berhasil ditambahkan!',
+                            style: const TextStyle(color: Colors.white),
+                          ),
                         ),
                       );
                     },
@@ -586,9 +628,11 @@ class _AccountsPageState extends State<AccountsPage> {
               top: 16,
               bottom: MediaQuery.of(modalCtx).viewInsets.bottom + 24,
             ),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            decoration: BoxDecoration(
+              color: modalCtx.surface,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
             ),
             child: SingleChildScrollView(
               child: Column(
@@ -601,7 +645,7 @@ class _AccountsPageState extends State<AccountsPage> {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        color: AppColors.border,
+                        color: modalCtx.borderColor,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -614,7 +658,9 @@ class _AccountsPageState extends State<AccountsPage> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.12),
+                          color: color.withValues(
+                            alpha: modalCtx.isDark ? 0.18 : 0.12,
+                          ),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Icon(
@@ -630,25 +676,28 @@ class _AccountsPageState extends State<AccountsPage> {
                           children: [
                             Text(
                               account.name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: modalCtx.textPrimary,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
                               '${account.institution.isNotEmpty ? '${account.institution} • ' : ''}${account.accountNumber}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textMuted,
+                                color: modalCtx.textMuted,
                               ),
                             ),
                           ],
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: modalCtx.textSecondary,
+                        ),
                         onPressed: () => Navigator.of(ctx).pop(),
                       ),
                     ],
@@ -658,27 +707,28 @@ class _AccountsPageState extends State<AccountsPage> {
 
                   // Account Edit Card (Name & Type)
                   Material(
-                    color: Colors.white,
+                    color: modalCtx.surface,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
-                      side: const BorderSide(color: AppColors.border),
+                      side: BorderSide(color: modalCtx.borderColor),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Informasi & Jenis Akun',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: modalCtx.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 12),
                           TextFormField(
                             controller: nameController,
+                            style: TextStyle(color: modalCtx.textPrimary),
                             decoration: InputDecoration(
                               labelText: 'Nama Rekening / Akun',
                               border: OutlineInputBorder(
@@ -696,27 +746,27 @@ class _AccountsPageState extends State<AccountsPage> {
                               margin: const EdgeInsets.only(bottom: 8),
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: AppColors.surfaceVariant.withValues(
-                                  alpha: 0.6,
+                                color: modalCtx.surfaceVariant.withValues(
+                                  alpha: modalCtx.isDark ? 0.85 : 0.6,
                                 ),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: AppColors.border),
+                                border: Border.all(color: modalCtx.borderColor),
                               ),
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.info_outline_rounded,
                                     size: 14,
-                                    color: AppColors.textMuted,
+                                    color: modalCtx.textMuted,
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
                                       classificationProblem,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
-                                        color: AppColors.textMuted,
+                                        color: modalCtx.textMuted,
                                         height: 1.35,
                                       ),
                                     ),
@@ -726,11 +776,12 @@ class _AccountsPageState extends State<AccountsPage> {
                             ),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text(
+                            title: Text(
                               'Kartu kredit',
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
+                                color: modalCtx.textPrimary,
                               ),
                             ),
                             subtitle: Text(
@@ -738,9 +789,9 @@ class _AccountsPageState extends State<AccountsPage> {
                                   ? 'Melacak utang belanja & sisa limit kartu.'
                                   : (classificationProblem ??
                                         'Akun kosong yang salah jenis bisa dikoreksi di sini.'),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textSecondary,
+                                color: modalCtx.textSecondary,
                               ),
                             ),
                             value: modalIsCreditCard,
@@ -766,24 +817,24 @@ class _AccountsPageState extends State<AccountsPage> {
                               margin: const EdgeInsets.only(top: 8),
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(
-                                  alpha: 0.08,
+                                color: modalCtx.brandColor.withValues(
+                                  alpha: modalCtx.isDark ? 0.12 : 0.08,
                                 ),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: AppColors.primary.withValues(
-                                    alpha: 0.2,
+                                  color: modalCtx.brandColor.withValues(
+                                    alpha: 0.25,
                                   ),
                                 ),
                               ),
-                              child: const Row(
+                              child: Row(
                                 children: [
                                   Icon(
                                     Icons.credit_card_rounded,
-                                    color: AppColors.primary,
+                                    color: modalCtx.brandColor,
                                     size: 20,
                                   ),
-                                  SizedBox(width: 10),
+                                  const SizedBox(width: 10),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment:
@@ -794,15 +845,15 @@ class _AccountsPageState extends State<AccountsPage> {
                                           style: TextStyle(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w700,
-                                            color: AppColors.textPrimary,
+                                            color: modalCtx.textPrimary,
                                           ),
                                         ),
-                                        SizedBox(height: 2),
+                                        const SizedBox(height: 2),
                                         Text(
                                           'Melacak utang tagihan dan sisa limit terpisah dari saldo kas likuid.',
                                           style: TextStyle(
                                             fontSize: 11,
-                                            color: AppColors.textSecondary,
+                                            color: modalCtx.textSecondary,
                                           ),
                                         ),
                                       ],
@@ -820,6 +871,11 @@ class _AccountsPageState extends State<AccountsPage> {
                                   )
                                   ? modalAccountTypeId
                                   : null,
+                              dropdownColor: modalCtx.surface,
+                              style: TextStyle(
+                                color: modalCtx.textPrimary,
+                                fontSize: 13,
+                              ),
                               decoration: InputDecoration(
                                 labelText: 'Jenis Rekening',
                                 border: OutlineInputBorder(
@@ -835,17 +891,18 @@ class _AccountsPageState extends State<AccountsPage> {
                                   value: def['id'] as String,
                                   child: Row(
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         Icons.account_balance_wallet_rounded,
                                         size: 16,
-                                        color: AppColors.primary,
+                                        color: modalCtx.brandColor,
                                       ),
                                       const SizedBox(width: 8),
                                       Text(
                                         def['name'] as String,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
+                                          color: modalCtx.textPrimary,
                                         ),
                                       ),
                                     ],
@@ -874,6 +931,11 @@ class _AccountsPageState extends State<AccountsPage> {
                                   ? modalAssetClass
                                   : 'CASH',
                               isExpanded: true,
+                              dropdownColor: modalCtx.surface,
+                              style: TextStyle(
+                                color: modalCtx.textPrimary,
+                                fontSize: 13,
+                              ),
                               decoration: InputDecoration(
                                 labelText: 'Kelas Aset (Alokasi Aset)',
                                 helperText:
@@ -893,9 +955,10 @@ class _AccountsPageState extends State<AccountsPage> {
                                     child: Text(
                                       allocationLabels[kind] ?? kind,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
+                                        color: modalCtx.textPrimary,
                                       ),
                                     ),
                                   ),
@@ -918,9 +981,11 @@ class _AccountsPageState extends State<AccountsPage> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                      color: modalCtx.surfaceVariant.withValues(
+                        alpha: modalCtx.isDark ? 0.8 : 0.5,
+                      ),
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(color: modalCtx.borderColor),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -929,11 +994,11 @@ class _AccountsPageState extends State<AccountsPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'Saldo Rekening',
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: AppColors.textMuted,
+                                  color: modalCtx.textMuted,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -941,9 +1006,9 @@ class _AccountsPageState extends State<AccountsPage> {
                                 const SizedBox(height: 2),
                                 Text(
                                   'Akumulasi dari ${children.length} kantong',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 10,
-                                    color: AppColors.accentDark,
+                                    color: modalCtx.brandSoftFg,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -955,10 +1020,10 @@ class _AccountsPageState extends State<AccountsPage> {
                                     : CurrencyFormatter.formatRupiah(
                                         modalDisplayBalance,
                                       ),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
+                                  color: modalCtx.textPrimary,
                                   letterSpacing: -0.5,
                                 ),
                               ),
@@ -966,9 +1031,9 @@ class _AccountsPageState extends State<AccountsPage> {
                                 const SizedBox(height: 2),
                                 Text(
                                   'Total akumulasi dari ${children.length} kantong terhubung',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    color: AppColors.accentDark,
+                                    color: modalCtx.brandSoftFg,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -983,16 +1048,16 @@ class _AccountsPageState extends State<AccountsPage> {
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: modalCtx.surface,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.border),
+                            border: Border.all(color: modalCtx.borderColor),
                           ),
                           child: Text(
                             '👤 Milik ${account.ownerName}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary,
+                              color: modalCtx.textSecondary,
                             ),
                           ),
                         ),
@@ -1004,13 +1069,13 @@ class _AccountsPageState extends State<AccountsPage> {
 
                   // Include in Total Toggle Card
                   Material(
-                    color: Colors.white,
+                    color: modalCtx.surface,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
                       side: BorderSide(
                         color: modalIsIncludeTotal && !hasChildren
-                            ? AppColors.accent.withValues(alpha: 0.5)
-                            : AppColors.border,
+                            ? modalCtx.brandColor.withValues(alpha: 0.5)
+                            : modalCtx.borderColor,
                       ),
                     ),
                     child: Padding(
@@ -1022,8 +1087,8 @@ class _AccountsPageState extends State<AccountsPage> {
                             height: 38,
                             decoration: BoxDecoration(
                               color: modalIsIncludeTotal && !hasChildren
-                                  ? AppColors.accent.withValues(alpha: 0.12)
-                                  : AppColors.surfaceVariant,
+                                  ? modalCtx.brandSoftBg
+                                  : modalCtx.surfaceVariant,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(
@@ -1031,8 +1096,8 @@ class _AccountsPageState extends State<AccountsPage> {
                                   ? Icons.visibility_rounded
                                   : Icons.visibility_off_rounded,
                               color: modalIsIncludeTotal && !hasChildren
-                                  ? AppColors.accentDark
-                                  : AppColors.textMuted,
+                                  ? modalCtx.brandSoftFg
+                                  : modalCtx.textMuted,
                               size: 20,
                             ),
                           ),
@@ -1041,12 +1106,12 @@ class _AccountsPageState extends State<AccountsPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Sertakan dalam Total Saldo',
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
+                                    color: modalCtx.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -1059,8 +1124,8 @@ class _AccountsPageState extends State<AccountsPage> {
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: hasChildren
-                                        ? const Color(0xFFD97706)
-                                        : AppColors.textMuted,
+                                        ? modalCtx.warningColor
+                                        : modalCtx.textMuted,
                                   ),
                                 ),
                               ],
@@ -1069,7 +1134,7 @@ class _AccountsPageState extends State<AccountsPage> {
                           const SizedBox(width: 8),
                           CupertinoSwitch(
                             value: modalIsIncludeTotal && !hasChildren,
-                            activeTrackColor: AppColors.primary,
+                            activeTrackColor: modalCtx.brandColor,
                             onChanged: hasChildren
                                 ? null
                                 : (val) => setModalState(
@@ -1087,14 +1152,14 @@ class _AccountsPageState extends State<AccountsPage> {
                   if (!modalIsCreditCard)
                     Material(
                       color: modalIsShared
-                          ? const Color(0xFFF0FDF4)
-                          : Colors.white,
+                          ? modalCtx.brandSoftBg
+                          : modalCtx.surface,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
                         side: BorderSide(
                           color: modalIsShared
-                              ? AppColors.accent.withValues(alpha: 0.5)
-                              : AppColors.border,
+                              ? modalCtx.brandColor.withValues(alpha: 0.5)
+                              : modalCtx.borderColor,
                         ),
                       ),
                       child: Padding(
@@ -1105,34 +1170,35 @@ class _AccountsPageState extends State<AccountsPage> {
                             SwitchListTile(
                               contentPadding: EdgeInsets.zero,
                               value: modalIsShared,
-                              activeThumbColor: AppColors.primary,
-                              title: const Text(
+                              activeThumbColor: modalCtx.brandColor,
+                              title: Text(
                                 'Bagikan ke Ruang Grup Bersama',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
+                                  color: modalCtx.textPrimary,
                                 ),
                               ),
                               subtitle: Text(
                                 modalIsShared
                                     ? 'Rekening ini dapat diakses & dilihat anggota grup terpilih.'
                                     : 'Rekening ini bersifat pribadi dan hanya terlihat oleh Anda.',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
-                                  color: AppColors.textMuted,
+                                  color: modalCtx.textMuted,
                                 ),
                               ),
                               onChanged: (val) =>
                                   setModalState(() => modalIsShared = val),
                             ),
                             if (modalIsShared) ...[
-                              const Divider(height: 20),
-                              const Text(
+                              Divider(height: 20, color: modalCtx.dividerColor),
+                              Text(
                                 'Pilih Grup yang Dapat Mengakses',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.textSecondary,
+                                  color: modalCtx.textSecondary,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -1141,9 +1207,11 @@ class _AccountsPageState extends State<AccountsPage> {
                                   horizontal: 14,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: modalCtx.surface,
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: AppColors.border),
+                                  border: Border.all(
+                                    color: modalCtx.borderColor,
+                                  ),
                                 ),
                                 child: DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
@@ -1159,6 +1227,7 @@ class _AccountsPageState extends State<AccountsPage> {
                                               ? state.households.first.id
                                               : null),
                                     isExpanded: true,
+                                    dropdownColor: modalCtx.surface,
                                     items: state.households
                                         .map(
                                           (h) => DropdownMenuItem<String>(
@@ -1175,10 +1244,12 @@ class _AccountsPageState extends State<AccountsPage> {
                                                 Expanded(
                                                   child: Text(
                                                     h.name,
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       fontSize: 13,
                                                       fontWeight:
                                                           FontWeight.w600,
+                                                      color:
+                                                          modalCtx.textPrimary,
                                                     ),
                                                     overflow:
                                                         TextOverflow.ellipsis,
@@ -1302,13 +1373,13 @@ class _AccountsPageState extends State<AccountsPage> {
                   ),
                   const SizedBox(height: 12),
                   TextButton.icon(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_outline,
-                      color: AppColors.expense,
+                      color: modalCtx.expenseColor,
                     ),
-                    label: const Text(
+                    label: Text(
                       'Hapus akun',
-                      style: TextStyle(color: AppColors.expense),
+                      style: TextStyle(color: modalCtx.expenseColor),
                     ),
                     onPressed: saving
                         ? null
@@ -1368,15 +1439,15 @@ class _AccountsPageState extends State<AccountsPage> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: AppColors.accentLight,
+          color: context.brandSoftBg,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           badgeLabel,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 9,
             fontWeight: FontWeight.w700,
-            color: AppColors.accentDark,
+            color: context.brandSoftFg,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -1387,15 +1458,15 @@ class _AccountsPageState extends State<AccountsPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
+        color: context.surfaceVariant,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: const Text(
+      child: Text(
         '👤 Pribadi',
         style: TextStyle(
           fontSize: 9,
           fontWeight: FontWeight.w600,
-          color: AppColors.textSecondary,
+          color: context.textSecondary,
         ),
       ),
     );
@@ -1570,14 +1641,14 @@ class _AccountsPageState extends State<AccountsPage> {
     };
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         title: const Text('Kelola Akun & Rekening'),
         actions: [
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.add_circle_outline_rounded,
-              color: AppColors.primary,
+              color: context.brandColor,
             ),
             onPressed: () => _showAddAccountModal(context),
           ),
@@ -1888,25 +1959,24 @@ class _AccountsPageState extends State<AccountsPage> {
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceVariant,
+                          color: context.brandSoftBg,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.border),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               Icons.add_rounded,
                               size: 16,
-                              color: AppColors.primary,
+                              color: context.brandSoftFg,
                             ),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             Text(
                               'Grup Baru',
                               style: TextStyle(
                                 fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primary,
+                                fontWeight: FontWeight.w700,
+                                color: context.brandSoftFg,
                               ),
                             ),
                           ],
@@ -1930,20 +2000,21 @@ class _AccountsPageState extends State<AccountsPage> {
                           : _activeFilter == 'personal'
                           ? 'Daftar Akun Pribadi'
                           : 'Akun Terhubung: ${state.households.firstWhere((h) => h.id == _activeFilter, orElse: () => state.household).name}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w800,
+                        color: context.textPrimary,
+                        letterSpacing: -0.2,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   Text(
                     '${displayedRootAccounts.length} Rekening',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textMuted,
+                      color: context.textMuted,
                     ),
                   ),
                 ],
@@ -1958,23 +2029,19 @@ class _AccountsPageState extends State<AccountsPage> {
                     vertical: 36,
                     horizontal: 20,
                   ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.border),
-                  ),
+                  decoration: context.cardDecoration(radius: 22),
                   child: Column(
                     children: [
                       Container(
                         width: 56,
                         height: 56,
-                        decoration: const BoxDecoration(
-                          color: AppColors.surfaceVariant,
+                        decoration: BoxDecoration(
+                          color: context.surfaceVariant,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.account_balance_wallet_outlined,
-                          color: AppColors.textMuted,
+                          color: context.textMuted,
                           size: 28,
                         ),
                       ),
@@ -1985,10 +2052,10 @@ class _AccountsPageState extends State<AccountsPage> {
                             : _assetPerspective != 'all'
                             ? 'Tidak Ada Akun di Kategori Ini'
                             : 'Belum Ada Rekening di Grup Ini',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -1999,9 +2066,9 @@ class _AccountsPageState extends State<AccountsPage> {
                             : _assetPerspective != 'all'
                             ? 'Gunakan filter "Semua Aset" untuk melihat seluruh portofolio dan kas Anda.'
                             : 'Bagikan rekening pribadi atau buat kantong khusus untuk grup ini agar pengeluaran bersama tercatat rapi.',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -2037,10 +2104,11 @@ class _AccountsPageState extends State<AccountsPage> {
                         children: [
                           Text(
                             sections[sectionIndex].category,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
+                              letterSpacing: -0.2,
                             ),
                           ),
                           Text(
@@ -2051,10 +2119,10 @@ class _AccountsPageState extends State<AccountsPage> {
                                             .category] ??
                                         0,
                                   ),
-                            style: const TextStyle(
+                            style: AppTextStyles.money(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textSecondary,
+                              color: context.textSecondary,
                             ),
                           ),
                         ],
@@ -2064,10 +2132,10 @@ class _AccountsPageState extends State<AccountsPage> {
                     padding: const EdgeInsets.only(top: 4, bottom: 8),
                     child: Text(
                       sections[sectionIndex].label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ),
@@ -2096,11 +2164,7 @@ class _AccountsPageState extends State<AccountsPage> {
                           : account.balance;
 
                       return Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: AppColors.border),
-                        ),
+                        decoration: context.cardDecoration(radius: 22),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -2111,7 +2175,7 @@ class _AccountsPageState extends State<AccountsPage> {
                                   : () => _openAccountDetail(context, account),
                               onLongPress: () =>
                                   _showAccountDetailModal(context, account),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(22),
                               child: Padding(
                                 padding: const EdgeInsets.all(16),
                                 child: Row(
@@ -2120,12 +2184,29 @@ class _AccountsPageState extends State<AccountsPage> {
                                       width: 44,
                                       height: 44,
                                       decoration: BoxDecoration(
-                                        color: color.withValues(alpha: 0.12),
+                                        color:
+                                            (context.isDark &&
+                                                    color == AppColors.primary
+                                                ? AppColors.accent
+                                                : color)
+                                                .withValues(
+                                                  alpha: context.isDark
+                                                      ? 0.18
+                                                      : 0.11,
+                                                ),
                                         borderRadius: BorderRadius.circular(14),
                                       ),
                                       child: Icon(
                                         _getAccountIcon(account.type),
-                                        color: color,
+                                        color: context.isDark
+                                            ? (color == AppColors.primary
+                                                  ? AppColors.accent
+                                                  : Color.lerp(
+                                                      color,
+                                                      Colors.white,
+                                                      0.22,
+                                                    ))
+                                            : color,
                                         size: 22,
                                       ),
                                     ),
@@ -2142,11 +2223,10 @@ class _AccountsPageState extends State<AccountsPage> {
                                                   state.accountDisplayName(
                                                     account,
                                                   ),
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontSize: 14,
                                                     fontWeight: FontWeight.w700,
-                                                    color:
-                                                        AppColors.textPrimary,
+                                                    color: context.textPrimary,
                                                   ),
                                                   overflow:
                                                       TextOverflow.ellipsis,
@@ -2159,9 +2239,10 @@ class _AccountsPageState extends State<AccountsPage> {
                                           if (account.loanBalanceLabel != null)
                                             Text(
                                               account.loanBalanceLabel!,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontWeight: FontWeight.w600,
                                                 fontSize: 12,
+                                                color: context.textSecondary,
                                               ),
                                             ),
                                           const SizedBox(height: 2),
@@ -2170,9 +2251,9 @@ class _AccountsPageState extends State<AccountsPage> {
                                               if (hasChildren) {
                                                 return Text(
                                                   '${children.length} Kantong Terhubung',
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontSize: 11,
-                                                    color: AppColors.textMuted,
+                                                    color: context.textMuted,
                                                   ),
                                                   overflow:
                                                       TextOverflow.ellipsis,
@@ -2211,9 +2292,9 @@ class _AccountsPageState extends State<AccountsPage> {
                                               }
                                               return Text(
                                                 subtitle,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontSize: 11,
-                                                  color: AppColors.textMuted,
+                                                  color: context.textMuted,
                                                 ),
                                                 overflow:
                                                     TextOverflow.ellipsis,
@@ -2233,10 +2314,10 @@ class _AccountsPageState extends State<AccountsPage> {
                                               : CurrencyFormatter.formatRupiah(
                                                   parentDisplayBalance,
                                                 ),
-                                          style: const TextStyle(
+                                          style: AppTextStyles.money(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w800,
-                                            color: AppColors.textPrimary,
+                                            color: context.textPrimary,
                                           ),
                                         ),
                                         const SizedBox(height: 2),
@@ -2253,9 +2334,9 @@ class _AccountsPageState extends State<AccountsPage> {
                                                   isExpanded
                                                       ? 'Tutup'
                                                       : 'Lihat Kantong',
-                                                  style: const TextStyle(
-                                                    fontSize: 10,
-                                                    color: AppColors.accentDark,
+                                                  style: TextStyle(
+                                                    fontSize: 10.5,
+                                                    color: context.brandSoftFg,
                                                     fontWeight: FontWeight.w600,
                                                   ),
                                                 ),
@@ -2266,27 +2347,27 @@ class _AccountsPageState extends State<AccountsPage> {
                                                       : Icons
                                                             .keyboard_arrow_down_rounded,
                                                   size: 16,
-                                                  color: AppColors.accentDark,
+                                                  color: context.brandSoftFg,
                                                 ),
                                               ],
                                             ),
                                           )
                                         else
-                                          const Row(
+                                          Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Text(
                                                 'Riwayat Transaksi',
                                                 style: TextStyle(
-                                                  fontSize: 10,
-                                                  color: AppColors.primary,
+                                                  fontSize: 10.5,
+                                                  color: context.brandColor,
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                               ),
                                               Icon(
                                                 Icons.chevron_right_rounded,
                                                 size: 14,
-                                                color: AppColors.primary,
+                                                color: context.brandColor,
                                               ),
                                             ],
                                           ),
@@ -2299,28 +2380,29 @@ class _AccountsPageState extends State<AccountsPage> {
 
                             // Nested Pockets (Kantong Anak per PRD 4.3)
                             if (hasChildren && isExpanded) ...[
-                              const Divider(
+                              Divider(
                                 height: 1,
-                                color: AppColors.divider,
+                                color: context.dividerColor,
                                 indent: 64,
                               ),
                               Container(
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFFBFDFB),
-                                  borderRadius: BorderRadius.vertical(
-                                    bottom: Radius.circular(20),
+                                decoration: BoxDecoration(
+                                  color: context.surfaceVariant.withValues(
+                                    alpha: context.isDark ? 0.5 : 0.55,
+                                  ),
+                                  borderRadius: const BorderRadius.vertical(
+                                    bottom: Radius.circular(22),
                                   ),
                                 ),
                                 child: ListView.separated(
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
                                   itemCount: children.length,
-                                  separatorBuilder: (context, idx) =>
-                                      const Divider(
-                                        height: 1,
-                                        indent: 64,
-                                        color: AppColors.divider,
-                                      ),
+                                  separatorBuilder: (context, idx) => Divider(
+                                    height: 1,
+                                    indent: 64,
+                                    color: context.dividerColor,
+                                  ),
                                   itemBuilder: (context, cIdx) {
                                     final child = children[cIdx];
                                     return InkWell(
@@ -2351,20 +2433,19 @@ class _AccountsPageState extends State<AccountsPage> {
                                                 children: [
                                                   Text(
                                                     child.name,
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       fontSize: 13,
                                                       fontWeight:
                                                           FontWeight.w600,
                                                       color:
-                                                          AppColors.textPrimary,
+                                                          context.textPrimary,
                                                     ),
                                                   ),
                                                   Text(
                                                     child.accountNumber,
-                                                    style: const TextStyle(
-                                                      fontSize: 10,
-                                                      color:
-                                                          AppColors.textMuted,
+                                                    style: TextStyle(
+                                                      fontSize: 10.5,
+                                                      color: context.textMuted,
                                                     ),
                                                   ),
                                                 ],
@@ -2376,17 +2457,17 @@ class _AccountsPageState extends State<AccountsPage> {
                                                   : CurrencyFormatter.formatRupiah(
                                                       child.balance,
                                                     ),
-                                              style: const TextStyle(
+                                              style: AppTextStyles.money(
                                                 fontSize: 13,
                                                 fontWeight: FontWeight.w700,
-                                                color: AppColors.textPrimary,
+                                                color: context.textPrimary,
                                               ),
                                             ),
                                             const SizedBox(width: 4),
-                                            const Icon(
+                                            Icon(
                                               Icons.chevron_right_rounded,
                                               size: 16,
-                                              color: AppColors.textMuted,
+                                              color: context.textMuted,
                                             ),
                                           ],
                                         ),
@@ -2510,20 +2591,22 @@ class _AccountsPageState extends State<AccountsPage> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : Colors.white,
+          color: isSelected ? context.brandColor : context.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.border,
-          ),
+          border: isSelected
+              ? Border.all(color: context.brandColor)
+              : (context.isDark
+                    ? Border.all(color: context.borderColor)
+                    : null),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.2),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
+                    color: context.brandColor.withValues(alpha: 0.24),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
                   ),
                 ]
-              : null,
+              : context.softCardShadow,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -2531,7 +2614,7 @@ class _AccountsPageState extends State<AccountsPage> {
             Icon(
               icon,
               size: 14,
-              color: isSelected ? Colors.white : AppColors.textSecondary,
+              color: isSelected ? context.onBrand : context.textSecondary,
             ),
             const SizedBox(width: 6),
             Text(
@@ -2539,7 +2622,7 @@ class _AccountsPageState extends State<AccountsPage> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: isSelected ? Colors.white : AppColors.textPrimary,
+                color: isSelected ? context.onBrand : context.textPrimary,
               ),
             ),
           ],
@@ -2569,20 +2652,22 @@ class _AccountsPageState extends State<AccountsPage> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : Colors.white,
+          color: isSelected ? context.brandColor : context.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.border,
-          ),
+          border: isSelected
+              ? Border.all(color: context.brandColor)
+              : (context.isDark
+                    ? Border.all(color: context.borderColor)
+                    : null),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.2),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
+                    color: context.brandColor.withValues(alpha: 0.24),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
                   ),
                 ]
-              : null,
+              : context.softCardShadow,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -2594,7 +2679,7 @@ class _AccountsPageState extends State<AccountsPage> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: isSelected ? Colors.white : AppColors.textPrimary,
+                color: isSelected ? context.onBrand : context.textPrimary,
               ),
             ),
           ],

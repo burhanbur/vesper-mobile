@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/currency_amount_input.dart';
@@ -57,7 +58,8 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
     super.dispose();
   }
 
-  InputDecoration _fieldDecoration({
+  InputDecoration _fieldDecoration(
+    BuildContext ctx, {
     required String label,
     required IconData icon,
     String? prefixText,
@@ -65,24 +67,21 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
     return InputDecoration(
       labelText: label,
       prefixText: prefixText,
-      prefixIcon: Icon(icon, size: 19, color: AppColors.primary),
-      labelStyle: const TextStyle(
-        color: AppColors.textSecondary,
-        fontSize: 13,
-      ),
+      prefixIcon: Icon(icon, size: 19, color: ctx.brandColor),
+      labelStyle: TextStyle(color: ctx.textSecondary, fontSize: 13),
       filled: true,
-      fillColor: AppColors.background,
+      fillColor: ctx.isDark ? ctx.surfaceVariant : ctx.bg,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: ctx.borderColor),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: ctx.borderColor),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: BorderSide(color: ctx.brandColor, width: 1.5),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     );
@@ -121,7 +120,7 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
         backgroundColor: Colors.transparent,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, update) => Material(
-            color: Colors.white,
+            color: ctx.surface,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             clipBehavior: Clip.antiAlias,
             child: SafeArea(
@@ -140,7 +139,7 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                           width: 40,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: AppColors.border,
+                            color: ctx.borderColor,
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -152,28 +151,32 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: AppColors.accentLight,
+                                color: ctx.brandSoftBg,
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.health_and_safety_rounded,
                                 size: 20,
-                                color: AppColors.primary,
+                                color: ctx.brandColor,
                               ),
                             ),
                             const SizedBox(width: 10),
-                            const Expanded(
+                            Expanded(
                               child: Text(
                                 'Atur dana darurat',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 18,
-                                  color: AppColors.textPrimary,
+                                  color: ctx.textPrimary,
                                 ),
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.close_rounded, size: 20),
+                              icon: Icon(
+                                Icons.close_rounded,
+                                size: 20,
+                                color: ctx.textSecondary,
+                              ),
                               onPressed: () => Navigator.pop(ctx),
                               visualDensity: VisualDensity.compact,
                             ),
@@ -190,7 +193,9 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                               DropdownButtonFormField<String>(
                                 initialValue: mode,
                                 isExpanded: true,
+                                dropdownColor: ctx.surface,
                                 decoration: _fieldDecoration(
+                                  ctx,
                                   label: 'Baseline pengeluaran wajib',
                                   icon: Icons.calculate_rounded,
                                 ),
@@ -224,6 +229,7 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                                         decimal: true,
                                       ),
                                   decoration: _fieldDecoration(
+                                    ctx,
                                     label: 'Pengeluaran wajib per bulan (IDR)',
                                     icon: Icons.payments_rounded,
                                     prefixText: 'Rp ',
@@ -243,6 +249,7 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                                       controller: months,
                                       keyboardType: TextInputType.number,
                                       decoration: _fieldDecoration(
+                                        ctx,
                                         label: 'Target cakupan (1–60 bulan)',
                                         icon: Icons.shield_rounded,
                                       ),
@@ -262,15 +269,23 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                                           int.tryParse(months.text.trim()) ==
                                           preset,
                                       showCheckmark: false,
-                                      selectedColor: AppColors.primary,
+                                      backgroundColor: ctx.surfaceVariant,
+                                      selectedColor: ctx.brandColor,
+                                      side: BorderSide(
+                                        color:
+                                            int.tryParse(months.text.trim()) ==
+                                                preset
+                                            ? ctx.brandColor
+                                            : ctx.borderColor,
+                                      ),
                                       labelStyle: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                         color:
                                             int.tryParse(months.text.trim()) ==
                                                 preset
-                                            ? Colors.white
-                                            : AppColors.textSecondary,
+                                            ? ctx.onBrand
+                                            : ctx.textSecondary,
                                       ),
                                       onSelected: (_) => update(() {
                                         months.text = '$preset';
@@ -283,7 +298,9 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                                 DropdownButtonFormField<int>(
                                   initialValue: history,
                                   isExpanded: true,
+                                  dropdownColor: ctx.surface,
                                   decoration: _fieldDecoration(
+                                    ctx,
                                     label: 'Periode rata-rata',
                                     icon: Icons.history_rounded,
                                   ),
@@ -307,22 +324,22 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                               ),
                               const SizedBox(height: 6),
                               Material(
-                                color: AppColors.background,
+                                color: ctx.bg,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
-                                  side: const BorderSide(
-                                    color: AppColors.borderSubtle,
+                                  side: BorderSide(
+                                    color: ctx.borderSubtleColor,
                                   ),
                                 ),
                                 clipBehavior: Clip.antiAlias,
                                 child: repo.categories.isEmpty
-                                    ? const Padding(
-                                        padding: EdgeInsets.all(12),
+                                    ? Padding(
+                                        padding: const EdgeInsets.all(12),
                                         child: Text(
                                           'Belum ada kategori pengeluaran.',
                                           style: TextStyle(
                                             fontSize: 12,
-                                            color: AppColors.textMuted,
+                                            color: ctx.textMuted,
                                           ),
                                         ),
                                       )
@@ -331,16 +348,18 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                                           for (final c in repo.categories)
                                             CheckboxListTile(
                                               dense: true,
-                                              activeColor: AppColors.primary,
+                                              activeColor: ctx.brandColor,
+                                              checkColor: ctx.onBrand,
                                               contentPadding:
                                                   const EdgeInsets.symmetric(
                                                     horizontal: 12,
                                                   ),
                                               title: Text(
                                                 '${c['name']}',
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontSize: 13,
                                                   fontWeight: FontWeight.w500,
+                                                  color: ctx.textPrimary,
                                                 ),
                                               ),
                                               value: categoryIds.contains(
@@ -366,22 +385,22 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                               ),
                               const SizedBox(height: 6),
                               Material(
-                                color: AppColors.background,
+                                color: ctx.bg,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
-                                  side: const BorderSide(
-                                    color: AppColors.borderSubtle,
+                                  side: BorderSide(
+                                    color: ctx.borderSubtleColor,
                                   ),
                                 ),
                                 clipBehavior: Clip.antiAlias,
                                 child: repo.accounts.isEmpty
-                                    ? const Padding(
-                                        padding: EdgeInsets.all(12),
+                                    ? Padding(
+                                        padding: const EdgeInsets.all(12),
                                         child: Text(
                                           'Belum ada akun kas IDR yang memenuhi syarat.',
                                           style: TextStyle(
                                             fontSize: 12,
-                                            color: AppColors.textMuted,
+                                            color: ctx.textMuted,
                                           ),
                                         ),
                                       )
@@ -390,16 +409,18 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                                           for (final a in repo.accounts)
                                             CheckboxListTile(
                                               dense: true,
-                                              activeColor: AppColors.primary,
+                                              activeColor: ctx.brandColor,
+                                              checkColor: ctx.onBrand,
                                               contentPadding:
                                                   const EdgeInsets.symmetric(
                                                     horizontal: 12,
                                                   ),
                                               title: Text(
                                                 '${AppStateScope.of(context).accountDisplayNameById(a['id'] as String, fallback: '${a['name']}')}${a['is_visible'] == false ? ' (tersembunyi)' : ''}',
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontSize: 13,
                                                   fontWeight: FontWeight.w500,
+                                                  color: ctx.textPrimary,
                                                 ),
                                               ),
                                               value: accountIds.contains(
@@ -422,7 +443,9 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                               DropdownButtonFormField<String>(
                                 initialValue: goalId,
                                 isExpanded: true,
+                                dropdownColor: ctx.surface,
                                 decoration: _fieldDecoration(
+                                  ctx,
                                   label: 'Goal dana darurat (opsional)',
                                   icon: Icons.flag_rounded,
                                 ),
@@ -453,22 +476,22 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                                     vertical: 10,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.expenseLight,
+                                    color: ctx.expenseBg,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Row(
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         Icons.error_outline_rounded,
                                         size: 18,
-                                        color: AppColors.expense,
+                                        color: ctx.expenseColor,
                                       ),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
                                           error!,
-                                          style: const TextStyle(
-                                            color: AppColors.expense,
+                                          style: TextStyle(
+                                            color: ctx.expenseColor,
                                             fontSize: 12.5,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -490,12 +513,11 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                               child: OutlinedButton(
                                 onPressed: () => Navigator.pop(ctx),
                                 style: OutlinedButton.styleFrom(
+                                  foregroundColor: ctx.textPrimary,
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 14,
                                   ),
-                                  side: const BorderSide(
-                                    color: AppColors.border,
-                                  ),
+                                  side: BorderSide(color: ctx.borderColor),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -507,8 +529,8 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                             Expanded(
                               child: FilledButton(
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: ctx.brandColor,
+                                  foregroundColor: ctx.onBrand,
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 14,
                                   ),
@@ -589,13 +611,18 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.24),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: context.isDark
+            ? Border.all(color: Colors.white.withValues(alpha: 0.08))
+            : null,
+        boxShadow: context.isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.24),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -636,8 +663,12 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
             width: double.infinity,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.primary,
+                backgroundColor: context.isDark
+                    ? const Color(0xFF34D399)
+                    : Colors.white,
+                foregroundColor: context.isDark
+                    ? AppColors.primaryDark
+                    : AppColors.primary,
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -698,25 +729,25 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
     final active = controller;
     if (active == null || !active.isCurrent()) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         appBar: AppBar(
-          backgroundColor: AppColors.background,
+          backgroundColor: context.bg,
           elevation: 0,
           scrolledUnderElevation: 0,
-          foregroundColor: AppColors.textPrimary,
-          title: const Text(
+          foregroundColor: context.textPrimary,
+          title: Text(
             'Dana Darurat',
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 18,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
           ),
         ),
-        body: const Center(
+        body: Center(
           child: Text(
             'Masuk untuk membuka rencana dana darurat.',
-            style: TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.textSecondary),
           ),
         ),
       );
@@ -742,18 +773,18 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
         : CurrencyFormatter.formatMinorRupiah(value);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: AppColors.textPrimary,
-        title: const Text(
+        foregroundColor: context.textPrimary,
+        title: Text(
           'Dana Darurat',
           style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 18,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
           ),
         ),
         actions: [
@@ -763,8 +794,8 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
               child: FilledButton.tonalIcon(
                 onPressed: configure,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                  foregroundColor: AppColors.primary,
+                  backgroundColor: context.brandSoftBg,
+                  foregroundColor: context.brandColor,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 6,
@@ -793,7 +824,8 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
         ],
       ),
       body: RefreshIndicator(
-        color: AppColors.primary,
+        color: context.brandColor,
+        backgroundColor: context.surface,
         onRefresh: () async {
           await state.refresh();
           if (mounted) setState(() {});
@@ -808,8 +840,8 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
               _buildBanner(
                 icon: Icons.error_outline_rounded,
                 text: assessmentError,
-                color: AppColors.expense,
-                bg: AppColors.expenseLight,
+                color: context.expenseColor,
+                bg: context.expenseBg,
               ),
 
             if (result case final r?) ...[
@@ -827,8 +859,8 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                 _buildBanner(
                   icon: Icons.warning_amber_rounded,
                   text: warning,
-                  color: AppColors.warning,
-                  bg: AppColors.warningLight,
+                  color: context.warningColor,
+                  bg: context.warningBg,
                 ),
 
               // 2. Clean 2-Card Key Metrics Row
@@ -838,8 +870,8 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                   Expanded(
                     child: _StatCard(
                       icon: Icons.receipt_long_rounded,
-                      iconColor: AppColors.primary,
-                      iconBg: AppColors.accentLight,
+                      iconColor: context.brandColor,
+                      iconBg: context.brandSoftBg,
                       label: 'Wajib / Bulan',
                       value: money(r.baseline),
                     ),
@@ -852,19 +884,19 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                           : Icons.check_circle_rounded,
                       iconColor:
                           (r.remaining != null && r.remaining! > BigInt.zero)
-                          ? AppColors.expense
-                          : AppColors.income,
+                          ? context.expenseColor
+                          : context.incomeColor,
                       iconBg:
                           (r.remaining != null && r.remaining! > BigInt.zero)
-                          ? AppColors.expenseLight
-                          : AppColors.incomeLight,
+                          ? context.expenseBg
+                          : context.incomeBg,
                       label: 'Status Target',
                       value: 'Kekurangan target: ${money(r.remaining)}',
                       compactValue: true,
                       valueColor:
                           (r.remaining != null && r.remaining! > BigInt.zero)
-                          ? AppColors.expense
-                          : AppColors.income,
+                          ? context.expenseColor
+                          : context.incomeColor,
                     ),
                   ),
                 ],
@@ -876,28 +908,28 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: context.borderColor),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.calendar_month_rounded,
                             size: 16,
-                            color: AppColors.primary,
+                            color: context.brandColor,
                           ),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               'Histori ${r.historyMonths} bulan: ${DateFormatter.formatShort(state.timeZone.at(r.historyStart))} – ${DateFormatter.formatShort(state.timeZone.at(r.historyEnd.subtract(const Duration(microseconds: 1))))}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: context.textPrimary,
                               ),
                             ),
                           ),
@@ -919,15 +951,15 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.surfaceVariant,
+                                color: context.surfaceVariant,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
                                 '${c['name']}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.textSecondary,
+                                  color: context.textSecondary,
                                 ),
                               ),
                             ),
@@ -942,28 +974,28 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
               const SizedBox(height: 18),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.account_balance_wallet_rounded,
                     size: 18,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
                   const SizedBox(width: 6),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Sumber Dana Likuid',
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                   ),
                   Text(
                     '${r.accounts.length} Akun',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textMuted,
+                      color: context.textMuted,
                     ),
                   ),
                 ],
@@ -977,29 +1009,29 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                 icon: Icons.cloud_sync_rounded,
                 text:
                     'Sinkronkan untuk memuat rencana dari perangkat lain. Pengaturan baru tetap dapat disimpan offline.',
-                color: AppColors.warning,
-                bg: AppColors.warningLight,
+                color: context.warningColor,
+                bg: context.warningBg,
               ),
             if (message != null)
               _buildBanner(
                 icon: Icons.check_circle_rounded,
                 text: message!,
-                color: AppColors.income,
-                bg: AppColors.incomeLight,
+                color: context.incomeColor,
+                bg: context.incomeBg,
               ),
             if (active.error != null)
               _buildBanner(
                 icon: Icons.error_outline_rounded,
                 text: active.error!,
-                color: AppColors.expense,
-                bg: AppColors.expenseLight,
+                color: context.expenseColor,
+                bg: context.expenseBg,
               ),
             if (state.dataError != null)
               _buildBanner(
                 icon: Icons.cloud_off_rounded,
                 text: state.dataError!,
-                color: AppColors.expense,
-                bg: AppColors.expenseLight,
+                color: context.expenseColor,
+                bg: context.expenseBg,
               ),
 
             for (final item in repo.queue)
@@ -1007,10 +1039,10 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                 margin: const EdgeInsets.only(top: 10),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.warningLight,
+                  color: context.warningBg,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.warning.withValues(alpha: 0.3),
+                    color: context.warningColor.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Column(
@@ -1018,10 +1050,10 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                   children: [
                     Text(
                       'Rencana: ${item['status']} — ${item['error'] ?? 'menunggu sinkronisasi'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.warning,
+                        color: context.warningColor,
                       ),
                     ),
                     if (['conflict', 'rejected'].contains(item['status']))
@@ -1062,20 +1094,25 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
             // 5. Collapsible Notes at the bottom (keeps main UI clean!)
             const SizedBox(height: 16),
             Material(
-              color: Colors.white,
+              color: context.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: AppColors.border),
+                side: BorderSide(color: context.borderColor),
               ),
               clipBehavior: Clip.antiAlias,
-              child: const ExpansionTile(
-                tilePadding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-                childrenPadding: EdgeInsets.fromLTRB(14, 0, 14, 14),
-                shape: Border(),
-                collapsedShape: Border(),
+              child: ExpansionTile(
+                tilePadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 2,
+                ),
+                childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                shape: const Border(),
+                collapsedShape: const Border(),
+                iconColor: context.textSecondary,
+                collapsedIconColor: context.textSecondary,
                 leading: Icon(
                   Icons.info_rounded,
-                  color: AppColors.primary,
+                  color: context.brandColor,
                   size: 20,
                 ),
                 title: Text(
@@ -1083,7 +1120,7 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: context.textPrimary,
                   ),
                 ),
                 children: [
@@ -1091,7 +1128,7 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                     'Dana yang dihitung adalah kas bebas alokasi ditambah alokasi goal darurat terpilih dari akun kas IDR milik sendiri. Investasi, akun nonkas, mata uang asing, akun anggota lain, dan alokasi goal lain tidak dihitung. Pengaturan ini tidak memindahkan uang.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                       height: 1.45,
                     ),
                   ),
@@ -1139,13 +1176,18 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.24),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: context.isDark
+            ? Border.all(color: Colors.white.withValues(alpha: 0.08))
+            : null,
+        boxShadow: context.isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.24),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1162,7 +1204,7 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                   Icon(
                     Icons.health_and_safety_rounded,
                     size: 15,
-                    color: AppColors.accentLight,
+                    color: AppColors.sageMuted,
                   ),
                   SizedBox(width: 6),
                   Text(
@@ -1294,14 +1336,14 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
       return Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.borderColor),
         ),
-        child: const Center(
+        child: Center(
           child: Text(
             'Belum ada akun kas likuid yang dipilih.',
-            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+            style: TextStyle(fontSize: 13, color: context.textMuted),
           ),
         ),
       );
@@ -1315,9 +1357,9 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1348,7 +1390,7 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
             const SizedBox(height: 14),
           ],
           for (var i = 0; i < r.accounts.length; i++) ...[
-            if (i > 0) const Divider(height: 16, color: AppColors.borderSubtle),
+            if (i > 0) Divider(height: 16, color: context.borderSubtleColor),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1371,19 +1413,19 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                           Expanded(
                             child: Text(
                               r.accounts[i].name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
-                                color: AppColors.textPrimary,
+                                color: context.textPrimary,
                               ),
                             ),
                           ),
                           Text(
                             money(r.accounts[i].total),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 14,
-                              color: AppColors.primary,
+                              color: context.brandColor,
                             ),
                           ),
                         ],
@@ -1395,18 +1437,18 @@ class _EmergencyFundPageState extends State<EmergencyFundPage> {
                         children: [
                           Text(
                             'Kas bebas: ${money(r.accounts[i].free)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11.5,
-                              color: AppColors.textSecondary,
+                              color: context.textSecondary,
                             ),
                           ),
                           if (r.accounts[i].earmarked > BigInt.zero)
                             Text(
                               '• Goal darurat: ${money(r.accounts[i].earmarked)}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.accentDark,
+                                color: context.brandSoftFg,
                               ),
                             ),
                         ],
@@ -1508,9 +1550,9 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1531,10 +1573,10 @@ class _StatCard extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                   ),
                 ),
               ),
@@ -1549,7 +1591,7 @@ class _StatCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: compactValue ? 13 : 15,
                 fontWeight: FontWeight.w800,
-                color: valueColor ?? AppColors.textPrimary,
+                color: valueColor ?? context.textPrimary,
               ),
             ),
           ),
@@ -1572,25 +1614,25 @@ class _SheetSectionTitle extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 13.5,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
           ),
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
-            color: AppColors.accentLight,
+            color: context.brandSoftBg,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
             badge,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: AppColors.primary,
+              color: context.brandColor,
             ),
           ),
         ),

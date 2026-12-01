@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../models/account.dart';
 import '../models/account_picker_group.dart';
@@ -97,9 +97,9 @@ class _AccountPickerSheetState extends State<AccountPickerSheet> {
                       MediaQuery.viewInsetsOf(context).bottom)
                   .clamp(0.0, double.infinity),
         ),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        decoration: BoxDecoration(
+          color: context.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: SafeArea(
           top: false,
@@ -114,7 +114,7 @@ class _AccountPickerSheetState extends State<AccountPickerSheet> {
                   height: 4,
                   margin: const EdgeInsets.only(top: 12, bottom: 8),
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: context.borderColor,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -131,17 +131,17 @@ class _AccountPickerSheetState extends State<AccountPickerSheet> {
                     Expanded(
                       child: Text(
                         widget.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -155,20 +155,25 @@ class _AccountPickerSheetState extends State<AccountPickerSheet> {
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                   child: TextField(
                     controller: _searchController,
+                    style: TextStyle(color: context.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Cari rekening atau kantong...',
-                      hintStyle: const TextStyle(
+                      hintStyle: TextStyle(
                         fontSize: 13,
-                        color: AppColors.textMuted,
+                        color: context.textMuted,
                       ),
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.search_rounded,
                         size: 20,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(Icons.clear_rounded, size: 18),
+                              icon: Icon(
+                                Icons.clear_rounded,
+                                size: 18,
+                                color: context.textSecondary,
+                              ),
                               onPressed: () {
                                 _searchController.clear();
                                 setState(() => _searchQuery = '');
@@ -177,7 +182,7 @@ class _AccountPickerSheetState extends State<AccountPickerSheet> {
                           : null,
                       isDense: true,
                       filled: true,
-                      fillColor: AppColors.surfaceVariant,
+                      fillColor: context.surfaceVariant,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 10,
@@ -193,7 +198,7 @@ class _AccountPickerSheetState extends State<AccountPickerSheet> {
                 ),
               ],
 
-              const Divider(height: 1, color: AppColors.border),
+              Divider(height: 1, color: context.dividerColor),
 
               // Account Groups
               Flexible(
@@ -202,17 +207,17 @@ class _AccountPickerSheetState extends State<AccountPickerSheet> {
                         padding: const EdgeInsets.symmetric(vertical: 40),
                         child: Center(
                           child: Column(
-                            children: const [
+                            children: [
                               Icon(
                                 Icons.search_off_rounded,
                                 size: 40,
-                                color: AppColors.textMuted,
+                                color: context.textMuted,
                               ),
-                              SizedBox(height: 8),
+                              const SizedBox(height: 8),
                               Text(
                                 'Tidak ada akun yang cocok',
                                 style: TextStyle(
-                                  color: AppColors.textSecondary,
+                                  color: context.textSecondary,
                                   fontSize: 13,
                                 ),
                               ),
@@ -235,10 +240,10 @@ class _AccountPickerSheetState extends State<AccountPickerSheet> {
                                 padding: const EdgeInsets.fromLTRB(4, 8, 4, 12),
                                 child: Text(
                                   category,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.textSecondary,
+                                    color: context.textSecondary,
                                   ),
                                 ),
                               ),
@@ -255,10 +260,10 @@ class _AccountPickerSheetState extends State<AccountPickerSheet> {
                                     ),
                                     child: Text(
                                       section.label,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColors.textMuted,
+                                        color: context.textMuted,
                                       ),
                                     ),
                                   ),
@@ -331,24 +336,28 @@ class _AccountGroupCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: isSelected
-                  ? AppColors.primary.withValues(alpha: 0.06)
-                  : Colors.white,
+                  ? context.brandColor.withValues(
+                      alpha: context.isDark ? 0.14 : 0.06,
+                    )
+                  : context.surface,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: isSelected ? AppColors.primary : AppColors.border,
+                color: isSelected ? context.brandColor : context.borderColor,
                 width: isSelected ? 1.5 : 1.0,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              boxShadow: context.isDark
+                  ? const []
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.02),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
             ),
             child: Row(
               children: [
-                _buildAccountIconBadge(accTypeDef, isPocket: false),
+                _buildAccountIconBadge(context, accTypeDef, isPocket: false),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -364,7 +373,7 @@ class _AccountGroupCard extends StatelessWidget {
                                 fontWeight: isSelected
                                     ? FontWeight.w700
                                     : FontWeight.w600,
-                                color: AppColors.textPrimary,
+                                color: context.textPrimary,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -376,9 +385,9 @@ class _AccountGroupCard extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         _buildAccountMetadata(account),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -393,15 +402,15 @@ class _AccountGroupCard extends StatelessWidget {
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: isSelected
-                                ? AppColors.primary
-                                : AppColors.textPrimary,
+                                ? context.brandColor
+                                : context.textPrimary,
                           ),
                         ),
                       ],
                     ],
                   ),
                 ),
-                _buildTrailingAction(isSelected, account.isShared),
+                _buildTrailingAction(context, isSelected, account.isShared),
               ],
             ),
           ),
@@ -412,16 +421,18 @@ class _AccountGroupCard extends StatelessWidget {
     // Multiple pockets or grouped under a parent account (e.g. Bank Jago / Bareksa / etc.)
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
+        boxShadow: context.isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -430,7 +441,9 @@ class _AccountGroupCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: typeDef.color.withValues(alpha: 0.06),
+              color: typeDef.color.withValues(
+                alpha: context.isDark ? 0.14 : 0.06,
+              ),
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(19),
               ),
@@ -438,6 +451,7 @@ class _AccountGroupCard extends StatelessWidget {
             child: Row(
               children: [
                 _buildAccountIconBadge(
+                  context,
                   typeDef,
                   isPocket: false,
                   size: 30,
@@ -450,10 +464,10 @@ class _AccountGroupCard extends StatelessWidget {
                     children: [
                       Text(
                         parent != null ? parent.name : 'Grup Akun',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -466,9 +480,9 @@ class _AccountGroupCard extends StatelessWidget {
                             parent.institution,
                             parent.ownerName,
                           ].where((s) => s.isNotEmpty).join(' • '),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -484,23 +498,23 @@ class _AccountGroupCard extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.surface,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: context.borderColor),
                   ),
                   child: Text(
                     '${group.entries.length} Kantong',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: context.dividerColor),
 
           // Pockets list
           ListView.separated(
@@ -511,7 +525,7 @@ class _AccountGroupCard extends StatelessWidget {
               padding: const EdgeInsets.only(left: 48, right: 14),
               child: Divider(
                 height: 1,
-                color: AppColors.border.withValues(alpha: 0.5),
+                color: context.dividerColor.withValues(alpha: 0.7),
               ),
             ),
             itemBuilder: (context, index) {
@@ -534,7 +548,9 @@ class _AccountGroupCard extends StatelessWidget {
                       vertical: 11,
                     ),
                     color: isSelected
-                        ? AppColors.primary.withValues(alpha: 0.08)
+                        ? context.brandColor.withValues(
+                            alpha: context.isDark ? 0.14 : 0.08,
+                          )
                         : Colors.transparent,
                     child: Row(
                       children: [
@@ -546,8 +562,8 @@ class _AccountGroupCard extends StatelessWidget {
                             Icons.subdirectory_arrow_right_rounded,
                             size: 18,
                             color: isSelected
-                                ? AppColors.primary
-                                : AppColors.textMuted,
+                                ? context.brandColor
+                                : context.textMuted,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -570,19 +586,19 @@ class _AccountGroupCard extends StatelessWidget {
                                             ? FontWeight.w700
                                             : FontWeight.w600,
                                         color: isSelected
-                                            ? AppColors.primary
-                                            : AppColors.textPrimary,
+                                            ? context.brandColor
+                                            : context.textPrimary,
                                       ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                   if (entry.hasUnavailableParent) ...[
                                     const SizedBox(width: 6),
-                                    const Text(
+                                    Text(
                                       '(Induk tidak tersedia)',
                                       style: TextStyle(
                                         fontSize: 10,
-                                        color: AppColors.warning,
+                                        color: context.warningColor,
                                       ),
                                     ),
                                   ],
@@ -600,8 +616,8 @@ class _AccountGroupCard extends StatelessWidget {
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                     color: isSelected
-                                        ? AppColors.primary
-                                        : AppColors.textPrimary,
+                                        ? context.brandColor
+                                        : context.textPrimary,
                                   ),
                                 ),
                               ],
@@ -610,7 +626,11 @@ class _AccountGroupCard extends StatelessWidget {
                         ),
 
                         // Right action
-                        _buildTrailingAction(isSelected, account.isShared),
+                        _buildTrailingAction(
+                          context,
+                          isSelected,
+                          account.isShared,
+                        ),
                       ],
                     ),
                   ),
@@ -624,6 +644,7 @@ class _AccountGroupCard extends StatelessWidget {
   }
 
   Widget _buildAccountIconBadge(
+    BuildContext context,
     AccountTypeDefinition def, {
     required bool isPocket,
     double size = 38,
@@ -633,7 +654,7 @@ class _AccountGroupCard extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: def.color.withValues(alpha: 0.12),
+        color: def.color.withValues(alpha: context.isDark ? 0.18 : 0.12),
         borderRadius: BorderRadius.circular(size * 0.28),
       ),
       child: Icon(
@@ -648,7 +669,7 @@ class _AccountGroupCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -669,29 +690,33 @@ class _AccountGroupCard extends StatelessWidget {
     ].join(' • ');
   }
 
-  Widget _buildTrailingAction(bool isSelected, bool isShared) {
+  Widget _buildTrailingAction(
+    BuildContext context,
+    bool isSelected,
+    bool isShared,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         if (isSelected)
-          const Icon(
+          Icon(
             Icons.check_circle_rounded,
-            color: AppColors.primary,
+            color: context.brandColor,
             size: 20,
           )
         else if (isShared)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
             decoration: BoxDecoration(
-              color: AppColors.accentLight.withValues(alpha: 0.6),
+              color: context.brandSoftBg,
               borderRadius: BorderRadius.circular(4),
             ),
-            child: const Text(
+            child: Text(
               'Bersama',
               style: TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.w600,
-                color: AppColors.accentDark,
+                color: context.brandSoftFg,
               ),
             ),
           ),
@@ -732,10 +757,10 @@ class AccountSelectorTile extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+            color: context.textSecondary,
           ),
         ),
         const SizedBox(height: 6),
@@ -745,12 +770,14 @@ class AccountSelectorTile extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: AppColors.surfaceVariant,
+              color: context.surfaceVariant,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: isError
-                    ? AppColors.expense
-                    : AppColors.border.withValues(alpha: 0.6),
+                    ? context.expenseColor
+                    : context.borderColor.withValues(
+                        alpha: context.isDark ? 1.0 : 0.6,
+                      ),
                 width: 1.2,
               ),
             ),
@@ -761,7 +788,9 @@ class AccountSelectorTile extends StatelessWidget {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: typeDef.color.withValues(alpha: 0.15),
+                      color: typeDef.color.withValues(
+                        alpha: context.isDark ? 0.2 : 0.15,
+                      ),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
@@ -782,10 +811,10 @@ class AccountSelectorTile extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 state.accountDisplayName(account!),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
+                                  color: context.textPrimary,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -797,7 +826,9 @@ class AccountSelectorTile extends StatelessWidget {
                                 vertical: 1.5,
                               ),
                               decoration: BoxDecoration(
-                                color: typeDef.color.withValues(alpha: 0.12),
+                                color: typeDef.color.withValues(
+                                  alpha: context.isDark ? 0.18 : 0.12,
+                                ),
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               child: Text(
@@ -821,9 +852,9 @@ class AccountSelectorTile extends StatelessWidget {
                             if (account!.ownerName.isNotEmpty)
                               account!.ownerName,
                           ].join(' • '),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -835,37 +866,37 @@ class AccountSelectorTile extends StatelessWidget {
                               : CurrencyFormatter.formatRupiah(
                                   account!.balance,
                                 ),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: context.brandColor,
                           ),
                         ),
                       ],
                     ),
                   ),
                 ] else ...[
-                  const Icon(
+                  Icon(
                     Icons.account_balance_wallet_outlined,
-                    color: AppColors.textMuted,
+                    color: context.textMuted,
                     size: 22,
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Pilih Rekening',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.textMuted,
+                        color: context.textMuted,
                       ),
                     ),
                   ),
                 ],
                 const SizedBox(width: 8),
-                const Icon(
+                Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                   size: 22,
                 ),
               ],

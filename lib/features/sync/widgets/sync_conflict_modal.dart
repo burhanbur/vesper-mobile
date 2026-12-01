@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 
 class SyncConflictModal {
   static void show(BuildContext context) {
@@ -32,9 +33,9 @@ class _SyncConflictModalContent extends StatelessWidget {
           top: 16,
           bottom: MediaQuery.of(context).viewInsets.bottom + 20,
         ),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        decoration: BoxDecoration(
+          color: context.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -46,7 +47,7 @@ class _SyncConflictModalContent extends StatelessWidget {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: context.borderColor,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -59,60 +60,61 @@ class _SyncConflictModalContent extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.warningLight,
+                        color: context.warningBg,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.warning_amber_rounded,
-                        color: AppColors.warning,
+                        color: context.warningColor,
                         size: 20,
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
+                    Text(
                       'Resolusi Konflik Data',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                   ],
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded),
+                  icon: Icon(Icons.close_rounded, color: context.textSecondary),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Data ini juga berubah di perangkat lain atau server. Pilih versi yang ingin disimpan.',
               style: TextStyle(
                 fontSize: 12.5,
-                color: AppColors.textSecondary,
+                color: context.textSecondary,
                 height: 1.4,
               ),
             ),
             const SizedBox(height: 16),
 
             if (conflicts.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 28),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 28),
                 child: Center(
                   child: Column(
                     children: [
                       Icon(
                         Icons.check_circle_outline_rounded,
-                        color: AppColors.income,
+                        color: context.incomeColor,
                         size: 48,
                       ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
                       Text(
                         'Tidak ada konflik data saat ini.',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
+                          color: context.textPrimary,
                         ),
                       ),
                     ],
@@ -132,9 +134,9 @@ class _SyncConflictModalContent extends StatelessWidget {
                     return Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceVariant,
+                        color: context.surfaceVariant,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.border),
+                        border: Border.all(color: context.borderColor),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,10 +148,10 @@ class _SyncConflictModalContent extends StatelessWidget {
                                   conflict.entityName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
+                                    color: context.textPrimary,
                                   ),
                                 ),
                               ),
@@ -160,15 +162,15 @@ class _SyncConflictModalContent extends StatelessWidget {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.warningLight,
+                                  color: context.warningBg,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
                                   conflict.fieldName,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.warning,
+                                    color: context.warningColor,
                                   ),
                                 ),
                               ),
@@ -181,10 +183,12 @@ class _SyncConflictModalContent extends StatelessWidget {
                             width: double.infinity,
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: context.surface,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: AppColors.primary.withValues(alpha: 0.2),
+                                color: context.brandColor.withValues(
+                                  alpha: 0.25,
+                                ),
                               ),
                             ),
                             child: Column(
@@ -192,18 +196,18 @@ class _SyncConflictModalContent extends StatelessWidget {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.phone_iphone_rounded,
                                       size: 14,
-                                      color: AppColors.primary,
+                                      color: context.brandColor,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
                                       'Versi Perangkat Ini (v${conflict.localVersion})',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.primary,
+                                        color: context.brandColor,
                                       ),
                                     ),
                                   ],
@@ -211,9 +215,9 @@ class _SyncConflictModalContent extends StatelessWidget {
                                 const SizedBox(height: 4),
                                 Text(
                                   conflict.localValue,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12.5,
-                                    color: AppColors.textPrimary,
+                                    color: context.textPrimary,
                                     height: 1.35,
                                   ),
                                 ),
@@ -228,10 +232,12 @@ class _SyncConflictModalContent extends StatelessWidget {
                             width: double.infinity,
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: context.surface,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: AppColors.expense.withValues(alpha: 0.2),
+                                color: context.expenseColor.withValues(
+                                  alpha: 0.25,
+                                ),
                               ),
                             ),
                             child: Column(
@@ -239,18 +245,18 @@ class _SyncConflictModalContent extends StatelessWidget {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.cloud_outlined,
                                       size: 14,
-                                      color: AppColors.expense,
+                                      color: context.expenseColor,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
                                       'Versi Server (v${conflict.serverVersion})',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.expense,
+                                        color: context.expenseColor,
                                       ),
                                     ),
                                   ],
@@ -258,9 +264,9 @@ class _SyncConflictModalContent extends StatelessWidget {
                                 const SizedBox(height: 4),
                                 Text(
                                   conflict.serverValue,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12.5,
-                                    color: AppColors.textPrimary,
+                                    color: context.textPrimary,
                                     height: 1.35,
                                   ),
                                 ),

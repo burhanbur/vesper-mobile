@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 
 class OfflineModeSheet {
   static void show(BuildContext context) {
@@ -27,9 +28,9 @@ class _OfflineModeContent extends StatelessWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        decoration: BoxDecoration(
+          color: context.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -40,7 +41,7 @@ class _OfflineModeContent extends StatelessWidget {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: context.borderColor,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -51,8 +52,10 @@ class _OfflineModeContent extends StatelessWidget {
               height: 84,
               decoration: BoxDecoration(
                 color: isOffline
-                    ? AppColors.warningLight
-                    : AppColors.accentLight.withValues(alpha: 0.7),
+                    ? context.warningBg
+                    : (context.isDark
+                          ? context.brandSoftBg
+                          : context.brandSoftBg.withValues(alpha: 0.7)),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -60,7 +63,7 @@ class _OfflineModeContent extends StatelessWidget {
                     ? Icons.cloud_off_rounded
                     : Icons.cloud_done_rounded,
                 size: 40,
-                color: isOffline ? AppColors.warning : AppColors.primary,
+                color: isOffline ? context.warningColor : context.brandColor,
               ),
             ),
 
@@ -68,10 +71,10 @@ class _OfflineModeContent extends StatelessWidget {
 
             Text(
               isOffline ? 'Anda sedang offline' : 'Mode Online Aktif',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: context.textPrimary,
                 letterSpacing: -0.3,
               ),
             ),
@@ -81,9 +84,9 @@ class _OfflineModeContent extends StatelessWidget {
                   ? 'Semua perubahan tersimpan aman di perangkat ini dan akan disinkronkan otomatis saat kembali online.'
                   : 'Perubahan yang Anda catat otomatis disinkronkan dengan server saat koneksi tersedia.',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: AppColors.textSecondary,
+                color: context.textSecondary,
                 height: 1.45,
               ),
             ),
@@ -93,17 +96,17 @@ class _OfflineModeContent extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surfaceVariant,
+                color: context.surfaceVariant,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Antrean Sinkronisasi Tertunda',
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                   ),
                   Container(
@@ -113,8 +116,8 @@ class _OfflineModeContent extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: state.pendingSyncCount > 0
-                          ? AppColors.warningLight
-                          : AppColors.incomeLight,
+                          ? context.warningBg
+                          : context.incomeBg,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -123,8 +126,8 @@ class _OfflineModeContent extends StatelessWidget {
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: state.pendingSyncCount > 0
-                            ? AppColors.warning
-                            : AppColors.income,
+                            ? context.warningColor
+                            : context.incomeColor,
                       ),
                     ),
                   ),
@@ -160,10 +163,10 @@ class _OfflineModeContent extends StatelessWidget {
                     ),
                   );
                 },
-                child: const Text(
+                child: Text(
                   'Beralih ke Online',
                   style: TextStyle(
-                    color: AppColors.accentDark,
+                    color: context.brandSoftFg,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -213,10 +216,10 @@ class _OfflineModeContent extends StatelessWidget {
                     ),
                   );
                 },
-                child: const Text(
+                child: Text(
                   'Beralih ke Mode Offline',
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

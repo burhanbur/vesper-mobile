@@ -1,26 +1,26 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/widgets/app_bottom_sheet_scaffold.dart';
 import '../../../core/widgets/app_confirm_dialog.dart';
 import 'sync_conflict_modal.dart';
 
 class SyncStatusSheet {
-  static (String, Color, Color) _statusBadge(String raw) {
+  static (String, Color, Color) _statusBadge(BuildContext context, String raw) {
     switch (raw.toLowerCase()) {
       case 'pending':
-        return ('Menunggu', AppColors.warningLight, AppColors.warning);
+        return ('Menunggu', context.warningBg, context.warningColor);
       case 'acknowledged':
-        return ('Menunggu konfirmasi', AppColors.infoLight, AppColors.info);
+        return ('Menunggu konfirmasi', context.infoBg, context.infoColor);
       case 'rejected':
-        return ('Ditolak', AppColors.expenseLight, AppColors.expense);
+        return ('Ditolak', context.expenseBg, context.expenseColor);
       case 'conflict':
-        return ('Konflik', AppColors.warningLight, AppColors.warning);
+        return ('Konflik', context.warningBg, context.warningColor);
       case 'needs_review':
-        return ('Perlu ditinjau', AppColors.warningLight, AppColors.warning);
+        return ('Perlu ditinjau', context.warningBg, context.warningColor);
       default:
-        return (raw, AppColors.surfaceVariant, AppColors.textSecondary);
+        return (raw, context.surfaceVariant, context.textSecondary);
     }
   }
 
@@ -50,24 +50,24 @@ class SyncStatusSheet {
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.incomeLight,
+                    color: sheetContext.incomeBg,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       Icon(
                         Icons.check_circle_rounded,
-                        color: AppColors.income,
+                        color: sheetContext.incomeColor,
                         size: 20,
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Semua perubahan sudah tersinkron.',
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
+                            color: sheetContext.textPrimary,
                           ),
                         ),
                       ),
@@ -76,15 +76,20 @@ class SyncStatusSheet {
                 ),
               for (final entry in entries)
                 Builder(
-                  builder: (_) {
-                    final (label, bg, fg) = _statusBadge(entry.status);
+                  builder: (itemContext) {
+                    final (label, bg, fg) = _statusBadge(
+                      itemContext,
+                      entry.status,
+                    );
                     return Container(
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: itemContext.isDark
+                            ? itemContext.surfaceVariant
+                            : itemContext.surface,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.border),
+                        border: Border.all(color: itemContext.borderColor),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,10 +99,10 @@ class SyncStatusSheet {
                               Expanded(
                                 child: Text(
                                   entry.title,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
+                                    color: itemContext.textPrimary,
                                   ),
                                 ),
                               ),
@@ -125,10 +130,10 @@ class SyncStatusSheet {
                           const SizedBox(height: 6),
                           Text(
                             entry.message,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12.5,
                               height: 1.45,
-                              color: AppColors.textSecondary,
+                              color: itemContext.textSecondary,
                             ),
                           ),
                           if ((entry.isRejected || entry.needsReview) &&
@@ -141,11 +146,10 @@ class SyncStatusSheet {
                                 children: [
                                   OutlinedButton.icon(
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor: AppColors.primary,
+                                      foregroundColor: itemContext.brandColor,
                                       side: BorderSide(
-                                        color: AppColors.primary.withValues(
-                                          alpha: 0.5,
-                                        ),
+                                        color: itemContext.brandColor
+                                            .withValues(alpha: 0.5),
                                       ),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 12,
@@ -167,11 +171,11 @@ class SyncStatusSheet {
                                   if (entry.canDiscard)
                                     OutlinedButton.icon(
                                       style: OutlinedButton.styleFrom(
-                                        foregroundColor: AppColors.expense,
+                                        foregroundColor:
+                                            itemContext.expenseColor,
                                         side: BorderSide(
-                                          color: AppColors.expense.withValues(
-                                            alpha: 0.5,
-                                          ),
+                                          color: itemContext.expenseColor
+                                              .withValues(alpha: 0.5),
                                         ),
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 12,
@@ -221,12 +225,12 @@ class SyncStatusSheet {
                   ),
                 ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Perubahan yang belum selesai tetap tersimpan aman di perangkat. Mengambil data terbaru tidak otomatis menghapus perubahan yang ditolak atau konflik.',
                 style: TextStyle(
                   fontSize: 11.5,
                   height: 1.45,
-                  color: AppColors.textMuted,
+                  color: sheetContext.textMuted,
                 ),
               ),
             ],

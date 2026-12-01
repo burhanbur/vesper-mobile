@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../bills/pages/bills_page.dart';
@@ -82,7 +83,7 @@ class _CashFlowPageState extends State<CashFlowPage>
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, update) => Material(
-          color: Colors.white,
+          color: ctx.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           clipBehavior: Clip.antiAlias,
           child: SafeArea(
@@ -101,7 +102,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.grey[300],
+                        color: ctx.borderColor,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -114,23 +115,23 @@ class _CashFlowPageState extends State<CashFlowPage>
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.1),
+                            color: ctx.brandSoftBg,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.tune_rounded,
-                            color: AppColors.primary,
+                            color: ctx.brandColor,
                             size: 20,
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'Asumsi proyeksi',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: ctx.textPrimary,
                             ),
                           ),
                         ),
@@ -143,7 +144,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                       ],
                     ),
                   ),
-                  const Divider(height: 1, color: AppColors.border),
+                  Divider(height: 1, color: ctx.borderColor),
                   Flexible(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.all(20),
@@ -154,25 +155,25 @@ class _CashFlowPageState extends State<CashFlowPage>
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceVariant.withValues(alpha: 0.6),
+                              color: ctx.surfaceVariant.withValues(alpha: 0.6),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppColors.border),
+                              border: Border.all(color: ctx.borderColor),
                             ),
-                            child: const Row(
+                            child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Icon(
                                   Icons.info_outline_rounded,
                                   size: 15,
-                                  color: AppColors.textMuted,
+                                  color: ctx.textMuted,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     'Simulasi disimpan di perangkat ini saja; tidak mengubah saldo atau jadwal asli.',
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: AppColors.textMuted,
+                                      color: ctx.textMuted,
                                       height: 1.35,
                                     ),
                                   ),
@@ -183,6 +184,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                           const SizedBox(height: 14),
                           DropdownButtonFormField<int>(
                             initialValue: count,
+                            dropdownColor: ctx.surface,
                             decoration: InputDecoration(
                               labelText: 'Horizon termasuk hari ini',
                               border: OutlineInputBorder(
@@ -198,6 +200,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                           const SizedBox(height: 12),
                           DropdownButtonFormField<int>(
                             initialValue: offset,
+                            dropdownColor: ctx.surface,
                             decoration: InputDecoration(
                               labelText: 'Zona hari proyeksi (tanpa DST)',
                               border: OutlineInputBorder(
@@ -243,12 +246,12 @@ class _CashFlowPageState extends State<CashFlowPage>
                             onChanged: (v) => update(() => reserves = v),
                           ),
                           const SizedBox(height: 12),
-                          const Text(
+                          Text(
                             'Akun kas IDR untuk skenario ini',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: ctx.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -267,12 +270,12 @@ class _CashFlowPageState extends State<CashFlowPage>
                             ),
                           if (repo.debts.isNotEmpty) ...[
                             const SizedBox(height: 8),
-                            const Text(
+                            Text(
                               'Rekening pembayaran untuk pinjaman tanpa jadwal di Tagihan:',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
+                                color: ctx.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -284,6 +287,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                               ),
                               initialValue: mappings[debt['id']],
                               isExpanded: true,
+                              dropdownColor: ctx.surface,
                               decoration: InputDecoration(
                                 labelText:
                                     '${debt['counterparty']} (${debt['kind'] == 'PAYABLE' ? 'Utang' : 'Piutang'})',
@@ -329,9 +333,9 @@ class _CashFlowPageState extends State<CashFlowPage>
                   ),
                   Container(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      border: Border(top: BorderSide(color: AppColors.border)),
+                    decoration: BoxDecoration(
+                      color: ctx.surface,
+                      border: Border(top: BorderSide(color: ctx.borderColor)),
                     ),
                     child: Row(
                       children: [
@@ -388,22 +392,25 @@ class _CashFlowPageState extends State<CashFlowPage>
     final state = AppStateScope.of(context), active = controller;
     if (active == null) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         appBar: AppBar(
-          backgroundColor: AppColors.background,
+          backgroundColor: context.bg,
           elevation: 0,
           scrolledUnderElevation: 0,
-          title: const Text(
+          title: Text(
             'Proyeksi Arus Kas',
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 18,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
           ),
         ),
-        body: const Center(
-          child: Text('Masuk untuk membuka proyeksi arus kas.'),
+        body: Center(
+          child: Text(
+            'Masuk untuk membuka proyeksi arus kas.',
+            style: TextStyle(color: context.textSecondary),
+          ),
         ),
       );
     }
@@ -420,17 +427,17 @@ class _CashFlowPageState extends State<CashFlowPage>
     final config = active.repository.assumptions;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: const Text(
+        title: Text(
           'Proyeksi Arus Kas',
           style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 18,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
           ),
         ),
         actions: [
@@ -465,25 +472,25 @@ class _CashFlowPageState extends State<CashFlowPage>
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.expense.withValues(alpha: 0.08),
+                  color: context.expenseBg,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.expense.withValues(alpha: 0.3),
+                    color: context.expenseColor.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.error_outline_rounded,
-                      color: AppColors.expense,
+                      color: context.expenseColor,
                       size: 20,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         error,
-                        style: const TextStyle(
-                          color: AppColors.expense,
+                        style: TextStyle(
+                          color: context.expenseColor,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
                         ),
@@ -499,25 +506,25 @@ class _CashFlowPageState extends State<CashFlowPage>
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.warningLight,
+                  color: context.warningBg,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.warning.withValues(alpha: 0.3),
+                    color: context.warningColor.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.warning_amber_rounded,
-                      color: AppColors.warning,
+                      color: context.warningColor,
                       size: 20,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         state.dataError!,
-                        style: const TextStyle(
-                          color: AppColors.warning,
+                        style: TextStyle(
+                          color: context.warningColor,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
                         ),
@@ -548,7 +555,7 @@ class _CashFlowPageState extends State<CashFlowPage>
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
+        color: context.surfaceVariant,
         borderRadius: BorderRadius.circular(12),
       ),
       child: TabBar(
@@ -558,18 +565,20 @@ class _CashFlowPageState extends State<CashFlowPage>
         indicatorPadding: EdgeInsets.zero,
         splashBorderRadius: BorderRadius.circular(9),
         indicator: BoxDecoration(
-          color: AppColors.primary,
+          color: context.brandColor,
           borderRadius: BorderRadius.circular(9),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.2),
-              blurRadius: 4,
-              offset: const Offset(0, 1),
-            ),
-          ],
+          boxShadow: context.isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.2),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
         ),
-        labelColor: Colors.white,
-        unselectedLabelColor: AppColors.textSecondary,
+        labelColor: context.onBrand,
+        unselectedLabelColor: context.textSecondary,
         labelStyle: const TextStyle(
           fontWeight: FontWeight.w700,
           fontSize: 12.5,
@@ -674,28 +683,28 @@ class _CashFlowPageState extends State<CashFlowPage>
           children: [
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceVariant,
+              decoration: BoxDecoration(
+                color: context.surfaceVariant,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 36, color: AppColors.textMuted),
+              child: Icon(icon, size: 36, color: context.textMuted),
             ),
             const SizedBox(height: 16),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: context.textPrimary,
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
             Text(
               subtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: AppColors.textSecondary,
+                color: context.textSecondary,
                 height: 1.4,
               ),
               textAlign: TextAlign.center,
@@ -713,16 +722,10 @@ class _CashFlowPageState extends State<CashFlowPage>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
+        boxShadow: context.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -732,17 +735,17 @@ class _CashFlowPageState extends State<CashFlowPage>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
+                  color: context.brandSoftBg,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.auto_graph_rounded,
-                  color: AppColors.primary,
+                  color: context.brandColor,
                   size: 20,
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -751,15 +754,15 @@ class _CashFlowPageState extends State<CashFlowPage>
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
                       'Simulasi likuiditas & komitmen mendatang',
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ],
@@ -775,7 +778,7 @@ class _CashFlowPageState extends State<CashFlowPage>
               _buildParamChip(
                 Icons.timelapse_rounded,
                 '${config['days']} Hari',
-                accentColor: AppColors.primary,
+                accentColor: context.brandColor,
               ),
               _buildParamChip(
                 Icons.schedule_rounded,
@@ -787,7 +790,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                     ? 'Perkiraan: Ya'
                     : 'Perkiraan: Tidak',
                 accentColor: config['include_estimates'] == true
-                    ? AppColors.income
+                    ? context.incomeColor
                     : null,
               ),
               _buildParamChip(
@@ -796,7 +799,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                     ? 'Tunggakan: Bawa'
                     : 'Tunggakan: Abaikan',
                 accentColor: config['include_overdue'] == true
-                    ? AppColors.warning
+                    ? context.warningColor
                     : null,
               ),
               _buildParamChip(
@@ -805,7 +808,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                     ? 'Piutang: Masuk'
                     : 'Piutang: Tidak',
                 accentColor: config['include_receivables'] == true
-                    ? AppColors.info
+                    ? context.infoColor
                     : null,
               ),
               _buildParamChip(
@@ -814,7 +817,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                     ? 'Goal: Sisihkan'
                     : 'Goal: Bebas',
                 accentColor: config['reserve_goals'] == true
-                    ? AppColors.investment
+                    ? context.investColor
                     : null,
               ),
             ],
@@ -827,8 +830,8 @@ class _CashFlowPageState extends State<CashFlowPage>
               icon: const Icon(Icons.tune_rounded, size: 16),
               label: const Text('Ubah asumsi proyeksi'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary),
+                foregroundColor: context.brandColor,
+                side: BorderSide(color: context.brandColor),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -845,17 +848,17 @@ class _CashFlowPageState extends State<CashFlowPage>
               child: ExpansionTile(
                 tilePadding: EdgeInsets.zero,
                 dense: true,
-                leading: const Icon(
+                leading: Icon(
                   Icons.help_outline_rounded,
                   size: 15,
-                  color: AppColors.textMuted,
+                  color: context.textMuted,
                 ),
-                title: const Text(
+                title: Text(
                   'Catatan metodologi skenario',
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                   ),
                 ),
                 children: [
@@ -863,47 +866,47 @@ class _CashFlowPageState extends State<CashFlowPage>
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                      color: context.surfaceVariant.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: AppColors.border.withValues(alpha: 0.6),
+                        color: context.borderColor.withValues(alpha: 0.6),
                       ),
                     ),
-                    child: const Column(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           '• Saldo aktual sebagai pembuka; komitmen berikutnya hanya proyeksi.',
                           style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                             height: 1.4,
                           ),
                         ),
-                        SizedBox(height: 3),
+                        const SizedBox(height: 3),
                         Text(
                           '• Pengeluaran dimodelkan mendahului pemasukan di hari yang sama untuk menjaga prinsip kehati-hatian.',
                           style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                             height: 1.4,
                           ),
                         ),
-                        SizedBox(height: 3),
+                        const SizedBox(height: 3),
                         Text(
                           '• Alokasi goal dibekukan pada nilai pembuka agar rencana tabungan terlindungi.',
                           style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                             height: 1.4,
                           ),
                         ),
-                        SizedBox(height: 3),
+                        const SizedBox(height: 3),
                         Text(
                           '• Pembayaran yang sudah dicatat perlu ditautkan di Tagihan & Jadwal agar tidak dihitung ganda.',
                           style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                             height: 1.4,
                           ),
                         ),
@@ -920,13 +923,13 @@ class _CashFlowPageState extends State<CashFlowPage>
   }
 
   Widget _buildParamChip(IconData icon, String label, {Color? accentColor}) {
-    final color = accentColor ?? AppColors.textSecondary;
+    final color = accentColor ?? context.textSecondary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant.withValues(alpha: 0.6),
+        color: context.surfaceVariant.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.borderColor),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -935,10 +938,10 @@ class _CashFlowPageState extends State<CashFlowPage>
           const SizedBox(width: 5),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
           ),
         ],
@@ -957,16 +960,10 @@ class _CashFlowPageState extends State<CashFlowPage>
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
+        boxShadow: context.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -977,16 +974,16 @@ class _CashFlowPageState extends State<CashFlowPage>
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: r.firstShortfall == null
-                  ? AppColors.income.withValues(alpha: 0.08)
-                  : AppColors.warningLight.withValues(alpha: 0.85),
+                  ? context.incomeBg
+                  : context.warningBg,
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(15),
               ),
               border: Border(
                 bottom: BorderSide(
                   color: r.firstShortfall == null
-                      ? AppColors.income.withValues(alpha: 0.15)
-                      : AppColors.warning.withValues(alpha: 0.3),
+                      ? context.incomeColor.withValues(alpha: 0.2)
+                      : context.warningColor.withValues(alpha: 0.3),
                 ),
               ),
             ),
@@ -998,8 +995,8 @@ class _CashFlowPageState extends State<CashFlowPage>
                       : Icons.warning_amber_rounded,
                   size: 18,
                   color: r.firstShortfall == null
-                      ? AppColors.income
-                      : AppColors.warning,
+                      ? context.incomeColor
+                      : context.warningColor,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1014,8 +1011,8 @@ class _CashFlowPageState extends State<CashFlowPage>
                           fontSize: 12.5,
                           fontWeight: FontWeight.bold,
                           color: r.firstShortfall == null
-                              ? AppColors.income
-                              : AppColors.warning,
+                              ? context.incomeColor
+                              : context.warningColor,
                         ),
                       ),
                       const SizedBox(height: 1),
@@ -1026,8 +1023,8 @@ class _CashFlowPageState extends State<CashFlowPage>
                         style: TextStyle(
                           fontSize: 11.5,
                           color: r.firstShortfall == null
-                              ? AppColors.textSecondary
-                              : AppColors.warning,
+                              ? context.textSecondary
+                              : context.warningColor,
                           fontWeight: r.firstShortfall == null
                               ? FontWeight.normal
                               : FontWeight.w600,
@@ -1053,12 +1050,12 @@ class _CashFlowPageState extends State<CashFlowPage>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Proyeksi penutup',
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textMuted,
+                              color: context.textMuted,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -1072,8 +1069,8 @@ class _CashFlowPageState extends State<CashFlowPage>
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -0.4,
                                 color: r.closing < BigInt.zero
-                                    ? AppColors.expense
-                                    : AppColors.primary,
+                                    ? context.expenseColor
+                                    : context.brandColor,
                               ),
                             ),
                           ),
@@ -1088,13 +1085,13 @@ class _CashFlowPageState extends State<CashFlowPage>
                       ),
                       decoration: BoxDecoration(
                         color: r.minimum < BigInt.zero
-                            ? AppColors.expenseLight
-                            : AppColors.surfaceVariant,
+                            ? context.expenseBg
+                            : context.surfaceVariant,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: r.minimum < BigInt.zero
-                              ? AppColors.expense.withValues(alpha: 0.25)
-                              : AppColors.border,
+                              ? context.expenseColor.withValues(alpha: 0.25)
+                              : context.borderColor,
                         ),
                       ),
                       child: Column(
@@ -1107,16 +1104,16 @@ class _CashFlowPageState extends State<CashFlowPage>
                                 Icons.south_rounded,
                                 size: 11,
                                 color: r.minimum < BigInt.zero
-                                    ? AppColors.expense
-                                    : AppColors.textSecondary,
+                                    ? context.expenseColor
+                                    : context.textSecondary,
                               ),
                               const SizedBox(width: 4),
-                              const Text(
+                              Text(
                                 'Titik terendah',
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.textSecondary,
+                                  color: context.textSecondary,
                                 ),
                               ),
                             ],
@@ -1130,8 +1127,8 @@ class _CashFlowPageState extends State<CashFlowPage>
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
                                 color: r.minimum < BigInt.zero
-                                    ? AppColors.expense
-                                    : AppColors.textPrimary,
+                                    ? context.expenseColor
+                                    : context.textPrimary,
                               ),
                             ),
                           ),
@@ -1143,17 +1140,17 @@ class _CashFlowPageState extends State<CashFlowPage>
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.date_range_outlined,
                       size: 13,
-                      color: AppColors.textMuted,
+                      color: context.textMuted,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       'Periode ${DateFormatter.calendarDate(r.start)} – ${DateFormatter.calendarDate(r.end)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ],
@@ -1167,10 +1164,10 @@ class _CashFlowPageState extends State<CashFlowPage>
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceVariant.withValues(alpha: 0.4),
+                    color: context.surfaceVariant.withValues(alpha: 0.4),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.border.withValues(alpha: 0.7),
+                      color: context.borderColor.withValues(alpha: 0.7),
                     ),
                   ),
                   child: Column(
@@ -1179,29 +1176,29 @@ class _CashFlowPageState extends State<CashFlowPage>
                         Icons.account_balance_wallet_outlined,
                         'Saldo aktual gabungan',
                         money(r.actual),
-                        AppColors.primary,
+                        context.brandColor,
                       ),
                       Divider(
                         height: 14,
                         thickness: 1,
-                        color: AppColors.border.withValues(alpha: 0.6),
+                        color: context.borderColor.withValues(alpha: 0.6),
                       ),
                       _buildMetricRow(
                         Icons.flag_outlined,
                         'Alokasi goal terdanai',
                         money(r.reserved),
-                        AppColors.investment,
+                        context.investColor,
                       ),
                       Divider(
                         height: 14,
                         thickness: 1,
-                        color: AppColors.border.withValues(alpha: 0.6),
+                        color: context.borderColor.withValues(alpha: 0.6),
                       ),
                       _buildMetricRow(
                         Icons.savings_outlined,
                         'Kas tersedia pembuka',
                         money(r.available),
-                        AppColors.income,
+                        context.incomeColor,
                       ),
                     ],
                   ),
@@ -1218,29 +1215,29 @@ class _CashFlowPageState extends State<CashFlowPage>
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.income.withValues(alpha: 0.06),
+                          color: context.incomeBg,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: AppColors.income.withValues(alpha: 0.2),
+                            color: context.incomeColor.withValues(alpha: 0.25),
                           ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Row(
+                            Row(
                               children: [
                                 Icon(
                                   Icons.arrow_downward_rounded,
                                   size: 12,
-                                  color: AppColors.income,
+                                  color: context.incomeColor,
                                 ),
-                                SizedBox(width: 4),
+                                const SizedBox(width: 4),
                                 Text(
                                   'Masuk',
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.income,
+                                    color: context.incomeColor,
                                   ),
                                 ),
                               ],
@@ -1251,10 +1248,10 @@ class _CashFlowPageState extends State<CashFlowPage>
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 money(totalInflow),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.income,
+                                  color: context.incomeColor,
                                 ),
                               ),
                             ),
@@ -1270,29 +1267,29 @@ class _CashFlowPageState extends State<CashFlowPage>
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.expense.withValues(alpha: 0.06),
+                          color: context.expenseBg,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: AppColors.expense.withValues(alpha: 0.2),
+                            color: context.expenseColor.withValues(alpha: 0.25),
                           ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Row(
+                            Row(
                               children: [
                                 Icon(
                                   Icons.arrow_upward_rounded,
                                   size: 12,
-                                  color: AppColors.expense,
+                                  color: context.expenseColor,
                                 ),
-                                SizedBox(width: 4),
+                                const SizedBox(width: 4),
                                 Text(
                                   'Keluar',
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.expense,
+                                    color: context.expenseColor,
                                   ),
                                 ),
                               ],
@@ -1303,10 +1300,10 @@ class _CashFlowPageState extends State<CashFlowPage>
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 money(totalOutflow),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.expense,
+                                  color: context.expenseColor,
                                 ),
                               ),
                             ),
@@ -1322,16 +1319,15 @@ class _CashFlowPageState extends State<CashFlowPage>
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: (netFlow >= BigInt.zero
-                                  ? AppColors.income
-                                  : AppColors.expense)
-                              .withValues(alpha: 0.06),
+                          color: netFlow >= BigInt.zero
+                              ? context.incomeBg
+                              : context.expenseBg,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: (netFlow >= BigInt.zero
-                                    ? AppColors.income
-                                    : AppColors.expense)
-                                .withValues(alpha: 0.2),
+                                    ? context.incomeColor
+                                    : context.expenseColor)
+                                .withValues(alpha: 0.25),
                           ),
                         ),
                         child: Column(
@@ -1345,8 +1341,8 @@ class _CashFlowPageState extends State<CashFlowPage>
                                       : Icons.trending_down_rounded,
                                   size: 12,
                                   color: netFlow >= BigInt.zero
-                                      ? AppColors.income
-                                      : AppColors.expense,
+                                      ? context.incomeColor
+                                      : context.expenseColor,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
@@ -1355,8 +1351,8 @@ class _CashFlowPageState extends State<CashFlowPage>
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                     color: netFlow >= BigInt.zero
-                                        ? AppColors.income
-                                        : AppColors.expense,
+                                        ? context.incomeColor
+                                        : context.expenseColor,
                                   ),
                                 ),
                               ],
@@ -1371,8 +1367,8 @@ class _CashFlowPageState extends State<CashFlowPage>
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
                                   color: netFlow >= BigInt.zero
-                                      ? AppColors.income
-                                      : AppColors.expense,
+                                      ? context.incomeColor
+                                      : context.expenseColor,
                                 ),
                               ),
                             ),
@@ -1386,21 +1382,21 @@ class _CashFlowPageState extends State<CashFlowPage>
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 1),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1),
                       child: Icon(
                         Icons.info_outline_rounded,
                         size: 13,
-                        color: AppColors.textMuted,
+                        color: context.textMuted,
                       ),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         '${r.paidExcluded} lunas & ${r.skippedExcluded} dilewati dikecualikan · ${DateFormatter.formatFull(r.assessedAt, timeZone: state.timeZone)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10.5,
-                          color: AppColors.textMuted,
+                          color: context.textMuted,
                           height: 1.35,
                         ),
                       ),
@@ -1450,27 +1446,31 @@ class _CashFlowPageState extends State<CashFlowPage>
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.surfaceVariant.withValues(alpha: 0.4),
+          color: context.surfaceVariant.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.borderColor),
         ),
-        child: const Column(
+        child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.visibility_off_outlined, size: 28, color: AppColors.textMuted),
-            SizedBox(height: 8),
+            Icon(
+              Icons.visibility_off_outlined,
+              size: 28,
+              color: context.textMuted,
+            ),
+            const SizedBox(height: 8),
             Text(
               'Grafik Saldo Disembunyikan',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 12.5,
-                color: AppColors.textSecondary,
+                color: context.textSecondary,
               ),
             ),
-            SizedBox(height: 2),
+            const SizedBox(height: 2),
             Text(
               'Ketuk ikon mata untuk melihat kurva tren',
-              style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+              style: TextStyle(fontSize: 11, color: context.textMuted),
             ),
           ],
         ),
@@ -1496,10 +1496,10 @@ class _CashFlowPageState extends State<CashFlowPage>
     final isEndDeficit = r.closing < BigInt.zero;
     final hasMidPeriodDip = !isEndDeficit && r.minimum < BigInt.zero;
     final lineColor = isEndDeficit
-        ? AppColors.expense
+        ? context.expenseColor
         : hasMidPeriodDip
-        ? AppColors.warning
-        : AppColors.primary;
+        ? context.warningColor
+        : context.brandColor;
     final currentDays = config['days'] as int? ?? r.days.length;
     final lastIndex = r.days.length - 1;
     final midIndex = lastIndex ~/ 2;
@@ -1508,16 +1508,10 @@ class _CashFlowPageState extends State<CashFlowPage>
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 14, 16, 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.015),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
+        boxShadow: context.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1534,7 +1528,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: lineColor.withValues(alpha: 0.1),
+                      color: lineColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
@@ -1544,12 +1538,12 @@ class _CashFlowPageState extends State<CashFlowPage>
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     'Tren Proyeksi Saldo',
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
                 ],
@@ -1561,15 +1555,15 @@ class _CashFlowPageState extends State<CashFlowPage>
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.warningLight,
+                    color: context.warningBg,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Sempat defisit',
                     style: TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.warning,
+                      color: context.warningColor,
                     ),
                   ),
                 ),
@@ -1599,8 +1593,8 @@ class _CashFlowPageState extends State<CashFlowPage>
                     ),
                     decoration: BoxDecoration(
                       color: currentDays == d
-                          ? AppColors.primary
-                          : AppColors.surfaceVariant,
+                          ? context.brandColor
+                          : context.surfaceVariant,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -1609,8 +1603,8 @@ class _CashFlowPageState extends State<CashFlowPage>
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: currentDays == d
-                            ? Colors.white
-                            : AppColors.textSecondary,
+                            ? context.onBrand
+                            : context.textSecondary,
                       ),
                     ),
                   ),
@@ -1634,7 +1628,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                     double.infinity,
                   ),
                   getDrawingHorizontalLine: (_) => FlLine(
-                    color: AppColors.border.withValues(alpha: 0.5),
+                    color: context.borderColor.withValues(alpha: 0.5),
                     strokeWidth: 1,
                     dashArray: [4, 4],
                   ),
@@ -1659,7 +1653,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                             textAlign: TextAlign.right,
                             style: AppTextStyles.money(
                               fontSize: 9.5,
-                              color: AppColors.textMuted,
+                              color: context.textMuted,
                             ),
                           ),
                         );
@@ -1690,9 +1684,9 @@ class _CashFlowPageState extends State<CashFlowPage>
                           padding: const EdgeInsets.only(top: 5),
                           child: Text(
                             label,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 10,
-                              color: AppColors.textMuted,
+                              color: context.textMuted,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -1707,7 +1701,9 @@ class _CashFlowPageState extends State<CashFlowPage>
                   touchTooltipData: LineTouchTooltipData(
                     fitInsideHorizontally: true,
                     fitInsideVertically: true,
-                    getTooltipColor: (_) => AppColors.primaryDark,
+                    getTooltipColor: (_) => context.isDark
+                        ? AppColors.darkSurfaceVariant
+                        : AppColors.primaryDark,
                     tooltipRoundedRadius: 8,
                     getTooltipItems: (touchedSpots) {
                       return touchedSpots.map((spot) {
@@ -1730,7 +1726,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                         horizontalLines: [
                           HorizontalLine(
                             y: 0,
-                            color: AppColors.expense.withValues(alpha: 0.65),
+                            color: context.expenseColor.withValues(alpha: 0.65),
                             strokeWidth: 1.3,
                             dashArray: [4, 4],
                             label: HorizontalLineLabel(
@@ -1740,10 +1736,10 @@ class _CashFlowPageState extends State<CashFlowPage>
                                 right: 4,
                                 bottom: 2,
                               ),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.expense,
+                                color: context.expenseColor,
                               ),
                               labelResolver: (_) => 'Rp 0',
                             ),
@@ -1764,9 +1760,11 @@ class _CashFlowPageState extends State<CashFlowPage>
                       getDotPainter: (spot, percent, bar, index) =>
                           FlDotCirclePainter(
                             radius: 3,
-                            color: spot.y < 0 ? AppColors.expense : lineColor,
+                            color: spot.y < 0
+                                ? context.expenseColor
+                                : lineColor,
                             strokeWidth: 1.5,
-                            strokeColor: Colors.white,
+                            strokeColor: context.surface,
                           ),
                     ),
                     belowBarData: BarAreaData(
@@ -1801,7 +1799,7 @@ class _CashFlowPageState extends State<CashFlowPage>
         Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
+            color: color.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(icon, size: 15, color: color),
@@ -1810,20 +1808,20 @@ class _CashFlowPageState extends State<CashFlowPage>
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: AppColors.textSecondary,
+              color: context.textSecondary,
             ),
           ),
         ),
         const SizedBox(width: 8),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
           ),
         ),
       ],
@@ -1839,33 +1837,33 @@ class _CashFlowPageState extends State<CashFlowPage>
       children: [
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.account_balance_wallet_outlined,
               size: 18,
-              color: AppColors.primary,
+              color: context.brandColor,
             ),
             const SizedBox(width: 8),
-            const Text(
+            Text(
               'Per akun — tanpa transfer otomatis',
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: context.textPrimary,
               ),
             ),
             const Spacer(),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: AppColors.surfaceVariant,
+                color: context.surfaceVariant,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 '${r.accounts.length} Akun',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                 ),
               ),
             ),
@@ -1877,16 +1875,10 @@ class _CashFlowPageState extends State<CashFlowPage>
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              border: Border.all(color: context.borderColor),
+              boxShadow: context.softCardShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1896,23 +1888,23 @@ class _CashFlowPageState extends State<CashFlowPage>
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.08),
+                        color: context.brandSoftBg,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.account_balance_rounded,
                         size: 18,
-                        color: AppColors.primary,
+                        color: context.brandColor,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         a.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                       ),
                     ),
@@ -1923,8 +1915,8 @@ class _CashFlowPageState extends State<CashFlowPage>
                       ),
                       decoration: BoxDecoration(
                         color: a.firstShortfall == null
-                            ? AppColors.income.withValues(alpha: 0.1)
-                            : AppColors.warningLight,
+                            ? context.incomeBg
+                            : context.warningBg,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -1935,8 +1927,8 @@ class _CashFlowPageState extends State<CashFlowPage>
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: a.firstShortfall == null
-                              ? AppColors.income
-                              : AppColors.warning,
+                              ? context.incomeColor
+                              : context.warningColor,
                         ),
                       ),
                     ),
@@ -1946,7 +1938,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceVariant.withValues(alpha: 0.45),
+                    color: context.surfaceVariant.withValues(alpha: 0.45),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -1955,11 +1947,11 @@ class _CashFlowPageState extends State<CashFlowPage>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Saldo Aktual',
                               style: TextStyle(
                                 fontSize: 10.5,
-                                color: AppColors.textMuted,
+                                color: context.textMuted,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -1969,35 +1961,39 @@ class _CashFlowPageState extends State<CashFlowPage>
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 money(a.actual),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
+                                  color: context.textPrimary,
                                 ),
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'Tersedia: ${money(a.available)}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10.5,
-                                color: AppColors.textSecondary,
+                                color: context.textSecondary,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      Container(width: 1, height: 36, color: AppColors.border),
+                      Container(
+                        width: 1,
+                        height: 36,
+                        color: context.borderColor,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Proyeksi Penutup',
                               style: TextStyle(
                                 fontSize: 10.5,
-                                color: AppColors.textMuted,
+                                color: context.textMuted,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -2011,17 +2007,17 @@ class _CashFlowPageState extends State<CashFlowPage>
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
                                   color: a.days.last.closing < BigInt.zero
-                                      ? AppColors.expense
-                                      : AppColors.textPrimary,
+                                      ? context.expenseColor
+                                      : context.textPrimary,
                                 ),
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'Min: ${money(a.days.map((d) => d.low).reduce((x, y) => x < y ? x : y))}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10.5,
-                                color: AppColors.textSecondary,
+                                color: context.textSecondary,
                               ),
                             ),
                           ],
@@ -2038,27 +2034,27 @@ class _CashFlowPageState extends State<CashFlowPage>
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.warningLight.withValues(alpha: 0.7),
+                      color: context.warningBg,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: AppColors.warning.withValues(alpha: 0.3),
+                        color: context.warningColor.withValues(alpha: 0.3),
                       ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.warning_amber_rounded,
                           size: 16,
-                          color: AppColors.warning,
+                          color: context.warningColor,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             'Potensi kekurangan ${DateFormatter.calendarDate(a.firstShortfall!.date)}: ${money(a.firstShortfall!.low)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.warning,
+                              color: context.warningColor,
                             ),
                           ),
                         ),
@@ -2067,11 +2063,11 @@ class _CashFlowPageState extends State<CashFlowPage>
                   ),
                 ] else ...[
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Tidak ada kekurangan pada skenario akun ini.',
                     style: TextStyle(
                       fontSize: 11,
-                      color: AppColors.textMuted,
+                      color: context.textMuted,
                     ),
                   ),
                 ],
@@ -2092,28 +2088,22 @@ class _CashFlowPageState extends State<CashFlowPage>
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            border: Border.all(color: context.borderColor),
+            boxShadow: context.softCardShadow,
           ),
           child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
+                  color: context.brandSoftBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.calendar_month_rounded,
-                  color: AppColors.primary,
+                  color: context.brandColor,
                   size: 20,
                 ),
               ),
@@ -2122,20 +2112,20 @@ class _CashFlowPageState extends State<CashFlowPage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Timeline harian gabungan',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${r.days.length} hari proyeksi kas gabungan (${DateFormatter.calendarDate(r.start)} – ${DateFormatter.calendarDate(r.end)})',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ],
@@ -2151,21 +2141,17 @@ class _CashFlowPageState extends State<CashFlowPage>
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: d.low < BigInt.zero
-                  ? AppColors.expense.withValues(alpha: 0.04)
-                  : Colors.white,
+                  ? context.expenseColor.withValues(
+                      alpha: context.isDark ? 0.1 : 0.04,
+                    )
+                  : context.surface,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: d.low < BigInt.zero
-                    ? AppColors.expense.withValues(alpha: 0.3)
-                    : AppColors.border,
+                    ? context.expenseColor.withValues(alpha: 0.35)
+                    : context.borderColor,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
-                ),
-              ],
+              boxShadow: context.softCardShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2178,24 +2164,24 @@ class _CashFlowPageState extends State<CashFlowPage>
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.08),
+                        color: context.brandSoftBg,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.calendar_today_rounded,
                             size: 11,
-                            color: AppColors.primary,
+                            color: context.brandColor,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             DateFormatter.calendarDate(d.date),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
+                              color: context.brandColor,
                             ),
                           ),
                         ],
@@ -2212,15 +2198,15 @@ class _CashFlowPageState extends State<CashFlowPage>
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.income.withValues(alpha: 0.1),
+                              color: context.incomeBg,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               '+${money(d.inflow)}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.income,
+                                color: context.incomeColor,
                               ),
                             ),
                           ),
@@ -2231,15 +2217,15 @@ class _CashFlowPageState extends State<CashFlowPage>
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.expense.withValues(alpha: 0.1),
+                              color: context.expenseBg,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               '-${money(d.outflow)}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.expense,
+                                color: context.expenseColor,
                               ),
                             ),
                           ),
@@ -2249,9 +2235,12 @@ class _CashFlowPageState extends State<CashFlowPage>
                 ),
                 const SizedBox(height: 10),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceVariant.withValues(alpha: 0.45),
+                    color: context.surfaceVariant.withValues(alpha: 0.45),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
@@ -2260,11 +2249,11 @@ class _CashFlowPageState extends State<CashFlowPage>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Pembuka',
                               style: TextStyle(
                                 fontSize: 10,
-                                color: AppColors.textMuted,
+                                color: context.textMuted,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -2274,27 +2263,31 @@ class _CashFlowPageState extends State<CashFlowPage>
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 money(d.opening),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.textPrimary,
+                                  color: context.textPrimary,
                                 ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      Container(width: 1, height: 24, color: AppColors.border),
+                      Container(
+                        width: 1,
+                        height: 24,
+                        color: context.borderColor,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Penutup',
                               style: TextStyle(
                                 fontSize: 10,
-                                color: AppColors.textMuted,
+                                color: context.textMuted,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -2308,25 +2301,29 @@ class _CashFlowPageState extends State<CashFlowPage>
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   color: d.closing < BigInt.zero
-                                      ? AppColors.expense
-                                      : AppColors.textPrimary,
+                                      ? context.expenseColor
+                                      : context.textPrimary,
                                 ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      Container(width: 1, height: 24, color: AppColors.border),
+                      Container(
+                        width: 1,
+                        height: 24,
+                        color: context.borderColor,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Titik Terendah',
                               style: TextStyle(
                                 fontSize: 10,
-                                color: AppColors.textMuted,
+                                color: context.textMuted,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -2340,8 +2337,8 @@ class _CashFlowPageState extends State<CashFlowPage>
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: d.low < BigInt.zero
-                                      ? AppColors.expense
-                                      : AppColors.textSecondary,
+                                      ? context.expenseColor
+                                      : context.textSecondary,
                                 ),
                               ),
                             ),
@@ -2360,27 +2357,27 @@ class _CashFlowPageState extends State<CashFlowPage>
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.expense.withValues(alpha: 0.08),
+                      color: context.expenseBg,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: AppColors.expense.withValues(alpha: 0.25),
+                        color: context.expenseColor.withValues(alpha: 0.25),
                       ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.warning_amber_rounded,
                           size: 14,
-                          color: AppColors.expense,
+                          color: context.expenseColor,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             'Potensi defisit harian: titik terendah ${money(d.low)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.expense,
+                              color: context.expenseColor,
                             ),
                           ),
                         ),
@@ -2405,28 +2402,22 @@ class _CashFlowPageState extends State<CashFlowPage>
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            border: Border.all(color: context.borderColor),
+            boxShadow: context.softCardShadow,
           ),
           child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.accentDark.withValues(alpha: 0.1),
+                  color: context.brandSoftBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.receipt_long_rounded,
-                  color: AppColors.accentDark,
+                  color: context.brandSoftFg,
                   size: 20,
                 ),
               ),
@@ -2437,18 +2428,18 @@ class _CashFlowPageState extends State<CashFlowPage>
                   children: [
                     Text(
                       'Komitmen & asumsi (${r.entries.length})',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
-                    const Text(
+                    Text(
                       'Jadwal tagihan & kewajiban mendatang',
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ],
@@ -2462,14 +2453,14 @@ class _CashFlowPageState extends State<CashFlowPage>
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: context.borderColor),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
                 'Belum ada komitmen dalam horizon ini; pengeluaran yang tidak dijadwalkan belum dimodelkan.',
-                style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                style: TextStyle(fontSize: 12, color: context.textMuted),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -2479,16 +2470,10 @@ class _CashFlowPageState extends State<CashFlowPage>
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
-                ),
-              ],
+              border: Border.all(color: context.borderColor),
+              boxShadow: context.softCardShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2499,9 +2484,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: e.income
-                            ? AppColors.income.withValues(alpha: 0.1)
-                            : AppColors.expense.withValues(alpha: 0.1),
+                        color: e.income ? context.incomeBg : context.expenseBg,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
@@ -2509,7 +2492,9 @@ class _CashFlowPageState extends State<CashFlowPage>
                             ? Icons.arrow_downward_rounded
                             : Icons.arrow_upward_rounded,
                         size: 16,
-                        color: e.income ? AppColors.income : AppColors.expense,
+                        color: e.income
+                            ? context.incomeColor
+                            : context.expenseColor,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -2519,18 +2504,18 @@ class _CashFlowPageState extends State<CashFlowPage>
                         children: [
                           Text(
                             e.title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             e.source,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: AppColors.textMuted,
+                              color: context.textMuted,
                             ),
                           ),
                         ],
@@ -2543,9 +2528,7 @@ class _CashFlowPageState extends State<CashFlowPage>
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: e.income
-                            ? AppColors.income.withValues(alpha: 0.08)
-                            : AppColors.expense.withValues(alpha: 0.08),
+                        color: e.income ? context.incomeBg : context.expenseBg,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -2553,7 +2536,9 @@ class _CashFlowPageState extends State<CashFlowPage>
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
-                          color: e.income ? AppColors.income : AppColors.expense,
+                          color: e.income
+                              ? context.incomeColor
+                              : context.expenseColor,
                         ),
                       ),
                     ),
@@ -2577,13 +2562,13 @@ class _CashFlowPageState extends State<CashFlowPage>
                       _buildParamChip(
                         Icons.lightbulb_outline_rounded,
                         'ASUMSI',
-                        accentColor: AppColors.warning,
+                        accentColor: context.warningColor,
                       ),
                     if (e.overdue)
                       _buildParamChip(
                         Icons.priority_high_rounded,
                         'TUNGGAKAN',
-                        accentColor: AppColors.expense,
+                        accentColor: context.expenseColor,
                       ),
                     _buildParamChip(
                       Icons.account_balance_wallet_outlined,
@@ -2613,27 +2598,27 @@ class _CashFlowPageState extends State<CashFlowPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.warningLight.withValues(alpha: 0.5),
+        color: context.warningBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.25)),
+        border: Border.all(color: context.warningColor.withValues(alpha: 0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.info_outline_rounded,
                 size: 18,
-                color: AppColors.warning,
+                color: context.warningColor,
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Text(
                 'Batas dan kelengkapan data',
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
             ],
@@ -2645,13 +2630,13 @@ class _CashFlowPageState extends State<CashFlowPage>
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('• ', style: TextStyle(color: AppColors.warning)),
+                  Text('• ', style: TextStyle(color: context.warningColor)),
                   Expanded(
                     child: Text(
                       warning,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                         height: 1.35,
                       ),
                     ),

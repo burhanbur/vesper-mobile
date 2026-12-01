@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
@@ -372,7 +373,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (dialogCtx) => Material(
-        color: Colors.white,
+        color: dialogCtx.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         clipBehavior: Clip.antiAlias,
         child: SafeArea(
@@ -391,7 +392,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: dialogCtx.borderColor,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -404,9 +405,9 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                         width: 38,
                         height: 38,
                         decoration: BoxDecoration(
-                          color:
-                              (isIncome ? AppColors.income : AppColors.expense)
-                                  .withValues(alpha: 0.1),
+                          color: isIncome
+                              ? dialogCtx.incomeBg
+                              : dialogCtx.expenseBg,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
@@ -414,8 +415,8 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                               ? Icons.arrow_downward_rounded
                               : Icons.arrow_upward_rounded,
                           color: isIncome
-                              ? AppColors.income
-                              : AppColors.expense,
+                              ? dialogCtx.incomeColor
+                              : dialogCtx.expenseColor,
                           size: 20,
                         ),
                       ),
@@ -425,15 +426,19 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                           isIncome
                               ? 'Tambah Kategori Pemasukan'
                               : 'Tambah Kategori Pengeluaran',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: dialogCtx.textPrimary,
                           ),
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 20),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          size: 20,
+                          color: dialogCtx.textSecondary,
+                        ),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         onPressed: () => Navigator.of(dialogCtx).pop(),
@@ -441,13 +446,14 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                     ],
                   ),
                 ),
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: dialogCtx.dividerColor),
                 Padding(
                   padding: const EdgeInsets.all(20),
                   child: TextField(
                     controller: textController,
                     autofocus: true,
                     textCapitalization: TextCapitalization.words,
+                    style: TextStyle(color: dialogCtx.textPrimary),
                     decoration: InputDecoration(
                       labelText: 'Nama Kategori',
                       hintText: 'Nama kategori baru...',
@@ -459,9 +465,11 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                 ),
                 Container(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    border: Border(top: BorderSide(color: AppColors.border)),
+                  decoration: BoxDecoration(
+                    color: dialogCtx.surface,
+                    border: Border(
+                      top: BorderSide(color: dialogCtx.dividerColor),
+                    ),
                   ),
                   child: Row(
                     children: [
@@ -548,10 +556,17 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
     final isOtherMemberAccount =
         selectedAcc != null && selectedAcc.ownerUserId != state.currentUserId;
 
+    final transferColor = context.isDark
+        ? const Color(0xFF60A5FA)
+        : AppColors.transfer;
+    final transferBg = context.isDark
+        ? const Color(0xFF60A5FA).withValues(alpha: 0.15)
+        : AppColors.transferLight;
+
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      decoration: BoxDecoration(
+        color: context.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       margin: EdgeInsets.only(
         top: MediaQuery.of(context).padding.top + 12,
@@ -577,7 +592,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                         height: 4,
                         margin: const EdgeInsets.only(bottom: 12),
                         decoration: BoxDecoration(
-                          color: AppColors.border,
+                          color: context.borderColor,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -590,17 +605,17 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                         Expanded(
                           child: Text(
                             _isEditing ? 'Ubah Transaksi' : 'Tambah Transaksi',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
                             ),
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close_rounded,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                           ),
                           onPressed: _isSaving
                               ? null
@@ -616,8 +631,13 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceVariant,
+                          color: context.isDark
+                              ? context.bg
+                              : context.surfaceVariant,
                           borderRadius: BorderRadius.circular(16),
+                          border: context.isDark
+                              ? Border.all(color: context.borderColor)
+                              : null,
                         ),
                         child: Row(
                           children: [
@@ -625,21 +645,21 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                               child: _buildTypeButton(
                                 type: TransactionType.expense,
                                 label: 'Pengeluaran',
-                                activeColor: AppColors.expense,
+                                activeColor: context.expenseColor,
                               ),
                             ),
                             Expanded(
                               child: _buildTypeButton(
                                 type: TransactionType.income,
                                 label: 'Pemasukan',
-                                activeColor: AppColors.income,
+                                activeColor: context.incomeColor,
                               ),
                             ),
                             Expanded(
                               child: _buildTypeButton(
                                 type: TransactionType.transfer,
                                 label: 'Transfer',
-                                activeColor: AppColors.transfer,
+                                activeColor: transferColor,
                               ),
                             ),
                           ],
@@ -655,27 +675,27 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.transferLight,
+                          color: transferBg,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: AppColors.transfer.withValues(alpha: 0.25),
+                            color: transferColor.withValues(alpha: 0.3),
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
                               Icons.swap_horiz_rounded,
                               size: 18,
-                              color: AppColors.transfer,
+                              color: transferColor,
                             ),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Text(
                               'Edit Transfer Antar Akun',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.transfer,
+                                color: transferColor,
                               ),
                             ),
                           ],
@@ -685,8 +705,13 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceVariant,
+                          color: context.isDark
+                              ? context.bg
+                              : context.surfaceVariant,
                           borderRadius: BorderRadius.circular(16),
+                          border: context.isDark
+                              ? Border.all(color: context.borderColor)
+                              : null,
                         ),
                         child: Row(
                           children: [
@@ -694,14 +719,14 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                               child: _buildTypeButton(
                                 type: TransactionType.expense,
                                 label: 'Pengeluaran',
-                                activeColor: AppColors.expense,
+                                activeColor: context.expenseColor,
                               ),
                             ),
                             Expanded(
                               child: _buildTypeButton(
                                 type: TransactionType.income,
                                 label: 'Pemasukan',
-                                activeColor: AppColors.income,
+                                activeColor: context.incomeColor,
                               ),
                             ),
                           ],
@@ -723,12 +748,12 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                     const SizedBox(height: 18),
 
                     // Nominal Input
-                    const Text(
+                    Text(
                       'Nominal',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -739,13 +764,13 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                       style: AppTextStyles.money(
                         fontSize: 26,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Rp 0',
                         prefixIcon: Icon(
                           Icons.payments_rounded,
-                          color: AppColors.primary,
+                          color: context.brandColor,
                         ),
                       ),
                       onChanged: _onAmountChanged,
@@ -761,21 +786,21 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Kategori',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary,
+                              color: context.textSecondary,
                             ),
                           ),
                           if (isOtherMemberAccount)
                             Text(
                               '(Kategori milik ${selectedAcc.ownerName})',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontStyle: FontStyle.italic,
-                                color: AppColors.accentDark,
+                                color: context.brandSoftFg,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -796,18 +821,20 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                       categoryObj.icon,
                                       size: 15,
                                       color: isSelected
-                                          ? Colors.white
+                                          ? context.onBrand
                                           : categoryObj.color,
                                     )
                                   : null,
                               label: Text(cat),
                               selected: isSelected,
-                              selectedColor: AppColors.primary,
-                              backgroundColor: Colors.white,
+                              selectedColor: context.brandColor,
+                              backgroundColor: context.isDark
+                                  ? context.surfaceVariant
+                                  : context.surface,
                               side: BorderSide(
                                 color: isSelected
-                                    ? AppColors.primary
-                                    : AppColors.border,
+                                    ? context.brandColor
+                                    : context.borderColor,
                               ),
                               labelStyle: TextStyle(
                                 fontSize: 12,
@@ -815,8 +842,8 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                     ? FontWeight.w700
                                     : FontWeight.w500,
                                 color: isSelected
-                                    ? Colors.white
-                                    : AppColors.textPrimary,
+                                    ? context.onBrand
+                                    : context.textPrimary,
                               ),
                               onSelected: (val) {
                                 if (val) {
@@ -829,19 +856,19 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                             );
                           }),
                           ActionChip(
-                            avatar: const Icon(
+                            avatar: Icon(
                               Icons.add_rounded,
                               size: 16,
-                              color: AppColors.primary,
+                              color: context.brandColor,
                             ),
                             label: const Text('Tambah Kategori'),
-                            labelStyle: const TextStyle(
+                            labelStyle: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.primary,
+                              color: context.brandColor,
                             ),
-                            side: const BorderSide(color: AppColors.border),
-                            backgroundColor: AppColors.surfaceVariant,
+                            side: BorderSide(color: context.borderColor),
+                            backgroundColor: context.surfaceVariant,
                             onPressed: () => _showQuickAddCategoryDialog(
                               context,
                               state,
@@ -952,10 +979,14 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                             margin: const EdgeInsets.only(top: 10, bottom: 4),
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.05),
+                              color: context.brandColor.withValues(
+                                alpha: context.isDark ? 0.1 : 0.05,
+                              ),
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
-                                color: AppColors.primary.withValues(alpha: 0.2),
+                                color: context.brandColor.withValues(
+                                  alpha: context.isDark ? 0.28 : 0.2,
+                                ),
                               ),
                             ),
                             child: Column(
@@ -966,25 +997,25 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                     Container(
                                       padding: const EdgeInsets.all(6),
                                       decoration: BoxDecoration(
-                                        color: AppColors.primary.withValues(
-                                          alpha: 0.12,
+                                        color: context.brandColor.withValues(
+                                          alpha: context.isDark ? 0.18 : 0.12,
                                         ),
                                         borderRadius: BorderRadius.circular(8),
                                       ),
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.credit_card_rounded,
                                         size: 16,
-                                        color: AppColors.primary,
+                                        color: context.brandColor,
                                       ),
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         'Info Kartu: ${card.name}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w700,
-                                          color: AppColors.textPrimary,
+                                          color: context.textPrimary,
                                         ),
                                       ),
                                     ),
@@ -994,17 +1025,17 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                         vertical: 3,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.primary.withValues(
-                                          alpha: 0.1,
+                                        color: context.brandColor.withValues(
+                                          alpha: context.isDark ? 0.18 : 0.1,
                                         ),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
-                                      child: const Text(
+                                      child: Text(
                                         'Kartu Kredit',
                                         style: TextStyle(
                                           fontSize: 10,
                                           fontWeight: FontWeight.w700,
-                                          color: AppColors.primary,
+                                          color: context.brandColor,
                                         ),
                                       ),
                                     ),
@@ -1020,25 +1051,28 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                           vertical: 8,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white,
+                                          color: context.surface,
                                           borderRadius: BorderRadius.circular(
                                             10,
                                           ),
                                           border: Border.all(
-                                            color: AppColors.border.withValues(
-                                              alpha: 0.7,
-                                            ),
+                                            color: context.borderColor
+                                                .withValues(
+                                                  alpha: context.isDark
+                                                      ? 0.9
+                                                      : 0.7,
+                                                ),
                                           ),
                                         ),
                                         child: Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            const Text(
+                                            Text(
                                               'Utang Terpakai',
                                               style: TextStyle(
                                                 fontSize: 11,
-                                                color: AppColors.textMuted,
+                                                color: context.textMuted,
                                                 fontWeight: FontWeight.w500,
                                               ),
                                             ),
@@ -1048,7 +1082,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                               style: AppTextStyles.money(
                                                 fontSize: 13,
                                                 fontWeight: FontWeight.w700,
-                                                color: AppColors.expense,
+                                                color: context.expenseColor,
                                               ),
                                             ),
                                           ],
@@ -1063,25 +1097,28 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                           vertical: 8,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white,
+                                          color: context.surface,
                                           borderRadius: BorderRadius.circular(
                                             10,
                                           ),
                                           border: Border.all(
-                                            color: AppColors.border.withValues(
-                                              alpha: 0.7,
-                                            ),
+                                            color: context.borderColor
+                                                .withValues(
+                                                  alpha: context.isDark
+                                                      ? 0.9
+                                                      : 0.7,
+                                                ),
                                           ),
                                         ),
                                         child: Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            const Text(
+                                            Text(
                                               'Sisa Limit',
                                               style: TextStyle(
                                                 fontSize: 11,
-                                                color: AppColors.textMuted,
+                                                color: context.textMuted,
                                                 fontWeight: FontWeight.w500,
                                               ),
                                             ),
@@ -1091,7 +1128,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                               style: AppTextStyles.money(
                                                 fontSize: 13,
                                                 fontWeight: FontWeight.w700,
-                                                color: AppColors.primary,
+                                                color: context.brandColor,
                                               ),
                                             ),
                                           ],
@@ -1108,23 +1145,23 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                       vertical: 6,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.infoLight,
+                                      color: context.infoBg,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Row(
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.account_balance_wallet_outlined,
                                           size: 14,
-                                          color: AppColors.info,
+                                          color: context.infoColor,
                                         ),
                                         const SizedBox(width: 6),
                                         Text(
                                           'Kelebihan Bayar: $overpaymentStr',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w600,
-                                            color: AppColors.info,
+                                            color: context.infoColor,
                                           ),
                                         ),
                                       ],
@@ -1132,21 +1169,21 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                   ),
                                 ],
                                 const SizedBox(height: 10),
-                                const Row(
+                                Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Icon(
                                       Icons.info_outline_rounded,
                                       size: 13,
-                                      color: AppColors.textMuted,
+                                      color: context.textMuted,
                                     ),
-                                    SizedBox(width: 6),
+                                    const SizedBox(width: 6),
                                     Expanded(
                                       child: Text(
                                         'Pencatatan ini tidak melakukan debet otomatis ke bank. Melebihi limit atau kelebihan bayar tidak menghalangi pencatatan.',
                                         style: TextStyle(
                                           fontSize: 11,
-                                          color: AppColors.textMuted,
+                                          color: context.textMuted,
                                           height: 1.35,
                                         ),
                                       ),
@@ -1209,8 +1246,8 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                               ),
                               decoration: BoxDecoration(
                                 color: active
-                                    ? AppColors.primary
-                                    : AppColors.surfaceVariant,
+                                    ? context.brandColor
+                                    : context.surfaceVariant,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
@@ -1219,8 +1256,8 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   color: active
-                                      ? Colors.white
-                                      : AppColors.textSecondary,
+                                      ? context.onBrand
+                                      : context.textSecondary,
                                 ),
                               ),
                             ),
@@ -1235,12 +1272,12 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                             spacing: 8,
                             runSpacing: 6,
                             children: [
-                              const Text(
+                              Text(
                                 'Tanggal & Waktu',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.textSecondary,
+                                  color: context.textSecondary,
                                 ),
                               ),
                               Wrap(
@@ -1304,15 +1341,15 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                   vertical: 13,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.surfaceVariant,
+                                  color: context.surfaceVariant,
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.calendar_today_rounded,
                                       size: 16,
-                                      color: AppColors.primary,
+                                      color: context.brandColor,
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
@@ -1320,10 +1357,10 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                         DateFormatter.formatShort(
                                           state.timeZone.at(_selectedDate),
                                         ),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimary,
+                                          color: context.textPrimary,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -1378,15 +1415,15 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                   vertical: 13,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.surfaceVariant,
+                                  color: context.surfaceVariant,
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.access_time_rounded,
                                       size: 16,
-                                      color: AppColors.primary,
+                                      color: context.brandColor,
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
@@ -1395,10 +1432,10 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                                           _selectedDate,
                                           timeZone: state.timeZone,
                                         ),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimary,
+                                          color: context.textPrimary,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -1415,23 +1452,24 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                     const SizedBox(height: 14),
 
                     // Deskripsi
-                    const Text(
+                    Text(
                       'Deskripsi (opsional)',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 6),
                     TextField(
                       key: const ValueKey('transaction_description_input'),
                       controller: _noteController,
-                      decoration: const InputDecoration(
+                      style: TextStyle(color: context.textPrimary),
+                      decoration: InputDecoration(
                         hintText: 'Contoh: Nasi Padang, Belanja Mingguan',
                         prefixIcon: Icon(
                           Icons.edit_note_rounded,
-                          color: AppColors.textMuted,
+                          color: context.textMuted,
                         ),
                       ),
                     ),
@@ -1446,13 +1484,14 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                           child: TextButton.icon(
                             key: const ValueKey('expense_fee_toggle'),
                             style: TextButton.styleFrom(
+                              foregroundColor: context.brandColor,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
                                 vertical: 6,
                               ),
                               minimumSize: Size.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              backgroundColor: AppColors.surfaceVariant,
+                              backgroundColor: context.surfaceVariant,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -1483,22 +1522,23 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: AppColors.border)),
+              decoration: BoxDecoration(
+                color: context.surface,
+                border: Border(top: BorderSide(color: context.dividerColor)),
               ),
               child: ElevatedButton(
                 key: const ValueKey('transaction_save_button'),
                 onPressed: _isSaving ? null : _submit,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: context.brandColor,
+                  foregroundColor: context.onBrand,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
                 child: _isSaving
-                    ? const Row(
+                    ? Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           SizedBox(
@@ -1506,26 +1546,26 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                             height: 18,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: context.onBrand,
                             ),
                           ),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Text(
                             'Menyimpan...',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              color: context.onBrand,
                             ),
                           ),
                         ],
                       )
                     : Text(
                         _isEditing ? 'Simpan Perubahan' : 'Simpan Transaksi',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: context.onBrand,
                         ),
                       ),
               ),
@@ -1559,9 +1599,14 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
+          color: isSelected
+              ? (context.isDark ? context.surfaceVariant : context.surface)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
-          boxShadow: isSelected
+          border: isSelected && context.isDark
+              ? Border.all(color: activeColor.withValues(alpha: 0.35))
+              : null,
+          boxShadow: isSelected && !context.isDark
               ? [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.05),
@@ -1577,7 +1622,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              color: isSelected ? activeColor : AppColors.textSecondary,
+              color: isSelected ? activeColor : context.textSecondary,
             ),
           ),
         ),
@@ -1587,12 +1632,12 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
 
   List<Widget> _buildAdminFeeInputs() {
     return [
-      const Text(
+      Text(
         'Biaya Admin (opsional)',
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: AppColors.textSecondary,
+          color: context.textSecondary,
         ),
       ),
       const SizedBox(height: 6),
@@ -1601,21 +1646,26 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
         controller: _feeController,
         keyboardType: TextInputType.number,
         onChanged: _onFeeChanged,
+        style: TextStyle(color: context.textPrimary),
         decoration: InputDecoration(
           hintText: 'Rp 0 (jika gratis)',
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.receipt_outlined,
             size: 18,
-            color: AppColors.textSecondary,
+            color: context.textSecondary,
           ),
           suffixIcon: _feeController.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear_rounded, size: 16),
+                  icon: Icon(
+                    Icons.clear_rounded,
+                    size: 16,
+                    color: context.textSecondary,
+                  ),
                   onPressed: () => setState(() => _feeController.clear()),
                 )
               : null,
           filled: true,
-          fillColor: AppColors.surfaceVariant,
+          fillColor: context.surfaceVariant,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: BorderSide.none,
@@ -1633,14 +1683,16 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
           for (final preset in [2500, 6500])
             ActionChip(
               visualDensity: VisualDensity.compact,
-              backgroundColor: Colors.white,
-              side: const BorderSide(color: AppColors.border),
+              backgroundColor: context.isDark
+                  ? context.surfaceVariant
+                  : context.surface,
+              side: BorderSide(color: context.borderColor),
               label: Text(
                 CurrencyFormatter.formatRupiah(preset),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               onPressed: () {

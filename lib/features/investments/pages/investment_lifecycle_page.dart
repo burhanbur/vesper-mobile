@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../sync/data/finance_repository.dart';
@@ -131,7 +131,7 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
         backgroundColor: Colors.transparent,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setDialogState) => Material(
-            color: Colors.white,
+            color: ctx.surface,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             child: Padding(
               padding: EdgeInsets.only(
@@ -151,7 +151,7 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                         height: 4,
                         margin: const EdgeInsets.only(bottom: 16),
                         decoration: BoxDecoration(
-                          color: AppColors.border,
+                          color: ctx.borderColor,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -164,10 +164,10 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                             instrument == null
                                 ? 'Tambah instrumen IDR'
                                 : 'Harga ${instrument['code']}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: ctx.textPrimary,
                             ),
                           ),
                         ),
@@ -209,6 +209,7 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
                         initialValue: type,
+                        dropdownColor: ctx.surface,
                         decoration: InputDecoration(
                           labelText: 'Tipe',
                           border: OutlineInputBorder(
@@ -241,14 +242,14 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                         padding: const EdgeInsets.all(12),
                         margin: const EdgeInsets.only(bottom: 12),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceVariant,
+                          color: ctx.surfaceVariant,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Harga manual global untuk instrumen ini. Tanggal yang sama mengganti harga sebelumnya. Disimpan lokal sebelum dikirim.',
                           style: TextStyle(
                             fontSize: 11.5,
-                            color: AppColors.textMuted,
+                            color: ctx.textMuted,
                           ),
                         ),
                       ),
@@ -276,18 +277,18 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                           helperText: date.text.isNotEmpty
                               ? DateFormatter.calendarDate(date.text)
                               : null,
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.calendar_today_rounded,
                             size: 18,
-                            color: AppColors.primary,
+                            color: ctx.brandColor,
                           ),
-                          suffixIcon: const Icon(
+                          suffixIcon: Icon(
                             Icons.arrow_drop_down_rounded,
                             size: 24,
-                            color: AppColors.textSecondary,
+                            color: ctx.textSecondary,
                           ),
-                          labelStyle: const TextStyle(
-                            color: AppColors.textSecondary,
+                          labelStyle: TextStyle(
+                            color: ctx.textSecondary,
                             fontSize: 13,
                           ),
                           border: OutlineInputBorder(
@@ -334,8 +335,8 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                         Expanded(
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.textPrimary,
-                              side: const BorderSide(color: AppColors.border),
+                              foregroundColor: ctx.textPrimary,
+                              side: BorderSide(color: ctx.borderColor),
                               padding: const EdgeInsets.symmetric(vertical: 13),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
@@ -349,8 +350,8 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                         Expanded(
                           child: FilledButton(
                             style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
+                              backgroundColor: ctx.brandColor,
+                              foregroundColor: ctx.onBrand,
                               padding: const EdgeInsets.symmetric(vertical: 13),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
@@ -418,7 +419,7 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
         ? 'Belum tersedia'
         : CurrencyFormatter.formatCurrency(value);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         title: const Text(
           'Kelola investasi',
@@ -426,10 +427,10 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
         ),
       ),
       body: active == null
-          ? const Center(
+          ? Center(
               child: Text(
                 'Silakan masuk kembali.',
-                style: TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: context.textSecondary),
               ),
             )
           : ListenableBuilder(
@@ -456,11 +457,11 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                         children: [
                           _buildTopActionCard(active),
                           if (active.loading)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 8),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
                               child: LinearProgressIndicator(
-                                color: AppColors.primary,
-                                backgroundColor: AppColors.surfaceVariant,
+                                color: context.brandColor,
+                                backgroundColor: context.surfaceVariant,
                               ),
                             ),
                           if (active.error != null)
@@ -506,7 +507,7 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
       margin: const EdgeInsets.fromLTRB(14, 6, 14, 8),
       height: 36,
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
+        color: context.surfaceVariant,
         borderRadius: BorderRadius.circular(10),
       ),
       child: TabBar(
@@ -514,18 +515,20 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
         indicator: BoxDecoration(
-          color: AppColors.primary,
+          color: context.brandColor,
           borderRadius: BorderRadius.circular(8),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.25),
-              blurRadius: 4,
-              offset: const Offset(0, 1),
-            ),
-          ],
+          boxShadow: context.isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: context.brandColor.withValues(alpha: 0.25),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
         ),
-        labelColor: Colors.white,
-        unselectedLabelColor: AppColors.textSecondary,
+        labelColor: context.onBrand,
+        unselectedLabelColor: context.textSecondary,
         labelStyle: const TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
@@ -551,16 +554,10 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
+        boxShadow: context.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -570,37 +567,37 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.incomeLight,
+                  color: context.incomeBg,
                   borderRadius: BorderRadius.circular(5),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       Icons.account_balance_wallet_rounded,
                       size: 11,
-                      color: AppColors.income,
+                      color: context.incomeColor,
                     ),
-                    SizedBox(width: 3),
+                    const SizedBox(width: 3),
                     Text(
                       'IDR • Aktif',
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.income,
+                        color: context.incomeColor,
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Kas settlement terpisah dari holding',
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: context.textPrimary,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -617,6 +614,7 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                 onPressed: () => showModalBottomSheet<void>(
                   context: context,
                   isScrollControlled: true,
+                  backgroundColor: context.surface,
                   builder: (_) => const OfflineInvestmentTradeForm(
                     initialType: InvestmentTradeType.buy,
                   ),
@@ -627,8 +625,8 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                 ),
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.brandColor,
+                  foregroundColor: context.onBrand,
                   visualDensity: VisualDensity.compact,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -647,8 +645,8 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                 ),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
+                  foregroundColor: context.brandColor,
+                  side: BorderSide(color: context.brandColor),
                   visualDensity: VisualDensity.compact,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -667,7 +665,7 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                   style: TextStyle(fontSize: 11),
                 ),
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.textSecondary,
+                  foregroundColor: context.textSecondary,
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
@@ -687,22 +685,22 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
       margin: const EdgeInsets.symmetric(vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.expenseLight,
+        color: context.expenseBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.expense.withValues(alpha: 0.3)),
+        border: Border.all(color: context.expenseColor.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
             size: 16,
-            color: AppColors.expense,
+            color: context.expenseColor,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(fontSize: 12, color: AppColors.expense),
+              style: TextStyle(fontSize: 12, color: context.expenseColor),
             ),
           ),
         ],
@@ -723,34 +721,28 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
+        boxShadow: context.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.pie_chart_outline_rounded,
                 size: 15,
-                color: AppColors.primary,
+                color: context.brandColor,
               ),
               const SizedBox(width: 5),
-              const Text(
+              Text(
                 'Ringkasan Portofolio',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 12.5,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               const Spacer(),
@@ -763,8 +755,8 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                     ),
                     decoration: BoxDecoration(
                       color: unrealizedPositive
-                          ? AppColors.incomeLight
-                          : AppColors.expenseLight,
+                          ? context.incomeBg
+                          : context.expenseBg,
                       borderRadius: BorderRadius.circular(5),
                     ),
                     child: Text(
@@ -775,8 +767,8 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                         color: unrealizedPositive
-                            ? AppColors.income
-                            : AppColors.expense,
+                            ? context.incomeColor
+                            : context.expenseColor,
                       ),
                     ),
                   ),
@@ -789,19 +781,19 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
               Expanded(
                 child: Text(
                   'Nilai pasar${overview.isPartial ? ' (parsial)' : ''}: ${money(displayMarket)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: context.textPrimary,
                   ),
                 ),
               ),
               Text(
                 'Dividen bersih: ${money(overview.dividends)}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.income,
+                  color: context.incomeColor,
                 ),
               ),
             ],
@@ -811,15 +803,15 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: AppColors.warning.withValues(alpha: 0.12),
+                color: context.warningBg,
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
                 '${overview.missingPrices} posisi belum memiliki harga pasar',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFFB45309),
+                  color: context.warningColor,
                 ),
               ),
             ),
@@ -830,9 +822,9 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
               Expanded(
                 child: Text(
                   'Modal beli: ${money(overview.contributed)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                   ),
                 ),
               ),
@@ -842,8 +834,8 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: realizedPositive
-                      ? AppColors.income
-                      : AppColors.expense,
+                      ? context.incomeColor
+                      : context.expenseColor,
                 ),
               ),
             ],
@@ -854,17 +846,17 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
               Expanded(
                 child: Text(
                   'Hasil jual: ${money(overview.proceeds)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10.5,
-                    color: AppColors.textMuted,
+                    color: context.textMuted,
                   ),
                 ),
               ),
               Text(
                 'Fee beli: ${money(overview.buyFees)}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10.5,
-                  color: AppColors.textMuted,
+                  color: context.textMuted,
                 ),
               ),
             ],
@@ -889,26 +881,26 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
       children: [
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.candlestick_chart_rounded,
               size: 15,
-              color: AppColors.primary,
+              color: context.brandColor,
             ),
             const SizedBox(width: 5),
-            const Text(
+            Text(
               'Instrumen & Kuotasi',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 12.5,
-                color: AppColors.textPrimary,
+                color: context.textPrimary,
               ),
             ),
             const Spacer(),
             Text(
               '${filtered.length} instrumen',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: AppColors.textSecondary,
+                color: context.textSecondary,
               ),
             ),
           ],
@@ -921,18 +913,18 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
               labelText: 'Cari kode / nama instrumen',
               prefixIcon: const Icon(Icons.search_rounded, size: 16),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: context.surface,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 10,
                 vertical: 0,
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.border),
+                borderSide: BorderSide(color: context.borderColor),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.border),
+                borderSide: BorderSide(color: context.borderColor),
               ),
             ),
             onChanged: (v) => setState(() => search = v.toLowerCase()),
@@ -944,25 +936,26 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
-              side: const BorderSide(color: AppColors.border),
+              side: BorderSide(color: context.borderColor),
             ),
-            color: Colors.white,
+            color: context.surface,
             margin: const EdgeInsets.only(bottom: 6),
             child: ListTile(
               dense: true,
               visualDensity: VisualDensity.compact,
               title: Text(
                 '${item['code']} • ${item['name']}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
+                  color: context.textPrimary,
                 ),
               ),
               subtitle: Text(
                 '${_instrumentTypeLabel(item['type'] as String?)} • ${item['pending_catalog'] == true ? 'Menunggu sinkronisasi' : 'IDR'}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                 ),
               ),
               trailing: TextButton(
@@ -976,27 +969,27 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+              color: context.surfaceVariant.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: context.borderColor),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(
                       Icons.price_check_rounded,
                       size: 15,
-                      color: AppColors.primary,
+                      color: context.brandColor,
                     ),
-                    SizedBox(width: 6),
+                    const SizedBox(width: 6),
                     Text(
                       'Harga Terakhir Disimpan',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                   ],
@@ -1007,9 +1000,9 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                     padding: const EdgeInsets.symmetric(vertical: 2.5),
                     child: Text(
                       '${source.row('instruments', '${quote['instrument_id']}')?['code'] ?? quote['instrument_id']}: ${money(quote['close_price'] as String?)} • ${DateFormatter.calendarDate(quote['price_date'])}${quote['pending_catalog'] == true ? ' • lokal/pending' : ''}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ),
@@ -1022,30 +1015,30 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.warningLight.withValues(alpha: 0.5),
+              color: context.warningBg,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: AppColors.warning.withValues(alpha: 0.3),
+                color: context.warningColor.withValues(alpha: 0.3),
               ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(
                       Icons.hourglass_top_rounded,
                       size: 16,
-                      color: AppColors.warning,
+                      color: context.warningColor,
                     ),
-                    SizedBox(width: 6),
+                    const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         'Antrean katalog • otomatis dicoba ulang saat sinkronisasi',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
-                          color: AppColors.warning,
+                          color: context.warningColor,
                         ),
                       ),
                     ),
@@ -1058,7 +1051,10 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                     children: [
                       Text(
                         '${item['payload']['code'] ?? item['payload']['price_date']}: ${item['error'] ?? 'Menunggu pengiriman'}',
-                        style: const TextStyle(fontSize: 12),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.textPrimary,
+                        ),
                       ),
                       if (item['error'] != null)
                         TextButton(
@@ -1068,6 +1064,7 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                                   final discard = await showDialog<bool>(
                                     context: context,
                                     builder: (ctx) => AlertDialog(
+                                      backgroundColor: ctx.surface,
                                       title: const Text(
                                         'Hentikan pengiriman katalog?',
                                       ),
@@ -1142,20 +1139,20 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
             Icon(
               Icons.history_rounded,
               size: 16,
-              color: AppColors.primary,
+              color: context.brandColor,
             ),
-            SizedBox(width: 6),
+            const SizedBox(width: 6),
             Text(
               'Riwayat investasi',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 15,
-                color: AppColors.textPrimary,
+                color: context.textPrimary,
               ),
             ),
           ],
@@ -1165,6 +1162,7 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
           key: ValueKey(accountId),
           initialValue: accountId ?? '',
           isExpanded: true,
+          dropdownColor: context.surface,
           decoration: InputDecoration(
             labelText: 'Filter akun',
             prefixIcon: const Icon(
@@ -1172,18 +1170,18 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
               size: 18,
             ),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: context.surface,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 10,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.border),
+              borderSide: BorderSide(color: context.borderColor),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.border),
+              borderSide: BorderSide(color: context.borderColor),
             ),
           ),
           items: [
@@ -1216,23 +1214,23 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
             padding: const EdgeInsets.symmetric(vertical: 24),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: context.borderColor),
             ),
             child: Column(
               children: [
                 Icon(
                   Icons.receipt_long_outlined,
                   size: 36,
-                  color: AppColors.textMuted.withValues(alpha: 0.5),
+                  color: context.textMuted.withValues(alpha: 0.5),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Belum ada transaksi investasi.',
                   style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textMuted,
+                    color: context.textMuted,
                   ),
                 ),
               ],
@@ -1243,19 +1241,19 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: AppColors.border),
+              side: BorderSide(color: context.borderColor),
             ),
-            color: Colors.white,
+            color: context.surface,
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: row['type'] == 'BUY'
-                      ? AppColors.incomeLight
+                      ? context.incomeBg
                       : row['type'] == 'SELL'
-                          ? AppColors.expenseLight
-                          : AppColors.primary.withValues(alpha: 0.1),
+                          ? context.expenseBg
+                          : context.brandSoftBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
@@ -1266,29 +1264,33 @@ class _InvestmentLifecyclePageState extends State<InvestmentLifecyclePage>
                           : Icons.account_balance_wallet_outlined,
                   size: 20,
                   color: row['type'] == 'BUY'
-                      ? AppColors.income
+                      ? context.incomeColor
                       : row['type'] == 'SELL'
-                          ? AppColors.expense
-                          : AppColors.primary,
+                          ? context.expenseColor
+                          : context.brandColor,
                 ),
               ),
               title: Text(
                 '${_tradeTypeLabel(row['type'] as String?)} • ${source.row('instruments', '${row['instrument_id']}')?['code'] ?? row['instrument_id']}',
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: context.textPrimary,
+                ),
               ),
               subtitle: Text(
                 '${source.row('accounts', '${row['account_id']}')?['name']} • ${DateFormatter.timestamp(row['transacted_at'], timeZone: AppStateScope.of(context).timeZone)}\n'
                 '${hidden ? '••••••' : row['quantity']} unit × ${money(row['price_per_unit'] as String?)}\n'
                 'Fee/pajak: ${money(row['fee'] as String?)} • ${row['version'] == '0' ? 'Lokal/pending' : 'Tersinkron'}\n${row['description'] ?? ''}',
+                style: TextStyle(color: context.textSecondary),
               ),
             ),
           ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Transaksi diterima bersifat tetap. Untuk kesalahan transaksi, periksa riwayat dan hubungi pengelola; jangan mencatat ulang transaksi dengan status belum pasti. Pemulihan perintah tersedia pada formulir transaksi.',
           style: TextStyle(
             fontSize: 11,
-            color: AppColors.textMuted,
+            color: context.textMuted,
             height: 1.35,
           ),
         ),

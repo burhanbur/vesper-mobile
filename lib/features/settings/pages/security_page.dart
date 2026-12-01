@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../app/widgets/app_lock_gate.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/security/app_lock_controller.dart';
@@ -45,29 +46,30 @@ class _SecurityPageState extends State<SecurityPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
+        backgroundColor: context.surface,
+        shape: context.cardShape(radius: 20),
+        title: Row(
           children: [
-            Icon(Icons.logout_rounded, color: AppColors.expense, size: 22),
-            SizedBox(width: 10),
+            Icon(Icons.logout_rounded, color: context.expenseColor, size: 22),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
                 'Logout perangkat ini?',
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
             ),
           ],
         ),
-        content: const Text(
+        content: Text(
           'Data lokal tetap tersimpan di perangkat ini. Anda perlu login kembali untuk melakukan sinkronisasi dengan server.',
           style: TextStyle(
             fontSize: 13.5,
             height: 1.45,
-            color: AppColors.textSecondary,
+            color: context.textSecondary,
           ),
         ),
         actions: [
@@ -145,18 +147,18 @@ class _SecurityPageState extends State<SecurityPage> {
     final isBusy = _busy || (lock?.busy ?? false);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: AppColors.textPrimary,
-        title: const Text(
+        foregroundColor: context.textPrimary,
+        title: Text(
           'Keamanan & Sesi',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
           ),
         ),
       ),
@@ -164,11 +166,11 @@ class _SecurityPageState extends State<SecurityPage> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
           if (isBusy) ...[
-            const ClipRRect(
-              borderRadius: BorderRadius.all(Radius.circular(4)),
+            ClipRRect(
+              borderRadius: const BorderRadius.all(Radius.circular(4)),
               child: LinearProgressIndicator(
-                color: AppColors.primary,
-                backgroundColor: AppColors.surfaceVariant,
+                color: context.brandColor,
+                backgroundColor: context.surfaceVariant,
               ),
             ),
             const SizedBox(height: 12),
@@ -192,10 +194,10 @@ class _SecurityPageState extends State<SecurityPage> {
           _buildSectionLabel('PENGATURAN SESI'),
           const SizedBox(height: 8),
           Material(
-            color: AppColors.cardBg,
+            color: context.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
-              side: const BorderSide(color: AppColors.border),
+              side: BorderSide(color: context.borderColor),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -207,39 +209,39 @@ class _SecurityPageState extends State<SecurityPage> {
                   ),
                   secondary: _IconBadge(
                     icon: Icons.key_rounded,
-                    fg: rememberMe ? AppColors.primary : AppColors.textMuted,
+                    fg: rememberMe ? context.brandColor : context.textMuted,
                     bg: rememberMe
-                        ? AppColors.accentLight
-                        : AppColors.surfaceVariant,
+                        ? context.brandSoftBg
+                        : context.surfaceVariant,
                   ),
-                  title: const Text(
+                  title: Text(
                     'Ingat saya',
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
-                  subtitle: const Padding(
-                    padding: EdgeInsets.only(top: 4),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       'Simpan sesi untuk masuk kembali saat aplikasi dibuka. Jika dimatikan, sesi saat ini tetap aktif tetapi tidak disimpan untuk pembukaan berikutnya.',
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.4,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ),
-                  activeThumbColor: AppColors.primary,
+                  activeThumbColor: context.brandColor,
                   value: rememberMe,
                   onChanged: _busy ? null : _remember,
                 ),
-                const Divider(
+                Divider(
                   height: 1,
                   indent: 16,
                   endIndent: 16,
-                  color: AppColors.borderSubtle,
+                  color: context.borderSubtleColor,
                 ),
                 ListTile(
                   key: const ValueKey('change_password_tile'),
@@ -247,33 +249,33 @@ class _SecurityPageState extends State<SecurityPage> {
                     horizontal: 16,
                     vertical: 6,
                   ),
-                  leading: const _IconBadge(
+                  leading: _IconBadge(
                     icon: Icons.password_rounded,
-                    fg: AppColors.primary,
-                    bg: AppColors.accentLight,
+                    fg: context.brandColor,
+                    bg: context.brandSoftBg,
                   ),
-                  title: const Text(
+                  title: Text(
                     'Ubah kata sandi',
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
-                  subtitle: const Padding(
-                    padding: EdgeInsets.only(top: 4),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       'Perbarui kata sandi akun dan otomatis cabut sesi di perangkat lain.',
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.4,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ),
-                  trailing: const Icon(
+                  trailing: Icon(
                     Icons.chevron_right_rounded,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                   ),
                   enabled: !_busy,
                   onTap: _openChangePasswordSheet,
@@ -289,10 +291,12 @@ class _SecurityPageState extends State<SecurityPage> {
           _buildSectionLabel('AKSI SESI'),
           const SizedBox(height: 8),
           Material(
-            color: AppColors.cardBg,
+            color: context.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
-              side: BorderSide(color: AppColors.expense.withValues(alpha: 0.3)),
+              side: BorderSide(
+                color: context.expenseColor.withValues(alpha: 0.35),
+              ),
             ),
             clipBehavior: Clip.antiAlias,
             child: ListTile(
@@ -300,33 +304,33 @@ class _SecurityPageState extends State<SecurityPage> {
                 horizontal: 16,
                 vertical: 8,
               ),
-              leading: const _IconBadge(
+              leading: _IconBadge(
                 icon: Icons.logout_rounded,
-                fg: AppColors.expense,
-                bg: AppColors.expenseLight,
+                fg: context.expenseColor,
+                bg: context.expenseBg,
               ),
-              title: const Text(
+              title: Text(
                 'Logout perangkat ini',
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.expense,
+                  color: context.expenseColor,
                 ),
               ),
-              subtitle: const Padding(
-                padding: EdgeInsets.only(top: 4),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   'Hapus sesi lokal dan coba cabut sesi saat ini di server. Data keuangan lokal tetap tersimpan.',
                   style: TextStyle(
                     fontSize: 12,
                     height: 1.4,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                   ),
                 ),
               ),
-              trailing: const Icon(
+              trailing: Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.expense,
+                color: context.expenseColor,
               ),
               enabled: !_busy,
               onTap: _logout,
@@ -338,19 +342,19 @@ class _SecurityPageState extends State<SecurityPage> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.surfaceVariant,
+              color: context.surfaceVariant,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: context.borderColor),
             ),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
                   Icons.info_rounded,
                   size: 18,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                 ),
-                SizedBox(width: 10),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     kIsWeb
@@ -359,7 +363,7 @@ class _SecurityPageState extends State<SecurityPage> {
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.45,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                   ),
                 ),
@@ -388,13 +392,18 @@ class _SecurityPageState extends State<SecurityPage> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.22),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: context.isDark
+            ? Border.all(color: AppColors.accent.withValues(alpha: 0.22))
+            : null,
+        boxShadow: context.isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.22),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -480,36 +489,39 @@ class _SecurityPageState extends State<SecurityPage> {
 
   Widget _buildAppLockCard(BuildContext context, AppLockController? lock) {
     return Material(
-      color: AppColors.cardBg,
+      color: context.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: context.borderColor),
       ),
       clipBehavior: Clip.antiAlias,
       child: lock == null
-          ? const ListTile(
-              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          ? ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 8,
+              ),
               leading: _IconBadge(
                 icon: Icons.lock_rounded,
-                fg: AppColors.textMuted,
-                bg: AppColors.surfaceVariant,
+                fg: context.textMuted,
+                bg: context.surfaceVariant,
               ),
               title: Text(
                 'Kunci aplikasi',
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               subtitle: Padding(
-                padding: EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   'Kunci perangkat tidak tersedia pada sesi ini.',
                   style: TextStyle(
                     fontSize: 12,
                     height: 1.4,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                   ),
                 ),
               ),
@@ -523,31 +535,31 @@ class _SecurityPageState extends State<SecurityPage> {
                   ),
                   secondary: _IconBadge(
                     icon: Icons.lock_rounded,
-                    fg: lock.enabled ? AppColors.primary : AppColors.textMuted,
+                    fg: lock.enabled ? context.brandColor : context.textMuted,
                     bg: lock.enabled
-                        ? AppColors.accentLight
-                        : AppColors.surfaceVariant,
+                        ? context.brandSoftBg
+                        : context.surfaceVariant,
                   ),
-                  title: const Text(
+                  title: Text(
                     'Kunci aplikasi',
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
-                  subtitle: const Padding(
-                    padding: EdgeInsets.only(top: 4),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       'Minta biometrik atau PIN/sandi perangkat saat aplikasi dibuka dan setelah meninggalkan aplikasi. Berlaku untuk semua akun pada perangkat ini. Data dan antrean tetap tersimpan.',
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.4,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ),
-                  activeThumbColor: AppColors.primary,
+                  activeThumbColor: context.brandColor,
                   value: lock.enabled,
                   onChanged: _busy || lock.busy || !lock.loaded
                       ? null
@@ -565,10 +577,10 @@ class _SecurityPageState extends State<SecurityPage> {
       padding: const EdgeInsets.only(left: 4),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 11.5,
           fontWeight: FontWeight.w700,
-          color: AppColors.textSecondary,
+          color: context.textSecondary,
           letterSpacing: 0.6,
         ),
       ),
@@ -647,26 +659,26 @@ class _ErrorBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final textWidget = Text(
       message,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w600,
-        color: AppColors.expense,
+        color: context.expenseColor,
       ),
     );
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.expenseLight,
+        color: context.expenseBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.expense.withValues(alpha: 0.25)),
+        border: Border.all(color: context.expenseColor.withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
             size: 18,
-            color: AppColors.expense,
+            color: context.expenseColor,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -775,10 +787,10 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
           ),
         ),
         const SizedBox(height: 6),
@@ -788,21 +800,22 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
           obscureText: obscure,
           textInputAction: textInputAction,
           onSubmitted: onSubmitted,
+          style: TextStyle(color: context.textPrimary),
           onChanged: (_) {
             if (_error != null) setState(() => _error = null);
           },
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(
+            hintStyle: TextStyle(
               fontSize: 13,
-              color: AppColors.textMuted,
+              color: context.textMuted,
             ),
             filled: true,
-            fillColor: AppColors.surfaceVariant,
-            prefixIcon: const Icon(
+            fillColor: context.surfaceVariant,
+            prefixIcon: Icon(
               Icons.lock_outline_rounded,
               size: 18,
-              color: AppColors.textSecondary,
+              color: context.textSecondary,
             ),
             suffixIcon: IconButton(
               icon: Icon(
@@ -810,7 +823,7 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
                     ? Icons.visibility_outlined
                     : Icons.visibility_off_outlined,
                 size: 18,
-                color: AppColors.textSecondary,
+                color: context.textSecondary,
               ),
               onPressed: onToggleObscure,
             ),
@@ -834,7 +847,7 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
     return SafeArea(
       top: false,
       child: Material(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         clipBehavior: Clip.antiAlias,
         child: SingleChildScrollView(
@@ -849,7 +862,7 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: context.borderColor,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -857,16 +870,20 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Ubah Kata Sandi',
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 20),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      size: 20,
+                      color: context.textSecondary,
+                    ),
                     onPressed: _saving
                         ? null
                         : () => Navigator.of(context).pop(),
@@ -915,27 +932,27 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.expenseLight,
+                    color: context.expenseBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.expense.withValues(alpha: 0.25),
+                      color: context.expenseColor.withValues(alpha: 0.25),
                     ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.error_outline_rounded,
                         size: 18,
-                        color: AppColors.expense,
+                        color: context.expenseColor,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _error!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.expense,
+                            color: context.expenseColor,
                           ),
                         ),
                       ),
@@ -948,20 +965,20 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
                 key: const ValueKey('submit_change_password_button'),
                 onPressed: _saving ? null : _submit,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.brandColor,
+                  foregroundColor: context.onBrand,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 child: _saving
-                    ? const SizedBox(
+                    ? SizedBox(
                         height: 18,
                         width: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: context.onBrand,
                         ),
                       )
                     : const Text(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/currency_formatter.dart';
 import 'group_list_status.dart';
 
@@ -38,7 +38,8 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
     final repo = state.repository;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: dialogCtx.surface,
         title: Text(
           remove ? 'Hentikan pembagian akun?' : 'Bagikan akun ke grup?',
         ),
@@ -49,11 +50,16 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogCtx, false),
             child: const Text('Batal'),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(
+              foregroundColor: remove
+                  ? dialogCtx.expenseColor
+                  : dialogCtx.brandColor,
+            ),
+            onPressed: () => Navigator.pop(dialogCtx, true),
             child: const Text('Konfirmasi'),
           ),
         ],
@@ -149,7 +155,11 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
         widget.groupId == state.activeHouseholdId &&
         state.groupListFresh(widget.groupId) &&
         !state.groupListLoading(widget.groupId);
-    return ConstrainedBox(
+    return Material(
+      color: context.surface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.88,
       ),
@@ -171,7 +181,7 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 14),
                       decoration: BoxDecoration(
-                        color: AppColors.border,
+                        color: context.borderColor,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -181,17 +191,17 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.accentLight.withValues(alpha: 0.5),
+                          color: context.brandSoftBg,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.share_outlined,
                           size: 18,
-                          color: AppColors.primary,
+                          color: context.brandSoftFg,
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -200,15 +210,15 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
+                                color: context.textPrimary,
                               ),
                             ),
-                            SizedBox(height: 2),
+                            const SizedBox(height: 2),
                             Text(
                               'Pilih akun kas/bank yang dibagikan ke laporan grup',
                               style: TextStyle(
                                 fontSize: 11.5,
-                                color: AppColors.textSecondary,
+                                color: context.textSecondary,
                               ),
                             ),
                           ],
@@ -216,7 +226,7 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.close_rounded, size: 20),
-                        color: AppColors.textMuted,
+                        color: context.textMuted,
                         visualDensity: VisualDensity.compact,
                         onPressed: () => Navigator.pop(context),
                       ),
@@ -225,7 +235,7 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                 ],
               ),
             ),
-            const Divider(height: 1, color: AppColors.divider),
+            Divider(height: 1, color: context.dividerColor),
 
             // Scrollable Middle List
             Flexible(
@@ -235,12 +245,12 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                 children: [
                   GroupListStatus(state: state, groupId: widget.groupId),
                   if (rows.isNotEmpty) ...[
-                    const Text(
+                    Text(
                       'Akun yang Dibagikan',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -259,32 +269,38 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.isDark
+                                ? context.surfaceVariant.withValues(alpha: 0.5)
+                                : context.surface,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: AppColors.income.withValues(alpha: 0.35),
+                              color: context.incomeColor.withValues(alpha: 0.35),
                               width: 1.2,
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.income.withValues(alpha: 0.05),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
+                            boxShadow: context.isDark
+                                ? const []
+                                : [
+                                    BoxShadow(
+                                      color: context.incomeColor.withValues(
+                                        alpha: 0.05,
+                                      ),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
                           ),
                           child: Row(
                             children: [
                               Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: AppColors.incomeLight,
+                                  color: context.incomeBg,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.cloud_done_rounded,
                                   size: 18,
-                                  color: AppColors.income,
+                                  color: context.incomeColor,
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -294,18 +310,18 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                                   children: [
                                     Text(
                                       'Dibagikan oleh Anda: $sharedName',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.textPrimary,
+                                        color: context.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
-                                    const Text(
+                                    Text(
                                       'Aktif dalam agregat laporan grup',
                                       style: TextStyle(
                                         fontSize: 11,
-                                        color: AppColors.textSecondary,
+                                        color: context.textSecondary,
                                       ),
                                     ),
                                   ],
@@ -326,26 +342,26 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceVariant.withValues(alpha: 0.45),
+                        color: context.surfaceVariant.withValues(alpha: 0.5),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: AppColors.border.withValues(alpha: 0.5),
+                          color: context.borderColor.withValues(alpha: 0.5),
                         ),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           Icon(
                             Icons.info_outline_rounded,
                             size: 16,
-                            color: AppColors.textMuted,
+                            color: context.textMuted,
                           ),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'Belum ada akun Anda yang dibagikan.',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textSecondary,
+                                color: context.textSecondary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -353,12 +369,12 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                         ],
                       ),
                     ),
-                  const Text(
+                  Text(
                     'Pilih Akun Pribadi',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -366,15 +382,15 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                        color: context.surfaceVariant.withValues(alpha: 0.5),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Center(
+                      child: Center(
                         child: Text(
                           'Tidak ada akun pribadi yang tersedia.',
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                           ),
                         ),
                       ),
@@ -410,28 +426,36 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                             ),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? AppColors.surfaceVariant
-                                  : Colors.white,
+                                  ? context.surfaceVariant
+                                  : context.surface,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
                                 color: isSelected
-                                    ? AppColors.primary
+                                    ? context.brandColor
                                     : isShared
-                                    ? AppColors.income.withValues(alpha: 0.45)
-                                    : AppColors.border.withValues(alpha: 0.7),
+                                    ? context.incomeColor.withValues(
+                                        alpha: 0.45,
+                                      )
+                                    : context.borderColor.withValues(
+                                        alpha: 0.7,
+                                      ),
                                 width: isSelected ? 1.8 : 1.0,
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: isSelected
-                                      ? AppColors.primary.withValues(
-                                          alpha: 0.08,
-                                        )
-                                      : Colors.black.withValues(alpha: 0.02),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ],
+                              boxShadow: context.isDark
+                                  ? const []
+                                  : [
+                                      BoxShadow(
+                                        color: isSelected
+                                            ? context.brandColor.withValues(
+                                                alpha: 0.08,
+                                              )
+                                            : Colors.black.withValues(
+                                                alpha: 0.02,
+                                              ),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 1),
+                                      ),
+                                    ],
                             ),
                             child: Row(
                               children: [
@@ -439,22 +463,20 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
                                     color: isSelected
-                                        ? AppColors.primary.withValues(
-                                            alpha: 0.12,
-                                          )
+                                        ? context.brandSoftBg
                                         : isShared
-                                        ? AppColors.incomeLight
-                                        : AppColors.surfaceVariant,
+                                        ? context.incomeBg
+                                        : context.surfaceVariant,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Icon(
                                     Icons.account_balance_wallet_rounded,
                                     size: 18,
                                     color: isSelected
-                                        ? AppColors.primary
+                                        ? context.brandSoftFg
                                         : isShared
-                                        ? AppColors.income
-                                        : AppColors.textSecondary,
+                                        ? context.incomeColor
+                                        : context.textSecondary,
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -473,7 +495,7 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                                                 fontWeight: isSelected
                                                     ? FontWeight.w700
                                                     : FontWeight.w600,
-                                                color: AppColors.textPrimary,
+                                                color: context.textPrimary,
                                               ),
                                               overflow: TextOverflow.ellipsis,
                                             ),
@@ -487,16 +509,16 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                                                     vertical: 2,
                                                   ),
                                               decoration: BoxDecoration(
-                                                color: AppColors.incomeLight,
+                                                color: context.incomeBg,
                                                 borderRadius:
                                                     BorderRadius.circular(6),
                                               ),
-                                              child: const Text(
+                                              child: Text(
                                                 'DIBAGIKAN',
                                                 style: TextStyle(
                                                   fontSize: 9.5,
                                                   fontWeight: FontWeight.w800,
-                                                  color: AppColors.income,
+                                                  color: context.incomeColor,
                                                   letterSpacing: 0.4,
                                                 ),
                                               ),
@@ -512,10 +534,10 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                                                 balanceVal,
                                                 currency: currencyVal,
                                               ),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
-                                          color: AppColors.textSecondary,
+                                          color: context.textSecondary,
                                         ),
                                       ),
                                     ],
@@ -528,8 +550,8 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                                       : Icons.radio_button_unchecked_rounded,
                                   size: 20,
                                   color: isSelected
-                                      ? AppColors.primary
-                                      : AppColors.border,
+                                      ? context.brandColor
+                                      : context.borderColor,
                                 ),
                               ],
                             ),
@@ -542,11 +564,17 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                       child: DropdownButtonFormField<String>(
                         isExpanded: true,
                         initialValue: validSelection ? _selected : null,
+                        dropdownColor: context.surface,
+                        style: TextStyle(
+                          color: context.textPrimary,
+                          fontSize: 14,
+                        ),
                         decoration: InputDecoration(
                           labelText: 'Akun pribadi',
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.account_balance_rounded,
                             size: 18,
+                            color: context.textSecondary,
                           ),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14,
@@ -554,20 +582,16 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: AppColors.border,
-                            ),
+                            borderSide: BorderSide(color: context.borderColor),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: AppColors.border,
-                            ),
+                            borderSide: BorderSide(color: context.borderColor),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: AppColors.primary,
+                            borderSide: BorderSide(
+                              color: context.brandColor,
                               width: 1.5,
                             ),
                           ),
@@ -582,6 +606,7 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                                 child: Text(
                                   getAccountDisplayName(row),
                                   overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: context.textPrimary),
                                 ),
                               ),
                             )
@@ -605,20 +630,22 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                 12 + MediaQuery.viewInsetsOf(context).bottom,
               ),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.surface,
                 border: Border(
                   top: BorderSide(
-                    color: AppColors.border.withValues(alpha: 0.6),
+                    color: context.borderColor.withValues(alpha: 0.6),
                     width: 1,
                   ),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 6,
-                    offset: const Offset(0, -2),
-                  ),
-                ],
+                boxShadow: context.isDark
+                    ? const []
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 6,
+                          offset: const Offset(0, -2),
+                        ),
+                      ],
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -633,13 +660,13 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                       ),
                       decoration: BoxDecoration(
                         color: shared
-                            ? AppColors.incomeLight.withValues(alpha: 0.5)
-                            : AppColors.surfaceVariant.withValues(alpha: 0.8),
+                            ? context.incomeBg
+                            : context.surfaceVariant.withValues(alpha: 0.8),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: shared
-                              ? AppColors.income.withValues(alpha: 0.3)
-                              : AppColors.border.withValues(alpha: 0.6),
+                              ? context.incomeColor.withValues(alpha: 0.3)
+                              : context.borderColor.withValues(alpha: 0.6),
                         ),
                       ),
                       child: Row(
@@ -650,8 +677,8 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                                 : Icons.info_outline,
                             size: 14,
                             color: shared
-                                ? AppColors.income
-                                : AppColors.primary,
+                                ? context.incomeColor
+                                : context.brandColor,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -663,8 +690,8 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
                                 color: shared
-                                    ? AppColors.income
-                                    : AppColors.textPrimary,
+                                    ? context.incomeColor
+                                    : context.textPrimary,
                               ),
                             ),
                           ),
@@ -676,14 +703,14 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.expenseLight,
+                        color: context.expenseBg,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
                         _error!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
-                          color: AppColors.expense,
+                          color: context.expenseColor,
                         ),
                       ),
                     ),
@@ -694,7 +721,8 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                           ? () => _submit(false)
                           : null,
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: context.brandColor,
+                        foregroundColor: context.onBrand,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -714,7 +742,7 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
                         ? () => _submit(true)
                         : null,
                     style: TextButton.styleFrom(
-                      foregroundColor: AppColors.expense,
+                      foregroundColor: context.expenseColor,
                       visualDensity: VisualDensity.compact,
                       padding: const EdgeInsets.symmetric(vertical: 4),
                     ),
@@ -725,6 +753,7 @@ class _GroupAccountSharingSheetState extends State<GroupAccountSharingSheet> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

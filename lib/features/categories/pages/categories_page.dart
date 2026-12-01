@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/string_formatter.dart';
 import '../../../core/widgets/app_confirm_dialog.dart';
 import '../../../core/widgets/app_toast.dart';
@@ -61,9 +61,11 @@ class _CategoriesPageState extends State<CategoriesPage>
                 right: 20,
                 top: 20,
               ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              decoration: BoxDecoration(
+                color: context.surface,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                ),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -76,7 +78,7 @@ class _CategoriesPageState extends State<CategoriesPage>
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: AppColors.border,
+                          color: context.borderColor,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -88,10 +90,10 @@ class _CategoriesPageState extends State<CategoriesPage>
                       existing != null
                           ? 'Edit Kategori'
                           : 'Tambah Kategori Baru',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -99,9 +101,9 @@ class _CategoriesPageState extends State<CategoriesPage>
                       existing != null
                           ? 'Perbarui nama, ikon, atau warna kategori.'
                           : 'Buat kategori khusus untuk memudahkan klasifikasi mutasi keuangan.',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -110,8 +112,13 @@ class _CategoriesPageState extends State<CategoriesPage>
                     if (existing == null) ...[
                       Container(
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceVariant,
+                          color: context.isDark
+                              ? context.bg
+                              : context.surfaceVariant,
                           borderRadius: BorderRadius.circular(12),
+                          border: context.isDark
+                              ? Border.all(color: context.borderColor)
+                              : null,
                         ),
                         padding: const EdgeInsets.all(4),
                         child: Row(
@@ -127,11 +134,22 @@ class _CategoriesPageState extends State<CategoriesPage>
                                   ),
                                   decoration: BoxDecoration(
                                     color: selectedType == CategoryType.expense
-                                        ? Colors.white
+                                        ? (context.isDark
+                                              ? context.surfaceVariant
+                                              : context.surface)
                                         : Colors.transparent,
                                     borderRadius: BorderRadius.circular(10),
+                                    border:
+                                        selectedType == CategoryType.expense &&
+                                            context.isDark
+                                        ? Border.all(
+                                            color: context.expenseColor
+                                                .withValues(alpha: 0.35),
+                                          )
+                                        : null,
                                     boxShadow:
-                                        selectedType == CategoryType.expense
+                                        selectedType == CategoryType.expense &&
+                                            !context.isDark
                                         ? [
                                             BoxShadow(
                                               color: Colors.black.withValues(
@@ -150,8 +168,8 @@ class _CategoriesPageState extends State<CategoriesPage>
                                         fontWeight: FontWeight.w700,
                                         color:
                                             selectedType == CategoryType.expense
-                                            ? AppColors.expense
-                                            : AppColors.textSecondary,
+                                            ? context.expenseColor
+                                            : context.textSecondary,
                                       ),
                                     ),
                                   ),
@@ -169,11 +187,22 @@ class _CategoriesPageState extends State<CategoriesPage>
                                   ),
                                   decoration: BoxDecoration(
                                     color: selectedType == CategoryType.income
-                                        ? Colors.white
+                                        ? (context.isDark
+                                              ? context.surfaceVariant
+                                              : context.surface)
                                         : Colors.transparent,
                                     borderRadius: BorderRadius.circular(10),
+                                    border:
+                                        selectedType == CategoryType.income &&
+                                            context.isDark
+                                        ? Border.all(
+                                            color: context.incomeColor
+                                                .withValues(alpha: 0.35),
+                                          )
+                                        : null,
                                     boxShadow:
-                                        selectedType == CategoryType.income
+                                        selectedType == CategoryType.income &&
+                                            !context.isDark
                                         ? [
                                             BoxShadow(
                                               color: Colors.black.withValues(
@@ -192,8 +221,8 @@ class _CategoriesPageState extends State<CategoriesPage>
                                         fontWeight: FontWeight.w700,
                                         color:
                                             selectedType == CategoryType.income
-                                            ? AppColors.income
-                                            : AppColors.textSecondary,
+                                            ? context.incomeColor
+                                            : context.textSecondary,
                                       ),
                                     ),
                                   ),
@@ -210,10 +239,12 @@ class _CategoriesPageState extends State<CategoriesPage>
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: selectedColor.withValues(alpha: 0.08),
+                        color: selectedColor.withValues(
+                          alpha: context.isDark ? 0.16 : 0.08,
+                        ),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: selectedColor.withValues(alpha: 0.3),
+                          color: selectedColor.withValues(alpha: 0.35),
                         ),
                       ),
                       child: Row(
@@ -240,10 +271,10 @@ class _CategoriesPageState extends State<CategoriesPage>
                                   nameController.text.trim().isEmpty
                                       ? 'Nama Kategori'
                                       : nameController.text.trim(),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
+                                    color: context.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -272,12 +303,13 @@ class _CategoriesPageState extends State<CategoriesPage>
                       textCapitalization: TextCapitalization.words,
                       inputFormatters: const [CapitalizeWordsInputFormatter()],
                       onChanged: (_) => setModalState(() => nameError = null),
+                      style: TextStyle(color: context.textPrimary),
                       decoration: InputDecoration(
                         labelText: 'Nama Kategori',
                         hintText: 'Contoh: Kopi & Cafe, Langganan Streaming',
                         errorText: nameError,
                         filled: true,
-                        fillColor: AppColors.surfaceVariant,
+                        fillColor: context.surfaceVariant,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide: BorderSide.none,
@@ -287,11 +319,12 @@ class _CategoriesPageState extends State<CategoriesPage>
                     const SizedBox(height: 16),
 
                     // Color Picker
-                    const Text(
+                    Text(
                       'Pilih Warna',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
+                        color: context.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -336,11 +369,12 @@ class _CategoriesPageState extends State<CategoriesPage>
                     const SizedBox(height: 16),
 
                     // Icon Picker
-                    const Text(
+                    Text(
                       'Pilih Ikon',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
+                        color: context.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -362,7 +396,7 @@ class _CategoriesPageState extends State<CategoriesPage>
                             return Material(
                               color: isSel
                                   ? selectedColor
-                                  : AppColors.surfaceVariant,
+                                  : context.surfaceVariant,
                               borderRadius: BorderRadius.circular(12),
                               clipBehavior: Clip.antiAlias,
                               child: InkWell(
@@ -375,7 +409,7 @@ class _CategoriesPageState extends State<CategoriesPage>
                                   size: 20,
                                   color: isSel
                                       ? Colors.white
-                                      : AppColors.textPrimary,
+                                      : context.textPrimary,
                                 ),
                               ),
                             );
@@ -423,8 +457,8 @@ class _CategoriesPageState extends State<CategoriesPage>
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
+                        backgroundColor: context.brandColor,
+                        foregroundColor: context.onBrand,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -491,21 +525,21 @@ class _CategoriesPageState extends State<CategoriesPage>
     }).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         title: const Text(
           'Kelola Kategori',
           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         centerTitle: false,
-        backgroundColor: Colors.white,
+        backgroundColor: context.surface,
         elevation: 0,
         actions: [
           IconButton(
             tooltip: 'Tambah Kategori',
-            icon: const Icon(
+            icon: Icon(
               Icons.add_circle_outline_rounded,
-              color: AppColors.primary,
+              color: context.brandColor,
               size: 26,
             ),
             onPressed: () => _showAddEditCategoryModal(),
@@ -516,7 +550,7 @@ class _CategoriesPageState extends State<CategoriesPage>
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             decoration: BoxDecoration(
-              color: AppColors.surfaceVariant,
+              color: context.surfaceVariant,
               borderRadius: BorderRadius.circular(12),
             ),
             child: TabBar(
@@ -526,17 +560,19 @@ class _CategoriesPageState extends State<CategoriesPage>
               indicatorPadding: EdgeInsets.zero,
               splashBorderRadius: BorderRadius.circular(10),
               indicator: BoxDecoration(
-                color: AppColors.primary,
+                color: context.brandColor,
                 borderRadius: BorderRadius.circular(10),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.2),
-                    blurRadius: 4,
-                  ),
-                ],
+                boxShadow: context.isDark
+                    ? const []
+                    : [
+                        BoxShadow(
+                          color: context.brandColor.withValues(alpha: 0.2),
+                          blurRadius: 4,
+                        ),
+                      ],
               ),
-              labelColor: Colors.white,
-              unselectedLabelColor: AppColors.textSecondary,
+              labelColor: context.onBrand,
+              unselectedLabelColor: context.textSecondary,
               labelStyle: const TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
@@ -562,16 +598,21 @@ class _CategoriesPageState extends State<CategoriesPage>
             child: TextField(
               controller: _searchController,
               onChanged: (val) => setState(() => _searchQuery = val.trim()),
+              style: TextStyle(color: context.textPrimary),
               decoration: InputDecoration(
                 hintText: 'Cari kategori...',
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search_rounded,
                   size: 20,
-                  color: AppColors.textMuted,
+                  color: context.textMuted,
                 ),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear_rounded, size: 18),
+                        icon: Icon(
+                          Icons.clear_rounded,
+                          size: 18,
+                          color: context.textSecondary,
+                        ),
                         onPressed: () {
                           _searchController.clear();
                           setState(() => _searchQuery = '');
@@ -579,15 +620,15 @@ class _CategoriesPageState extends State<CategoriesPage>
                       )
                     : null,
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: context.surface,
                 contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: context.borderColor),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: context.borderColor),
                 ),
               ),
             ),
@@ -621,16 +662,16 @@ class _CategoriesPageState extends State<CategoriesPage>
             Icon(
               Icons.category_outlined,
               size: 48,
-              color: AppColors.textMuted.withValues(alpha: 0.5),
+              color: context.textMuted.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 12),
             Text(
               _searchQuery.isNotEmpty
                   ? 'Tidak ada kategori yang cocok'
                   : 'Belum ada kategori',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: context.textSecondary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -646,10 +687,10 @@ class _CategoriesPageState extends State<CategoriesPage>
       itemBuilder: (context, index) {
         final cat = list[index];
         return Material(
-          color: Colors.white,
+          color: context.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.border),
+            side: BorderSide(color: context.borderColor),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -662,98 +703,98 @@ class _CategoriesPageState extends State<CategoriesPage>
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
-              children: [
-                // Icon
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: cat.color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(cat.icon, color: cat.color, size: 22),
-                ),
-                const SizedBox(width: 14),
-
-                // Name and badge
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        cat.name,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
+                children: [
+                  // Icon
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: cat.color.withValues(
+                        alpha: context.isDark ? 0.18 : 0.12,
                       ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: cat.isDefault
-                                  ? AppColors.surfaceVariant
-                                  : AppColors.accentLight.withValues(
-                                      alpha: 0.5,
-                                    ),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              cat.isDefault ? 'Bawaan Sistem' : 'Kustom',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(cat.icon, color: cat.color, size: 22),
+                  ),
+                  const SizedBox(width: 14),
+
+                  // Name and badge
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          cat.name,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: context.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
                                 color: cat.isDefault
-                                    ? AppColors.textSecondary
-                                    : AppColors.accentDark,
+                                    ? context.surfaceVariant
+                                    : context.brandSoftBg,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                cat.isDefault ? 'Bawaan Sistem' : 'Kustom',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  color: cat.isDefault
+                                      ? context.textSecondary
+                                      : context.brandSoftFg,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
 
-                // Actions
-                if (cat.isDefault)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Icon(
-                      Icons.lock_outline_rounded,
-                      size: 18,
-                      color: AppColors.textMuted,
+                  // Actions
+                  if (cat.isDefault)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Icon(
+                        Icons.lock_outline_rounded,
+                        size: 18,
+                        color: context.textMuted,
+                      ),
+                    )
+                  else ...[
+                    IconButton(
+                      icon: Icon(
+                        Icons.edit_outlined,
+                        size: 18,
+                        color: context.textSecondary,
+                      ),
+                      tooltip: 'Edit Kategori',
+                      onPressed: () => _showAddEditCategoryModal(existing: cat),
                     ),
-                  )
-                else ...[
-                  IconButton(
-                    icon: const Icon(
-                      Icons.edit_outlined,
-                      size: 18,
-                      color: AppColors.textSecondary,
+                    IconButton(
+                      icon: Icon(
+                        Icons.delete_outline_rounded,
+                        size: 18,
+                        color: context.expenseColor,
+                      ),
+                      tooltip: 'Hapus Kategori',
+                      onPressed: () => _handleDeleteCategory(cat, state),
                     ),
-                    tooltip: 'Edit Kategori',
-                    onPressed: () => _showAddEditCategoryModal(existing: cat),
-                  ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.delete_outline_rounded,
-                      size: 18,
-                      color: AppColors.expense,
-                    ),
-                    tooltip: 'Hapus Kategori',
-                    onPressed: () => _handleDeleteCategory(cat, state),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
           ),
         );
       },

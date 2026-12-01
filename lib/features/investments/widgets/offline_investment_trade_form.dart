@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../models/investment.dart';
 import '../models/investment_settlement.dart';
@@ -119,6 +119,7 @@ class _OfflineInvestmentTradeFormState
       key: ValueKey('$label:$value:${rows.map((r) => r['id']).join(',')}'),
       initialValue: rows.any((r) => r['id'] == value) ? value : null,
       isExpanded: true,
+      dropdownColor: context.surface,
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(
@@ -128,21 +129,21 @@ class _OfflineInvestmentTradeFormState
               ? Icons.show_chart_rounded
               : Icons.account_balance_wallet_outlined,
           size: 20,
-          color: AppColors.primary,
+          color: context.brandColor,
         ),
         filled: true,
-        fillColor: AppColors.surfaceVariant.withValues(alpha: 0.35),
+        fillColor: context.surfaceVariant.withValues(alpha: 0.35),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: context.borderColor),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: context.borderColor),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: context.brandColor, width: 1.5),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
@@ -166,16 +167,21 @@ class _OfflineInvestmentTradeFormState
     final isBuy = type == InvestmentTradeType.buy;
     final isDividend = type == InvestmentTradeType.dividend;
     final accentColor = isDividend
-        ? AppColors.income
+        ? context.incomeColor
         : isBuy
-        ? const Color(0xFF0D9488)
-        : const Color(0xFFE11D48);
-    final summaryBgColor = isBuy
-        ? AppColors.expenseLight.withValues(alpha: 0.45)
-        : AppColors.incomeLight.withValues(alpha: 0.55);
+        ? (context.isDark
+              ? const Color(0xFF2DD4BF)
+              : const Color(0xFF0D9488))
+        : (context.isDark
+              ? const Color(0xFFF87171)
+              : const Color(0xFFE11D48));
+    final accentFg = context.isDark
+        ? const Color(0xFF06251E)
+        : Colors.white;
+    final summaryBgColor = isBuy ? context.expenseBg : context.incomeBg;
     final summaryBorderColor = isBuy
-        ? AppColors.expense.withValues(alpha: 0.25)
-        : AppColors.income.withValues(alpha: 0.25);
+        ? context.expenseColor.withValues(alpha: 0.25)
+        : context.incomeColor.withValues(alpha: 0.25);
 
     return SafeArea(
       child: Padding(
@@ -197,7 +203,7 @@ class _OfflineInvestmentTradeFormState
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 14),
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: context.borderColor,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -209,17 +215,17 @@ class _OfflineInvestmentTradeFormState
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.1),
+                      color: context.brandSoftBg,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.candlestick_chart_rounded,
-                      color: AppColors.primary,
+                      color: context.brandColor,
                       size: 20,
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -228,7 +234,7 @@ class _OfflineInvestmentTradeFormState
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                            color: context.textPrimary,
                             letterSpacing: -0.3,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -237,7 +243,7 @@ class _OfflineInvestmentTradeFormState
                           'Offline-first • Simpan lokal & sinkron otomatis',
                           style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.textMuted,
+                            color: context.textMuted,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -261,24 +267,24 @@ class _OfflineInvestmentTradeFormState
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                  color: context.surfaceVariant.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: context.borderColor),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(
                       Icons.info_outline_rounded,
                       size: 14,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'BUY/SELL/dividen disimpan lokal. Fee termasuk pajak. Selesaikan sinkronisasi awal sebelum mencatat.',
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                           height: 1.3,
                         ),
                       ),
@@ -300,9 +306,9 @@ class _OfflineInvestmentTradeFormState
                   }),
                   foregroundColor: WidgetStateProperty.resolveWith((states) {
                     if (states.contains(WidgetState.selected)) {
-                      return Colors.white;
+                      return accentFg;
                     }
-                    return AppColors.textSecondary;
+                    return context.textSecondary;
                   }),
                   shape: WidgetStateProperty.all(
                     RoundedRectangleBorder(
@@ -375,26 +381,26 @@ class _OfflineInvestmentTradeFormState
                 ),
                 decoration: InputDecoration(
                   labelText: 'Jumlah unit (maks. 8 desimal)',
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.tag_rounded,
                     size: 20,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
                   hintText: 'Contoh: 10 atau 0.05432100',
                   filled: true,
-                  fillColor: AppColors.surfaceVariant.withValues(alpha: 0.35),
+                  fillColor: context.surfaceVariant.withValues(alpha: 0.35),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: context.borderColor),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: context.borderColor),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
+                    borderSide: BorderSide(
+                      color: context.brandColor,
                       width: 1.5,
                     ),
                   ),
@@ -416,26 +422,26 @@ class _OfflineInvestmentTradeFormState
                       ? 'Dividen per unit (Rp)'
                       : 'Harga per unit (Rp)',
                   prefixText: 'Rp ',
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.price_change_outlined,
                     size: 20,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
                   hintText: 'Contoh: 50000',
                   filled: true,
-                  fillColor: AppColors.surfaceVariant.withValues(alpha: 0.35),
+                  fillColor: context.surfaceVariant.withValues(alpha: 0.35),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: context.borderColor),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: context.borderColor),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
+                    borderSide: BorderSide(
+                      color: context.brandColor,
                       width: 1.5,
                     ),
                   ),
@@ -455,26 +461,26 @@ class _OfflineInvestmentTradeFormState
                 decoration: InputDecoration(
                   labelText: 'Biaya (Rp)',
                   prefixText: 'Rp ',
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.receipt_long_outlined,
                     size: 20,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
                   hintText: 'Contoh: 2500',
                   filled: true,
-                  fillColor: AppColors.surfaceVariant.withValues(alpha: 0.35),
+                  fillColor: context.surfaceVariant.withValues(alpha: 0.35),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: context.borderColor),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: context.borderColor),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
+                    borderSide: BorderSide(
+                      color: context.brandColor,
                       width: 1.5,
                     ),
                   ),
@@ -491,26 +497,26 @@ class _OfflineInvestmentTradeFormState
                 maxLength: 5000,
                 decoration: InputDecoration(
                   labelText: 'Catatan',
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.edit_note_rounded,
                     size: 20,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
                   hintText: 'Tulis keterangan atau strategi (opsional)',
                   filled: true,
-                  fillColor: AppColors.surfaceVariant.withValues(alpha: 0.35),
+                  fillColor: context.surfaceVariant.withValues(alpha: 0.35),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: context.borderColor),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: context.borderColor),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
+                    borderSide: BorderSide(
+                      color: context.brandColor,
                       width: 1.5,
                     ),
                   ),
@@ -543,10 +549,10 @@ class _OfflineInvestmentTradeFormState
                               : isDividend
                               ? 'Estimasi Dividen Diterima'
                               : 'Estimasi Kas Diterima',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                           ),
                         ),
                         Container(
@@ -555,9 +561,7 @@ class _OfflineInvestmentTradeFormState
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: isBuy
-                                ? AppColors.expenseLight
-                                : AppColors.incomeLight,
+                            color: isBuy ? context.expenseBg : context.incomeBg,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -566,8 +570,8 @@ class _OfflineInvestmentTradeFormState
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               color: isBuy
-                                  ? AppColors.expense
-                                  : AppColors.income,
+                                  ? context.expenseColor
+                                  : context.incomeColor,
                             ),
                           ),
                         ),
@@ -576,10 +580,10 @@ class _OfflineInvestmentTradeFormState
                     const SizedBox(height: 6),
                     Text(
                       'Nilai kas: ${total == null ? '—' : CurrencyFormatter.formatCurrency(total)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -591,25 +595,25 @@ class _OfflineInvestmentTradeFormState
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.surface,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.border),
+                          border: Border.all(color: context.borderColor),
                         ),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.insights_rounded,
                               size: 14,
-                              color: AppColors.primary,
+                              color: context.brandColor,
                             ),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
                                 position,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.textSecondary,
+                                  color: context.textSecondary,
                                 ),
                               ),
                             ),
@@ -630,19 +634,19 @@ class _OfflineInvestmentTradeFormState
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.surface,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: context.borderColor),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
                         'Command ${item['entity_id']}: ${item['status']}${item['error'] == null ? '' : ' — ${item['error']}'}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -659,7 +663,8 @@ class _OfflineInvestmentTradeFormState
                               : () async {
                                   final confirmed = await showDialog<bool>(
                                     context: context,
-                                    builder: (context) => AlertDialog(
+                                    builder: (dialogCtx) => AlertDialog(
+                                      backgroundColor: dialogCtx.surface,
                                       title: const Text(
                                         'Coba ulang perintah asli?',
                                       ),
@@ -669,12 +674,12 @@ class _OfflineInvestmentTradeFormState
                                       actions: [
                                         TextButton(
                                           onPressed: () =>
-                                              Navigator.pop(context, false),
+                                              Navigator.pop(dialogCtx, false),
                                           child: const Text('Batal'),
                                         ),
                                         FilledButton(
                                           onPressed: () =>
-                                              Navigator.pop(context, true),
+                                              Navigator.pop(dialogCtx, true),
                                           child: const Text('Coba ulang'),
                                         ),
                                       ],
@@ -724,7 +729,8 @@ class _OfflineInvestmentTradeFormState
                                   if (item['recovery_requested'] != true) {
                                     final confirmed = await showDialog<bool>(
                                       context: context,
-                                      builder: (context) => AlertDialog(
+                                      builder: (dialogCtx) => AlertDialog(
+                                        backgroundColor: dialogCtx.surface,
                                         title: const Text(
                                           'Ajukan pembatalan investasi?',
                                         ),
@@ -733,13 +739,15 @@ class _OfflineInvestmentTradeFormState
                                         ),
                                         actions: [
                                           TextButton(
-                                            onPressed: () =>
-                                                Navigator.pop(context, false),
+                                            onPressed: () => Navigator.pop(
+                                              dialogCtx,
+                                              false,
+                                            ),
                                             child: const Text('Kembali'),
                                           ),
                                           FilledButton(
                                             onPressed: () =>
-                                                Navigator.pop(context, true),
+                                                Navigator.pop(dialogCtx, true),
                                             child: const Text('Ajukan'),
                                           ),
                                         ],
@@ -786,6 +794,7 @@ class _OfflineInvestmentTradeFormState
                             showModalBottomSheet<void>(
                               context: context,
                               isScrollControlled: true,
+                              backgroundColor: context.surface,
                               builder: (_) =>
                                   InvestmentRecoverySheet(reference: reference),
                             );
@@ -806,25 +815,27 @@ class _OfflineInvestmentTradeFormState
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEF3C7),
+                    color: context.warningBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFDE68A)),
+                    border: Border.all(
+                      color: context.warningColor.withValues(alpha: 0.35),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.warning_amber_rounded,
-                        color: Color(0xFFD97706),
+                        color: context.warningColor,
                         size: 20,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           blocked,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF92400E),
+                            color: context.warningColor,
                           ),
                         ),
                       ),
@@ -838,16 +849,18 @@ class _OfflineInvestmentTradeFormState
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEE2E2),
+                    color: context.expenseBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFCA5A5)),
+                    border: Border.all(
+                      color: context.expenseColor.withValues(alpha: 0.35),
+                    ),
                   ),
                   child: Text(
                     error!,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Theme.of(context).colorScheme.error,
+                      color: context.expenseColor,
                     ),
                   ),
                 ),
@@ -877,6 +890,7 @@ class _OfflineInvestmentTradeFormState
                         },
                   style: FilledButton.styleFrom(
                     backgroundColor: accentColor,
+                    foregroundColor: accentFg,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),

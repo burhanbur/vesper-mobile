@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/transaction_period.dart';
@@ -83,18 +84,21 @@ class _TransactionsPageState extends State<TransactionsPage> {
           children: [
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              leading: const Icon(
+              leading: Icon(
                 Icons.layers_outlined,
-                color: AppColors.primary,
+                color: ctx.brandColor,
               ),
-              title: const Text(
+              title: Text(
                 'Semua Akun',
-                style: TextStyle(fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: ctx.textPrimary,
+                ),
               ),
               trailing: activeAccountId == null
-                  ? const Icon(
+                  ? Icon(
                       Icons.check_circle_rounded,
-                      color: AppColors.primary,
+                      color: ctx.brandColor,
                     )
                   : null,
               onTap: () {
@@ -106,29 +110,32 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 Navigator.of(ctx).pop();
               },
             ),
-            const Divider(height: 1, color: AppColors.borderSubtle),
+            Divider(height: 1, color: ctx.dividerColor),
             for (final acc in accounts)
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                leading: const Icon(
+                leading: Icon(
                   Icons.account_balance_wallet_outlined,
-                  color: AppColors.textSecondary,
+                  color: ctx.textSecondary,
                 ),
                 title: Text(
                   AppStateScope.of(context).accountDisplayName(acc),
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: ctx.textPrimary,
+                  ),
                 ),
                 subtitle: Text(
                   acc.institution,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
-                    color: AppColors.textMuted,
+                    color: ctx.textMuted,
                   ),
                 ),
                 trailing: activeAccountId == acc.id
-                    ? const Icon(
+                    ? Icon(
                         Icons.check_circle_rounded,
-                        color: AppColors.primary,
+                        color: ctx.brandColor,
                       )
                     : null,
                 onTap: () {
@@ -205,11 +212,23 @@ class _TransactionsPageState extends State<TransactionsPage> {
     final periodExpense = summary.expense;
     final isHidden = state.isBalanceHidden;
     final periodNet = periodIncome - periodExpense;
+    final incomeColor = context.isDark
+        ? const Color(0xFF34D399)
+        : AppColors.income;
+    final expenseColor = context.isDark
+        ? const Color(0xFFF87171)
+        : AppColors.expense;
+    final incomeBg = context.isDark
+        ? const Color(0xFF34D399).withValues(alpha: 0.14)
+        : AppColors.incomeLight;
+    final expenseBg = context.isDark
+        ? const Color(0xFFF87171).withValues(alpha: 0.14)
+        : AppColors.expenseLight;
     final netColor = periodNet < 0
-        ? AppColors.expense
+        ? expenseColor
         : periodNet > 0
-        ? AppColors.income
-        : AppColors.textSecondary;
+        ? incomeColor
+        : context.textSecondary;
 
     // Group transactions by local day so each day renders in a single crisp card.
     final nowLocal = state.timeZone.at(DateTime.now());
@@ -228,7 +247,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
     final showPagination = _page > 0 || page.next != null || filtered.isEmpty;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         title: const Text('Transaksi'),
         actions: [
@@ -253,19 +272,26 @@ class _TransactionsPageState extends State<TransactionsPage> {
                       child: Container(
                         constraints: const BoxConstraints(maxWidth: 150),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
+                          horizontal: 11,
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
                           color: activeAccount != null
-                              ? AppColors.primary.withValues(alpha: 0.1)
-                              : AppColors.surfaceVariant,
+                              ? context.brandSoftBg
+                              : context.surface,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: activeAccount != null
-                                ? AppColors.primary
-                                : AppColors.border.withValues(alpha: 0.7),
-                          ),
+                          border: activeAccount != null
+                              ? Border.all(
+                                  color: context.brandColor.withValues(
+                                    alpha: 0.55,
+                                  ),
+                                )
+                              : (context.isDark
+                                    ? Border.all(color: context.borderColor)
+                                    : null),
+                          boxShadow: activeAccount != null
+                              ? null
+                              : context.softCardShadow,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -274,8 +300,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
                               Icons.account_balance_wallet_outlined,
                               size: 13,
                               color: activeAccount != null
-                                  ? AppColors.primary
-                                  : AppColors.textSecondary,
+                                  ? context.brandSoftFg
+                                  : context.textSecondary,
                             ),
                             const SizedBox(width: 4),
                             Flexible(
@@ -289,8 +315,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
                                       ? FontWeight.w700
                                       : FontWeight.w600,
                                   color: activeAccount != null
-                                      ? AppColors.primary
-                                      : AppColors.textSecondary,
+                                      ? context.brandSoftFg
+                                      : context.textSecondary,
                                 ),
                               ),
                             ),
@@ -299,8 +325,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
                               Icons.keyboard_arrow_down_rounded,
                               size: 15,
                               color: activeAccount != null
-                                  ? AppColors.primary
-                                  : AppColors.textSecondary,
+                                  ? context.brandSoftFg
+                                  : context.textSecondary,
                             ),
                           ],
                         ),
@@ -316,7 +342,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
               _isSearchVisible
                   ? Icons.search_off_rounded
                   : Icons.search_rounded,
-              color: AppColors.primary,
+              color: context.brandColor,
             ),
             onPressed: () {
               setState(() {
@@ -488,27 +514,24 @@ class _TransactionsPageState extends State<TransactionsPage> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.07),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.2),
-                        ),
+                        color: context.brandSoftBg,
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.history_rounded,
                             size: 18,
-                            color: AppColors.primary,
+                            color: context.brandSoftFg,
                           ),
                           const SizedBox(width: 8),
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'Menampilkan transaksi lintas semua periode',
                               style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
+                                color: context.textPrimary,
                               ),
                             ),
                           ),
@@ -541,173 +564,160 @@ class _TransactionsPageState extends State<TransactionsPage> {
                       vertical: 6,
                     ),
                     child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: AppColors.border.withValues(alpha: 0.6),
-                        width: 1,
+                      decoration: context.cardDecoration(radius: 22),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.02),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    child: Column(
-                      children: [
-                        MonthSelector(
-                          period: _period,
-                          onChanged: (period) => setState(() {
-                            _period = period;
-                            _resetPages();
-                          }),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Divider(
-                            height: 10,
-                            thickness: 1,
-                            color: AppColors.border.withValues(alpha: 0.5),
+                      child: Column(
+                        children: [
+                          MonthSelector(
+                            period: _period,
+                            onChanged: (period) => setState(() {
+                              _period = period;
+                              _resetPages();
+                            }),
                           ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Divider(
+                              height: 12,
+                              thickness: 1,
+                              color: context.dividerColor,
+                            ),
                           ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: _buildPeriodStat(
-                                  title: 'Pemasukan',
-                                  amount: periodIncome,
-                                  icon: Icons.arrow_downward_rounded,
-                                  color: AppColors.income,
-                                  bgLight: AppColors.incomeLight,
-                                  isIncome: true,
-                                  isHidden: isHidden,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 4,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: _buildPeriodStat(
+                                    title: 'Pemasukan',
+                                    amount: periodIncome,
+                                    icon: Icons.arrow_downward_rounded,
+                                    color: incomeColor,
+                                    bgLight: incomeBg,
+                                    isIncome: true,
+                                    isHidden: isHidden,
+                                  ),
                                 ),
-                              ),
-                              Container(
-                                height: 28,
-                                width: 1,
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 8,
+                                Container(
+                                  height: 30,
+                                  width: 1,
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                  color: context.dividerColor,
                                 ),
-                                color: AppColors.border.withValues(alpha: 0.6),
-                              ),
-                              Expanded(
-                                child: _buildPeriodStat(
-                                  title: 'Pengeluaran',
-                                  amount: periodExpense,
-                                  icon: Icons.arrow_upward_rounded,
-                                  color: AppColors.expense,
-                                  bgLight: AppColors.expenseLight,
-                                  isIncome: false,
-                                  isHidden: isHidden,
+                                Expanded(
+                                  child: _buildPeriodStat(
+                                    title: 'Pengeluaran',
+                                    amount: periodExpense,
+                                    icon: Icons.arrow_upward_rounded,
+                                    color: expenseColor,
+                                    bgLight: expenseBg,
+                                    isIncome: false,
+                                    isHidden: isHidden,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        Container(
-                          key: const ValueKey('transaction_period_net'),
-                          width: double.infinity,
-                          margin: const EdgeInsets.fromLTRB(4, 8, 4, 2),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isHidden || periodNet == 0
-                                ? AppColors.surfaceVariant
-                                : periodNet < 0
-                                ? AppColors.expenseLight
-                                : AppColors.incomeLight,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 12,
-                            runSpacing: 4,
-                            children: [
-                              Text(
-                                isHidden
-                                    ? 'Surplus / Defisit'
-                                    : periodNet < 0
-                                    ? 'Defisit bulan ini'
-                                    : periodNet > 0
-                                    ? 'Surplus bulan ini'
-                                    : 'Seimbang bulan ini',
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textPrimary,
+                          Container(
+                            key: const ValueKey('transaction_period_net'),
+                            width: double.infinity,
+                            margin: const EdgeInsets.fromLTRB(4, 10, 4, 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 13,
+                              vertical: 9,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isHidden || periodNet == 0
+                                  ? context.surfaceVariant
+                                  : periodNet < 0
+                                  ? expenseBg
+                                  : incomeBg,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 12,
+                              runSpacing: 4,
+                              children: [
+                                Text(
+                                  isHidden
+                                      ? 'Surplus / Defisit'
+                                      : periodNet < 0
+                                      ? 'Defisit bulan ini'
+                                      : periodNet > 0
+                                      ? 'Surplus bulan ini'
+                                      : 'Seimbang bulan ini',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: context.textPrimary,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                isHidden
-                                    ? '••••••'
-                                    : CurrencyFormatter.formatRupiah(
-                                        periodNet,
-                                        withSign: true,
-                                      ),
-                                style: AppTextStyles.money(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                  color: isHidden
-                                      ? AppColors.textSecondary
-                                      : netColor,
+                                Text(
+                                  isHidden
+                                      ? '••••••'
+                                      : CurrencyFormatter.formatRupiah(
+                                          periodNet,
+                                          withSign: true,
+                                        ),
+                                  style: AppTextStyles.money(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: isHidden
+                                        ? context.textSecondary
+                                        : netColor,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
 
                 // Transaction count & title row
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
                   child: Wrap(
                     alignment: WrapAlignment.spaceBetween,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 12,
                     runSpacing: 6,
                     children: [
-                      const Text(
+                      Text(
                         'Daftar Transaksi',
                         style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: context.textPrimary,
+                          letterSpacing: -0.2,
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
+                          horizontal: 9,
+                          vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceVariant,
+                          color: context.surfaceVariant,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           '${filtered.length} Transaksi',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                           ),
                         ),
                       ),
@@ -735,33 +745,33 @@ class _TransactionsPageState extends State<TransactionsPage> {
                       Container(
                         width: 72,
                         height: 72,
-                        decoration: const BoxDecoration(
-                          color: AppColors.surfaceVariant,
+                        decoration: BoxDecoration(
+                          color: context.surfaceVariant,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           Icons.receipt_long_outlined,
                           size: 36,
-                          color: AppColors.textMuted.withValues(alpha: 0.8),
+                          color: context.textMuted.withValues(alpha: 0.8),
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         'Belum Ada Transaksi',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'Tidak ada transaksi pada filter dan periode ini.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                       ),
                     ],
@@ -793,12 +803,12 @@ class _TransactionsPageState extends State<TransactionsPage> {
                     }
                   }
                   return Padding(
-                    padding: EdgeInsets.only(top: index == 0 ? 4 : 14),
+                    padding: EdgeInsets.only(top: index == 0 ? 4 : 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+                          padding: const EdgeInsets.fromLTRB(4, 0, 4, 7),
                           child: Wrap(
                             alignment: WrapAlignment.spaceBetween,
                             crossAxisAlignment: WrapCrossAlignment.center,
@@ -811,19 +821,19 @@ class _TransactionsPageState extends State<TransactionsPage> {
                                 children: [
                                   Text(
                                     dayLabel,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.textSecondary,
+                                      color: context.textSecondary,
                                     ),
                                   ),
                                   if (group.day == todayDay ||
                                       group.day == yesterdayDay)
                                     Text(
                                       DateFormatter.formatShort(group.day),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11.5,
-                                        color: AppColors.textMuted,
+                                        color: context.textMuted,
                                       ),
                                     ),
                                 ],
@@ -840,25 +850,19 @@ class _TransactionsPageState extends State<TransactionsPage> {
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                     color: isHidden
-                                        ? AppColors.textMuted
+                                        ? context.textMuted
                                         : dailyNet < 0
-                                        ? AppColors.expense
+                                        ? expenseColor
                                         : dailyNet > 0
-                                        ? AppColors.income
-                                        : AppColors.textMuted,
+                                        ? incomeColor
+                                        : context.textMuted,
                                   ),
                                 ),
                             ],
                           ),
                         ),
-                        Material(
-                          color: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
-                            side: BorderSide(
-                              color: AppColors.border.withValues(alpha: 0.7),
-                            ),
-                          ),
+                        Container(
+                          decoration: context.cardDecoration(radius: 20),
                           clipBehavior: Clip.antiAlias,
                           child: Column(
                             children: [
@@ -871,11 +875,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
                                   ),
                                 ),
                                 if (i < group.items.length - 1)
-                                  const Divider(
+                                  Divider(
                                     height: 1,
                                     indent: 66,
                                     endIndent: 14,
-                                    color: AppColors.borderSubtle,
+                                    color: context.dividerColor,
                                   ),
                               ],
                             ],
@@ -894,21 +898,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
-                    vertical: 12,
+                    vertical: 14,
                   ),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
                       vertical: 2,
                     ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: AppColors.border.withValues(alpha: 0.6),
-                        width: 1,
-                      ),
-                    ),
+                    decoration: context.cardDecoration(radius: 18),
                     child: Row(
                       children: [
                         IconButton(
@@ -925,10 +922,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
                           child: Text(
                             'Halaman ${_page + 1} · ${filtered.length} ditampilkan',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary,
+                              color: context.textSecondary,
                             ),
                           ),
                         ),
@@ -978,15 +975,15 @@ class _TransactionsPageState extends State<TransactionsPage> {
     return Row(
       children: [
         Container(
-          width: 32,
-          height: 32,
+          width: 34,
+          height: 34,
           decoration: BoxDecoration(
             color: bgLight,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(11),
           ),
-          child: Icon(icon, color: color, size: 16),
+          child: Icon(icon, color: color, size: 17),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 9),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -994,10 +991,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                 ),
               ),
               const SizedBox(height: 2),
@@ -1013,7 +1010,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.money(
-                  fontSize: 13,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w700,
                   color: color,
                   letterSpacing: -0.2,
@@ -1036,10 +1033,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : Colors.white,
+          color: selected ? context.brandColor : context.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border,
+            color: selected ? context.brandColor : context.borderColor,
           ),
         ),
         child: Text(
@@ -1047,7 +1044,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-            color: selected ? Colors.white : AppColors.textSecondary,
+            color: selected ? Colors.white : context.textSecondary,
           ),
         ),
       ),
@@ -1060,12 +1057,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
       showCheckmark: false,
       label: Text(label),
       selected: isSelected,
-      selectedColor: AppColors.primary,
-      backgroundColor: Colors.white,
+      selectedColor: context.brandColor,
+      backgroundColor: context.surface,
       side: BorderSide(
         color: isSelected
-            ? AppColors.primary
-            : AppColors.border.withValues(alpha: 0.7),
+            ? context.brandColor
+            : (context.isDark
+                  ? context.borderColor
+                  : Colors.transparent),
         width: 1,
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -1073,7 +1072,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       labelStyle: TextStyle(
         fontSize: 12.5,
         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-        color: isSelected ? Colors.white : AppColors.textSecondary,
+        color: isSelected ? Colors.white : context.textSecondary,
       ),
       onSelected: (val) {
         if (val) {
@@ -1099,17 +1098,19 @@ class _TransactionsPageState extends State<TransactionsPage> {
           ? Icon(
               icon,
               size: 14,
-              color: isSelected ? Colors.white : AppColors.textSecondary,
+              color: isSelected ? Colors.white : context.textSecondary,
             )
           : null,
       label: Text(label),
       selected: isSelected,
-      selectedColor: AppColors.primary,
-      backgroundColor: Colors.white,
+      selectedColor: context.brandColor,
+      backgroundColor: context.surface,
       side: BorderSide(
         color: isSelected
-            ? AppColors.primary
-            : AppColors.border.withValues(alpha: 0.7),
+            ? context.brandColor
+            : (context.isDark
+                  ? context.borderColor
+                  : Colors.transparent),
         width: 1,
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -1117,7 +1118,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       labelStyle: TextStyle(
         fontSize: 12,
         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-        color: isSelected ? Colors.white : AppColors.textSecondary,
+        color: isSelected ? Colors.white : context.textSecondary,
       ),
       onSelected: (_) => onSelected(),
     );

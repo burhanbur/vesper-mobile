@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
@@ -134,9 +135,9 @@ class TransactionItemTile extends StatelessWidget {
         top: false,
         child: Container(
           padding: const EdgeInsets.all(24),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          decoration: BoxDecoration(
+            color: ctx.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -149,7 +150,7 @@ class TransactionItemTile extends StatelessWidget {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: ctx.borderColor,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -157,16 +158,16 @@ class TransactionItemTile extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Detail Transaksi',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: ctx.textPrimary,
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded),
+                  icon: Icon(Icons.close_rounded, color: ctx.textSecondary),
                   onPressed: () => Navigator.of(ctx).pop(),
                 ),
               ],
@@ -186,23 +187,23 @@ class TransactionItemTile extends StatelessWidget {
                             isIncome: transaction.isIncoming,
                             isExpense: !transaction.isIncoming,
                           ),
-                    style: TextStyle(
+                    style: AppTextStyles.money(
                       fontSize: 28,
                       fontWeight: FontWeight.w800,
                       color: transaction.type == TransactionType.income
-                          ? AppColors.income
+                          ? ctx.incomeColor
                           : (transaction.type == TransactionType.expense
-                                ? AppColors.expense
-                                : AppColors.primary),
+                                ? ctx.expenseColor
+                                : ctx.brandColor),
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     transaction.categoryName,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
+                      color: ctx.textSecondary,
                     ),
                   ),
                 ],
@@ -210,45 +211,50 @@ class TransactionItemTile extends StatelessWidget {
             ),
 
             const SizedBox(height: 20),
-            const Divider(color: AppColors.divider),
+            Divider(color: ctx.dividerColor),
             const SizedBox(height: 12),
 
-            _buildDetailRow('Jenis Transaksi', transaction.typeLabel),
+            _buildDetailRow(ctx, 'Jenis Transaksi', transaction.typeLabel),
             if (transaction.type == TransactionType.transfer) ...[
               if (transaction.isIncoming) ...[
                 _buildDetailRow(
+                  ctx,
                   'Akun Penerima',
                   account != null ? state.accountDisplayName(account) : 'Akun Utama',
                 ),
                 if (toAccount != null)
-                  _buildDetailRow('Dari Akun', state.accountDisplayName(toAccount)),
+                  _buildDetailRow(ctx, 'Dari Akun', state.accountDisplayName(toAccount)),
               ] else ...[
                 _buildDetailRow(
+                  ctx,
                   'Akun Pengirim',
                   account != null ? state.accountDisplayName(account) : 'Akun Utama',
                 ),
                 if (toAccount != null)
-                  _buildDetailRow('Ke Akun', state.accountDisplayName(toAccount)),
+                  _buildDetailRow(ctx, 'Ke Akun', state.accountDisplayName(toAccount)),
               ],
             ] else ...[
               _buildDetailRow(
+                ctx,
                 'Akun',
                 account != null ? state.accountDisplayName(account) : 'Akun Utama',
               ),
               if (toAccount != null)
-                _buildDetailRow('Akun Tujuan', state.accountDisplayName(toAccount)),
+                _buildDetailRow(ctx, 'Akun Tujuan', state.accountDisplayName(toAccount)),
             ],
             _buildDetailRow(
+              ctx,
               'Tanggal & Waktu',
               DateFormatter.formatFull(
                 transaction.date,
                 timeZone: state.timeZone,
               ),
             ),
-            _buildDetailRow('Dibuat oleh', transaction.createdByName),
+            _buildDetailRow(ctx, 'Dibuat oleh', transaction.createdByName),
             if (transaction.note != null && transaction.note!.isNotEmpty)
-              _buildDetailRow('Catatan', transaction.note!),
+              _buildDetailRow(ctx, 'Catatan', transaction.note!),
             _buildDetailRow(
+              ctx,
               'Status Sinkronisasi',
               transaction.syncStatus == SyncStatus.synced
                   ? 'Tersinkron'
@@ -267,8 +273,8 @@ class TransactionItemTile extends StatelessWidget {
                       icon: const Icon(Icons.delete_outline_rounded, size: 18),
                       label: const Text('Hapus'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.expense,
-                        side: const BorderSide(color: AppColors.expense),
+                        foregroundColor: ctx.expenseColor,
+                        side: BorderSide(color: ctx.expenseColor),
                         padding: const EdgeInsets.symmetric(vertical: 13),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -302,8 +308,8 @@ class TransactionItemTile extends StatelessWidget {
                       icon: const Icon(Icons.edit_outlined, size: 18),
                       label: const Text('Ubah'),
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
+                        backgroundColor: ctx.brandColor,
+                        foregroundColor: ctx.onBrand,
                         padding: const EdgeInsets.symmetric(vertical: 13),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -369,6 +375,7 @@ class TransactionItemTile extends StatelessWidget {
   }
 
   Widget _buildDetailRow(
+    BuildContext context,
     String label,
     String value, {
     bool isStatus = false,
@@ -382,9 +389,9 @@ class TransactionItemTile extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppColors.textSecondary,
+              color: context.textSecondary,
             ),
           ),
           const SizedBox(width: 12),
@@ -392,9 +399,7 @@ class TransactionItemTile extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: isSynced
-                    ? AppColors.incomeLight
-                    : AppColors.warningLight,
+                color: isSynced ? context.incomeBg : context.warningBg,
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
@@ -402,7 +407,7 @@ class TransactionItemTile extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: isSynced ? AppColors.income : AppColors.warning,
+                  color: isSynced ? context.incomeColor : context.warningColor,
                 ),
               ),
             )
@@ -413,10 +418,10 @@ class TransactionItemTile extends StatelessWidget {
                 textAlign: TextAlign.end,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
             ),
@@ -431,7 +436,7 @@ class TransactionItemTile extends StatelessWidget {
       badge = Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
+          color: color.withValues(alpha: context.isDark ? 0.16 : 0.1),
           borderRadius: BorderRadius.circular(5),
         ),
         child: Text(
@@ -448,7 +453,7 @@ class TransactionItemTile extends StatelessWidget {
       badge = Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
+          color: color.withValues(alpha: context.isDark ? 0.16 : 0.1),
           borderRadius: BorderRadius.circular(5),
         ),
         child: Text(
@@ -464,15 +469,15 @@ class TransactionItemTile extends StatelessWidget {
       badge = Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
         decoration: BoxDecoration(
-          color: AppColors.surfaceVariant,
+          color: context.surfaceVariant,
           borderRadius: BorderRadius.circular(5),
         ),
         child: Text(
           transaction.isDebt ? 'Utang' : 'Piutang',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+            color: context.textSecondary,
           ),
         ),
       );
@@ -492,10 +497,10 @@ class TransactionItemTile extends StatelessWidget {
     final textWidget = dateTimeText.isNotEmpty
         ? Text(
             dateTimeText,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,
-              color: AppColors.textMuted,
+              color: context.textMuted,
             ),
           )
         : null;
@@ -599,25 +604,25 @@ class TransactionItemTile extends StatelessWidget {
                 constraints.maxWidth < (isCompact ? 220 : 250) ||
                 MediaQuery.textScalerOf(context).scale(14) > 22;
             final children = <Widget>[
-              // Category Icon with soft background & delicate border
+              // Category Icon with clean modern borderless squircle tint
               Container(
-                width: isCompact ? 38 : 44,
-                height: isCompact ? 38 : 44,
+                width: isCompact ? 40 : 44,
+                height: isCompact ? 40 : 44,
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(isCompact ? 10 : 12),
-                  border: Border.all(
-                    color: color.withValues(alpha: 0.20),
-                    width: 1,
+                  color: color.withValues(
+                    alpha: context.isDark ? 0.20 : 0.10,
                   ),
+                  borderRadius: BorderRadius.circular(isCompact ? 13 : 14),
                 ),
                 child: Icon(
                   iconData,
-                  color: color,
-                  size: isCompact ? 19 : 22,
+                  color: context.isDark
+                      ? Color.lerp(color, Colors.white, 0.22)
+                      : color,
+                  size: isCompact ? 19 : 21,
                 ),
               ),
-              SizedBox(width: isCompact ? 10 : 12),
+              SizedBox(width: isCompact ? 12 : 13),
 
               // Title & Subtitle (Expanded to take full space)
               Expanded(
@@ -633,10 +638,10 @@ class TransactionItemTile extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: isCompact ? 13.5 : 14,
+                              fontSize: isCompact ? 13.5 : 14.5,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                              letterSpacing: -0.1,
+                              color: context.textPrimary,
+                              letterSpacing: -0.15,
                             ),
                           ),
                         ),
@@ -664,9 +669,9 @@ class TransactionItemTile extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: isCompact ? 11 : 11.5,
+                                  fontSize: isCompact ? 11.5 : 12,
                                   fontWeight: FontWeight.w500,
-                                  color: AppColors.textMuted,
+                                  color: context.textMuted,
                                 ),
                               ),
                             ),
@@ -678,18 +683,18 @@ class TransactionItemTile extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 6,
-                                vertical: 1,
+                                vertical: 1.5,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.surfaceVariant,
-                                borderRadius: BorderRadius.circular(4),
+                                color: context.brandSoftBg,
+                                borderRadius: BorderRadius.circular(5),
                               ),
                               child: Text(
                                 transaction.createdByName.split(' ').first,
-                                style: const TextStyle(
-                                  fontSize: 9,
+                                style: TextStyle(
+                                  fontSize: 9.5,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.accentDark,
+                                  color: context.brandSoftFg,
                                 ),
                               ),
                             ),
@@ -719,13 +724,17 @@ class TransactionItemTile extends StatelessWidget {
                     textAlign: TextAlign.end,
                     style: AppTextStyles.money(
                       fontSize: isCompact ? 13.5 : 14.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.2,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.25,
                       color: transaction.type == TransactionType.income
-                          ? AppColors.income
+                          ? (context.isDark
+                                ? const Color(0xFF34D399)
+                                : AppColors.income)
                           : (transaction.type == TransactionType.expense
-                                ? AppColors.expense
-                                : AppColors.textPrimary),
+                                ? (context.isDark
+                                      ? const Color(0xFFFCA5A5)
+                                      : AppColors.expense)
+                                : context.textPrimary),
                     ),
                   ),
                   SizedBox(height: isCompact ? 2 : 3),

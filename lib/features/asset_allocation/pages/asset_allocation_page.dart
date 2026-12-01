@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../data/asset_allocation_repository.dart';
@@ -84,23 +85,35 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
   Color _classColor(String? assetClass) {
     switch (assetClass) {
       case 'CASH':
-        return AppColors.primary;
+        return context.brandColor;
       case 'RECEIVABLE':
-        return const Color(0xFF0891B2);
+        return context.isDark
+            ? const Color(0xFF22D3EE)
+            : const Color(0xFF0891B2);
       case 'STOCK':
-        return const Color(0xFF2563EB);
+        return context.isDark
+            ? const Color(0xFF60A5FA)
+            : const Color(0xFF2563EB);
       case 'MUTUAL_FUND':
-        return const Color(0xFF7C3AED);
+        return context.investColor;
       case 'CRYPTO':
-        return const Color(0xFFEA580C);
+        return context.isDark
+            ? const Color(0xFFFB923C)
+            : const Color(0xFFEA580C);
       case 'BOND':
-        return const Color(0xFF0D9488);
+        return context.isDark
+            ? const Color(0xFF2DD4BF)
+            : const Color(0xFF0D9488);
       case 'GOLD':
-        return const Color(0xFFD97706);
+        return context.isDark
+            ? const Color(0xFFFBBF24)
+            : const Color(0xFFD97706);
       case 'OTHER':
-        return const Color(0xFF64748B);
+        return context.isDark
+            ? const Color(0xFF94A3B8)
+            : const Color(0xFF64748B);
       default:
-        return AppColors.textMuted;
+        return context.textMuted;
     }
   }
 
@@ -117,7 +130,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
         backgroundColor: Colors.transparent,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, update) => Material(
-            color: Colors.white,
+            color: ctx.surface,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             clipBehavior: Clip.antiAlias,
             child: SafeArea(
@@ -136,7 +149,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                         width: 36,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.grey.shade300,
+                          color: ctx.borderColor,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -145,13 +158,13 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                       padding: const EdgeInsets.fromLTRB(20, 4, 12, 12),
                       child: Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'Target alokasi pribadi',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 18,
-                                color: AppColors.textPrimary,
+                                color: ctx.textPrimary,
                               ),
                             ),
                           ),
@@ -200,11 +213,11 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                                     .toString()
                                     .padLeft(2, '0');
                                 final tone = exact
-                                    ? AppColors.income
+                                    ? ctx.incomeColor
                                     : (hasInvalid ||
                                           totalBp > BigInt.from(10000))
-                                    ? AppColors.expense
-                                    : AppColors.warning;
+                                    ? ctx.expenseColor
+                                    : ctx.warningColor;
                                 return Container(
                                   width: double.infinity,
                                   padding: const EdgeInsets.symmetric(
@@ -213,7 +226,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                                   ),
                                   margin: const EdgeInsets.only(bottom: 14),
                                   decoration: BoxDecoration(
-                                    color: tone.withValues(alpha: 0.1),
+                                    color: tone.withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
                                       color: tone.withValues(alpha: 0.28),
@@ -263,26 +276,26 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                                   ),
                                   decoration: InputDecoration(
                                     labelText: '${allocationLabels[kind]} (%)',
-                                    labelStyle: const TextStyle(
-                                      color: AppColors.textSecondary,
+                                    labelStyle: TextStyle(
+                                      color: ctx.textSecondary,
                                       fontSize: 13,
                                     ),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                        color: AppColors.border,
+                                      borderSide: BorderSide(
+                                        color: ctx.borderColor,
                                       ),
                                     ),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                        color: AppColors.border,
+                                      borderSide: BorderSide(
+                                        color: ctx.borderColor,
                                       ),
                                     ),
                                     focusedBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                        color: AppColors.primary,
+                                      borderSide: BorderSide(
+                                        color: ctx.brandColor,
                                         width: 1.5,
                                       ),
                                     ),
@@ -335,9 +348,9 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                                   update(() => error = active.error);
                                 }
                               },
-                              child: const Text(
+                              child: Text(
                                 'Hapus target',
-                                style: TextStyle(color: AppColors.expense),
+                                style: TextStyle(color: ctx.expenseColor),
                               ),
                             ),
                           ],
@@ -345,7 +358,8 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                           Expanded(
                             child: FilledButton(
                               style: FilledButton.styleFrom(
-                                backgroundColor: AppColors.primary,
+                                backgroundColor: ctx.brandColor,
+                                foregroundColor: ctx.onBrand,
                                 padding: const EdgeInsets.symmetric(vertical: 14),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -418,7 +432,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => Material(
-          color: Colors.white,
+          color: ctx.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           clipBehavior: Clip.antiAlias,
           child: SafeArea(
@@ -437,7 +451,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
+                        color: ctx.borderColor,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -446,7 +460,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                     padding: const EdgeInsets.fromLTRB(20, 4, 12, 8),
                     child: Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -455,15 +469,15 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 18,
-                                  color: AppColors.textPrimary,
+                                  color: ctx.textPrimary,
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(
                                 'Pilih kelas aset untuk setiap akun Anda.',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.textSecondary,
+                                  color: ctx.textSecondary,
                                 ),
                               ),
                             ],
@@ -479,14 +493,14 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                   ),
                   Flexible(
                     child: eligibleAccounts.isEmpty
-                        ? const Padding(
-                            padding: EdgeInsets.all(24),
+                        ? Padding(
+                            padding: const EdgeInsets.all(24),
                             child: Text(
                               'Belum ada akun pribadi aktif yang masuk total alokasi aset.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: AppColors.textSecondary,
+                                color: ctx.textSecondary,
                               ),
                             ),
                           )
@@ -502,11 +516,11 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                               return Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: AppColors.surfaceVariant.withValues(
+                                  color: ctx.surfaceVariant.withValues(
                                     alpha: 0.45,
                                   ),
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: AppColors.border),
+                                  border: Border.all(color: ctx.borderColor),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -516,10 +530,10 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                                         Expanded(
                                           child: Text(
                                             state.accountDisplayName(acc),
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 13.5,
                                               fontWeight: FontWeight.w700,
-                                              color: AppColors.textPrimary,
+                                              color: ctx.textPrimary,
                                             ),
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -531,10 +545,10 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                                               : CurrencyFormatter.formatRupiah(
                                                   acc.balance,
                                                 ),
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
-                                            color: AppColors.textSecondary,
+                                            color: ctx.textSecondary,
                                           ),
                                         ),
                                       ],
@@ -546,23 +560,24 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                                       ),
                                       initialValue: currentVal,
                                       isDense: true,
+                                      dropdownColor: ctx.surface,
                                       decoration: InputDecoration(
                                         filled: true,
-                                        fillColor: Colors.white,
+                                        fillColor: ctx.surface,
                                         border: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(
                                             10,
                                           ),
-                                          borderSide: const BorderSide(
-                                            color: AppColors.border,
+                                          borderSide: BorderSide(
+                                            color: ctx.borderColor,
                                           ),
                                         ),
                                         enabledBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(
                                             10,
                                           ),
-                                          borderSide: const BorderSide(
-                                            color: AppColors.border,
+                                          borderSide: BorderSide(
+                                            color: ctx.borderColor,
                                           ),
                                         ),
                                         contentPadding:
@@ -586,9 +601,10 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                                                 Text(
                                                   allocationLabels[kind] ??
                                                       kind,
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontSize: 13,
                                                     fontWeight: FontWeight.w600,
+                                                    color: ctx.textPrimary,
                                                   ),
                                                 ),
                                               ],
@@ -634,7 +650,8 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                         Expanded(
                           child: FilledButton(
                             style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.primary,
+                              backgroundColor: ctx.brandColor,
+                              foregroundColor: ctx.onBrand,
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -706,7 +723,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
   Widget bar(String? percent, bool hidden, [Color? color]) {
     if (hidden || percent == null) return const SizedBox.shrink();
     final weight = allocationMinor(percent).toInt();
-    final activeColor = color ?? AppColors.primary;
+    final activeColor = color ?? context.brandColor;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: ClipRRect(
@@ -721,7 +738,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
             if (weight < 10000)
               Expanded(
                 flex: 10000 - weight,
-                child: Container(height: 8, color: AppColors.surfaceVariant),
+                child: Container(height: 8, color: context.surfaceVariant),
               ),
           ],
         ),
@@ -734,27 +751,29 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
       margin: const EdgeInsets.fromLTRB(16, 6, 16, 10),
       height: 44,
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant.withValues(alpha: 0.6),
+        color: context.surfaceVariant.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(12),
       ),
       child: TabBar(
         controller: _tabController,
         indicator: BoxDecoration(
-          color: AppColors.primary,
+          color: context.brandColor,
           borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.2),
-              blurRadius: 4,
-              offset: const Offset(0, 1),
-            ),
-          ],
+          boxShadow: context.isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.2),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
         ),
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
-        labelColor: Colors.white,
+        labelColor: context.onBrand,
         labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-        unselectedLabelColor: AppColors.textSecondary,
+        unselectedLabelColor: context.textSecondary,
         unselectedLabelStyle: const TextStyle(
           fontWeight: FontWeight.w500,
           fontSize: 13,
@@ -780,7 +799,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
       decoration: BoxDecoration(
         color: onHero
             ? Colors.white.withValues(alpha: 0.14)
-            : AppColors.surfaceVariant.withValues(alpha: 0.5),
+            : context.surfaceVariant.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -798,7 +817,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w500,
-                    color: onHero ? Colors.white70 : AppColors.textSecondary,
+                    color: onHero ? Colors.white70 : context.textSecondary,
                   ),
                 ),
               ),
@@ -812,7 +831,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: onHero ? Colors.white : AppColors.textPrimary,
+              color: onHero ? Colors.white : context.textPrimary,
             ),
           ),
         ],
@@ -982,7 +1001,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
       return Container(
         height: 12,
         decoration: BoxDecoration(
-          color: AppColors.surfaceVariant,
+          color: context.surfaceVariant,
           borderRadius: BorderRadius.circular(6),
         ),
       );
@@ -1014,7 +1033,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
       segments.add(
         Expanded(
           flex: 10000 - totalFlex,
-          child: Container(height: 12, color: AppColors.surfaceVariant),
+          child: Container(height: 12, color: context.surfaceVariant),
         ),
       );
     }
@@ -1052,12 +1071,12 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
             spacing: 16,
             runSpacing: 4,
             children: [
-              const Text(
+              Text(
                 'Distribusi Kelas Aset',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                   letterSpacing: -0.2,
                 ),
               ),
@@ -1066,14 +1085,17 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                   _tabController.animateTo(1);
                 },
                 borderRadius: BorderRadius.circular(8),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 2,
+                  ),
                   child: Text(
                     'Lihat Semua',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.accentDark,
+                      color: context.brandSoftFg,
                     ),
                   ),
                 ),
@@ -1085,16 +1107,10 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            border: Border.all(color: context.borderColor),
+            boxShadow: context.softCardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1133,15 +1149,15 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                               style: AppTextStyles.money(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
+                                color: context.textPrimary,
                               ),
                             ),
-                            const Text(
+                            Text(
                               'kelas aset',
                               style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textMuted,
+                                color: context.textMuted,
                               ),
                             ),
                           ],
@@ -1156,11 +1172,11 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                 const SizedBox(height: 14),
               ],
               if (activeClasses.isEmpty)
-                const Text(
+                Text(
                   'Belum ada alokasi aset yang terdeteksi.',
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                   ),
                 )
               else
@@ -1189,19 +1205,19 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                                   child: Text(
                                     allocationLabels[c['asset_class']] ??
                                         (c['asset_class'] as String),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w600,
-                                      color: AppColors.textPrimary,
+                                      color: context.textPrimary,
                                     ),
                                   ),
                                 ),
                                 Text(
                                   percent(c['weight_percent']),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.textPrimary,
+                                    color: context.textPrimary,
                                   ),
                                 ),
                               ],
@@ -1214,9 +1230,9 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                                 ),
                                 child: Text(
                                   'deviasi: ${percent(repo.deviation(data, c['asset_class'] as String), ' poin persentase')}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    color: AppColors.textSecondary,
+                                    color: context.textSecondary,
                                   ),
                                 ),
                               ),
@@ -1241,12 +1257,12 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Konsentrasi instrumen',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
             letterSpacing: -0.2,
           ),
         ),
@@ -1254,16 +1270,10 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            border: Border.all(color: context.borderColor),
+            boxShadow: context.softCardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1272,40 +1282,40 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceVariant.withValues(alpha: 0.6),
+                    color: context.surfaceVariant.withValues(alpha: 0.6),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.borderSubtle),
+                    border: Border.all(color: context.borderSubtleColor),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Instrumen terbesar: ${positiveInstruments.first['code'] ?? positiveInstruments.first['instrument_id']} • ${percent(positiveInstruments.first['weight_percent'])} dari aset positif.',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Gabungan hingga 3 instrumen terbesar: ${percent(data.topThreeWeight)}.',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                       ),
                     ],
                   ),
                 ),
               ] else
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Text(
                     'Peringkat konsentrasi belum tersedia atau belum ada instrumen bernilai positif.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                   ),
                 ),
@@ -1323,8 +1333,8 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
       children: [
         FilledButton.icon(
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+            backgroundColor: context.brandColor,
+            foregroundColor: context.onBrand,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -1336,8 +1346,8 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
         ),
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.textPrimary,
-            side: const BorderSide(color: AppColors.border),
+            foregroundColor: context.textPrimary,
+            side: BorderSide(color: context.borderColor),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -1349,8 +1359,8 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
         ),
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.textPrimary,
-            side: const BorderSide(color: AppColors.border),
+            foregroundColor: context.textPrimary,
+            side: BorderSide(color: context.borderColor),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -1376,26 +1386,26 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: AppColors.warningLight,
+              color: context.warningBg,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: AppColors.warning.withValues(alpha: 0.25),
+                color: context.warningColor.withValues(alpha: 0.25),
               ),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 Icon(
                   Icons.schedule_rounded,
                   size: 16,
-                  color: AppColors.warning,
+                  color: context.warningColor,
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Ada harga sebelum hari penilaian (USANG); nilai bersifat sementara.',
                     style: TextStyle(
                       fontSize: 11.5,
-                      color: AppColors.warning,
+                      color: context.warningColor,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1404,10 +1414,10 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
             ),
           ),
         Material(
-          color: Colors.white,
+          color: context.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.border),
+            side: BorderSide(color: context.borderColor),
           ),
           clipBehavior: Clip.antiAlias,
           child: ExpansionTile(
@@ -1415,37 +1425,37 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
             shape: const Border(),
             collapsedShape: const Border(),
-            leading: const Icon(
+            leading: Icon(
               Icons.info_outline_rounded,
               size: 18,
-              color: AppColors.textSecondary,
+              color: context.textSecondary,
             ),
-            title: const Text(
+            title: Text(
               'Cara perhitungan alokasi aset',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                color: context.textPrimary,
               ),
             ),
             children: [
-              const Text(
+              Text(
                 '• Menghitung aset positif IDR dari akun aktif milik sendiri yang masuk total (termasuk kas investasi).\n'
                 '• Utang/liabilitas ditampilkan terpisah dan tidak mengurangi pembagi bobot.\n'
                 '• Deviasi = bobot aktual − target pribadi (dalam poin persentase).',
                 style: TextStyle(
                   fontSize: 12,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                   height: 1.5,
                 ),
               ),
               if (!data.complete) ...[
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   '• Sebagian aset belum memiliki valuasi lengkap sehingga bobot & deviasi ditahan.',
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.warning,
+                    color: context.warningColor,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -1502,10 +1512,10 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
 
     // Semantic colors: On target = green, Overweight = info/blue (not profit!), Underweight = amber
     final badgeColor = isOver
-        ? AppColors.info
+        ? context.infoColor
         : isUnder
-        ? AppColors.warning
-        : AppColors.income;
+        ? context.warningColor
+        : context.incomeColor;
     final label = isOver
         ? 'Di atas target'
         : isUnder
@@ -1515,7 +1525,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
       decoration: BoxDecoration(
-        color: badgeColor.withValues(alpha: 0.12),
+        color: badgeColor.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -1548,16 +1558,10 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.015),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
+        boxShadow: context.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1567,7 +1571,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
+                  color: color.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(icon, size: 18, color: color),
@@ -1576,17 +1580,17 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
               Expanded(
                 child: Text(
                   '${allocationLabels[assetClass]}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14.5,
-                    color: AppColors.textPrimary,
+                    color: context.textPrimary,
                   ),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
+                  color: color.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -1603,10 +1607,10 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
           const SizedBox(height: 8),
           Text(
             '${money(row['market_value'])} • ${percent(row['weight_percent'])}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
           ),
           if (row['market_value'] == null)
@@ -1614,9 +1618,9 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 'Subtotal diketahui: ${money(row['known_amount'])}; ${row['unavailable_count']} komponen belum dinilai.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
-                  color: AppColors.textMuted,
+                  color: context.textMuted,
                 ),
               ),
             ),
@@ -1626,7 +1630,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                color: context.surfaceVariant.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -1634,10 +1638,10 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                   Expanded(
                     child: Text(
                       'Target: ${percent(targets![assetClass])}; deviasi: ${percent(deviation, ' poin persentase')}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                   ),
@@ -1667,7 +1671,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
       children: [
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1676,15 +1680,15 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
                     'Bandingkan realisasi aset dengan target pribadi',
                     style: TextStyle(
                       fontSize: 11.5,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                   ),
                 ],
@@ -1692,8 +1696,8 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
             ),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.textPrimary,
-                side: const BorderSide(color: AppColors.border),
+                foregroundColor: context.textPrimary,
+                side: BorderSide(color: context.borderColor),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -1716,13 +1720,13 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+              color: context.surfaceVariant.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.borderSubtle),
+              border: Border.all(color: context.borderSubtleColor),
             ),
-            child: const Text(
+            child: Text(
               'Belum ada target alokasi. Ketuk "Atur target alokasi" untuk menambahkan.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12, color: context.textSecondary),
             ),
           ),
           const SizedBox(height: 12),
@@ -1747,16 +1751,10 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.015),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
+        boxShadow: context.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1766,10 +1764,10 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
               Expanded(
                 child: Text(
                   '${row['code'] ?? row['instrument_id']} • ${row['name'] ?? 'Nama belum tersedia'}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
-                    color: AppColors.textPrimary,
+                    color: context.textPrimary,
                   ),
                 ),
               ),
@@ -1781,18 +1779,18 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.warningLight,
+                    color: context.warningBg,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: AppColors.warning.withValues(alpha: 0.3),
+                      color: context.warningColor.withValues(alpha: 0.3),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'USANG',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.warning,
+                      color: context.warningColor,
                     ),
                   ),
                 ),
@@ -1805,7 +1803,7 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
+                  color: color.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -1822,9 +1820,9 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
               const SizedBox(width: 6),
               Text(
                 '${row['account_count']} akun',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                 ),
               ),
             ],
@@ -1832,10 +1830,10 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
           const SizedBox(height: 8),
           Text(
             '${money(row['market_value'])} • ${percent(row['weight_percent'])}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.bold,
-              color: AppColors.primary,
+              color: context.brandColor,
             ),
           ),
           if (row['market_value'] == null)
@@ -1843,24 +1841,24 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 'Subtotal diketahui: ${money(row['known_amount'])}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
-                  color: AppColors.textMuted,
+                  color: context.textMuted,
                 ),
               ),
             ),
           const SizedBox(height: 6),
           Text(
             'Jumlah unit: ${hidden ? '••••••' : row['quantity']}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11.5,
-              color: AppColors.textSecondary,
+              color: context.textSecondary,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             'Harga per ${row['price_date'] ?? 'belum tersedia'} • sumber ${row['price_source'] ?? 'belum tersedia'}${isStale ? ' • USANG' : ''}',
-            style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+            style: TextStyle(fontSize: 11, color: context.textMuted),
           ),
           if (row['unavailable_reasons'] != null)
             for (final reason in row['unavailable_reasons'] as List)
@@ -1872,14 +1870,14 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.warningLight,
+                    color: context.warningBg,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     'Belum dapat dinilai: ${reason.toString().replaceAll('_', ' ')}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10.5,
-                      color: AppColors.warning,
+                      color: context.warningColor,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -1904,27 +1902,27 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
         const SizedBox(height: 14),
         Row(
           children: [
-            const Text(
+            Text(
               'Daftar instrumen',
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: context.textPrimary,
               ),
             ),
             const Spacer(),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: AppColors.surfaceVariant,
+                color: context.surfaceVariant,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 '${data.instruments.length} Instrumen',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                 ),
               ),
             ),
@@ -1950,47 +1948,41 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            border: Border.all(color: context.borderColor),
+            boxShadow: context.softCardShadow,
           ),
           child: Column(
             children: [
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
+                  color: context.brandSoftBg,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.pie_chart_outline_rounded,
-                  color: AppColors.primary,
+                  color: context.brandColor,
                   size: 36,
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Belum Ada Penilaian Tersimpan',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Belum ada penilaian tersimpan. Perbarui saat online untuk melihat alokasi; target tetap dapat diatur offline.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                   height: 1.4,
                 ),
               ),
@@ -2002,7 +1994,8 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                 children: [
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: context.brandColor,
+                      foregroundColor: context.onBrand,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -2019,8 +2012,8 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                   ),
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.textPrimary,
-                      side: const BorderSide(color: AppColors.border),
+                      foregroundColor: context.textPrimary,
+                      side: BorderSide(color: context.borderColor),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -2043,17 +2036,17 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: context.borderColor),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
                 'Belum ada target. Masukkan persentase pilihan sendiri untuk membandingkan deviasi.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12.5,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                 ),
               ),
             ),
@@ -2062,19 +2055,19 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: context.borderColor),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Target tersimpan; deviasi menunggu penilaian lengkap.',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
-                    color: AppColors.textPrimary,
+                    color: context.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -2086,17 +2079,17 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                       children: [
                         Text(
                           allocationLabels[e.key] ?? e.key,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondary,
                           ),
                         ),
                         Text(
                           percent(e.value),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: context.textPrimary,
                           ),
                         ),
                       ],
@@ -2115,24 +2108,24 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
     final state = AppStateScope.of(context), active = controller;
     if (active == null) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         appBar: AppBar(
-          backgroundColor: AppColors.background,
+          backgroundColor: context.bg,
           elevation: 0,
           scrolledUnderElevation: 0,
-          title: const Text(
+          title: Text(
             'Alokasi Aset',
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 18,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
           ),
         ),
-        body: const Center(
+        body: Center(
           child: Text(
             'Masuk untuk membuka alokasi aset.',
-            style: TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.textSecondary),
           ),
         ),
       );
@@ -2156,17 +2149,17 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
     final positiveInstruments = data?.rankedInstruments ?? [];
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: const Text(
+        title: Text(
           'Alokasi Aset',
           style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 18,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
           ),
         ),
         actions: [
@@ -2176,20 +2169,20 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
               hidden
                   ? Icons.visibility_off_rounded
                   : Icons.visibility_rounded,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
             onPressed: state.toggleHideBalance,
           ),
           IconButton(
             tooltip: 'Atur target alokasi',
-            icon: const Icon(Icons.tune_rounded, color: AppColors.textPrimary),
+            icon: Icon(Icons.tune_rounded, color: context.textPrimary),
             onPressed: configure,
           ),
           IconButton(
             tooltip: 'Perbarui dari server',
-            icon: const Icon(
+            icon: Icon(
               Icons.refresh_rounded,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
             onPressed: active.loading ? null : active.refresh,
           ),
@@ -2205,16 +2198,16 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.expenseLight,
+                  color: context.expenseBg,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.expense.withValues(alpha: 0.3),
+                    color: context.expenseColor.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Text(
                   active.error!,
-                  style: const TextStyle(
-                    color: AppColors.expense,
+                  style: TextStyle(
+                    color: context.expenseColor,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                   ),
@@ -2228,16 +2221,16 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.warningLight,
+                  color: context.warningBg,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.warning.withValues(alpha: 0.3),
+                    color: context.warningColor.withValues(alpha: 0.3),
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   'Ada perubahan lokal yang belum tersinkron; tampilan memakai data server/cache terakhir.',
                   style: TextStyle(
-                    color: AppColors.warning,
+                    color: context.warningColor,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -2245,14 +2238,14 @@ class _AssetAllocationPageState extends State<AssetAllocationPage>
               ),
             ),
           if (repo.source.isSyncing)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: SizedBox(
                 width: double.infinity,
                 child: Text(
                   'Sinkronisasi berjalan. Perbarui penilaian setelah selesai.',
                   style: TextStyle(
-                    color: AppColors.info,
+                    color: context.infoColor,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),

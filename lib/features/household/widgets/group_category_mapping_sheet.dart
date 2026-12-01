@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import 'group_list_status.dart';
 
 class GroupCategoryMappingSheet extends StatefulWidget {
@@ -84,7 +84,7 @@ class _GroupCategoryMappingSheetState extends State<GroupCategoryMappingSheet> {
         state.groupListFresh(widget.groupId, mappings: true) &&
         !state.groupListLoading(widget.groupId, mappings: true);
     return Material(
-      color: Colors.white,
+      color: context.surface,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -106,7 +106,7 @@ class _GroupCategoryMappingSheetState extends State<GroupCategoryMappingSheet> {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 14),
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: context.borderColor,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -116,24 +116,28 @@ class _GroupCategoryMappingSheetState extends State<GroupCategoryMappingSheet> {
                   Expanded(
                     child: Text(
                       'Pemetaan: ${widget.categoryName}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 20),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      size: 20,
+                      color: context.textMuted,
+                    ),
                     onPressed: () => Navigator.pop(context),
                     visualDensity: VisualDensity.compact,
                   ),
                 ],
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Membutuhkan koneksi. Hanya transaksi akun yang dibagikan yang masuk laporan grup.',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: context.textSecondary),
               ),
               const SizedBox(height: 10),
               GroupListStatus(
@@ -148,10 +152,10 @@ class _GroupCategoryMappingSheetState extends State<GroupCategoryMappingSheet> {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     'Dipetakan oleh Anda: ${categories.where((category) => category['id'] == row['user_category_id']).firstOrNull?['name'] ?? row['user_category_id']}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.income,
+                      color: context.incomeColor,
                     ),
                   ),
                 ),
@@ -159,11 +163,11 @@ class _GroupCategoryMappingSheetState extends State<GroupCategoryMappingSheet> {
                   !rows.any(
                     (row) => row['group_category_id'] == widget.categoryId,
                   ))
-                const Padding(
-                  padding: EdgeInsets.only(top: 6),
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     'Belum ada pemetaan Anda ke kategori grup ini.',
-                    style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                    style: TextStyle(fontSize: 12, color: context.textMuted),
                   ),
                 ),
               if (_selected != null)
@@ -173,24 +177,38 @@ class _GroupCategoryMappingSheetState extends State<GroupCategoryMappingSheet> {
                     mapped
                         ? 'Pasangan terpilih tercatat dipetakan oleh Anda.'
                         : 'Pasangan terpilih tidak tercatat pada daftar ini.',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                   ),
                 ),
               const SizedBox(height: 14),
               if (categories.isEmpty)
-                const Text(
+                Text(
                   'Tidak ada kategori pribadi dengan tipe yang sama.',
-                  style: TextStyle(fontSize: 12.5, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 12.5, color: context.textMuted),
                 )
               else
                 DropdownButtonFormField<String>(
+                  dropdownColor: context.surface,
+                  style: TextStyle(color: context.textPrimary, fontSize: 14),
                   decoration: InputDecoration(
                     labelText: 'Kategori pribadi',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: context.borderColor),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: context.borderColor),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: context.brandColor,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                   items: categories
@@ -198,7 +216,10 @@ class _GroupCategoryMappingSheetState extends State<GroupCategoryMappingSheet> {
                       .map(
                         (row) => DropdownMenuItem<String>(
                           value: row['id'].toString(),
-                          child: Text(row['name'].toString()),
+                          child: Text(
+                            row['name'].toString(),
+                            style: TextStyle(color: context.textPrimary),
+                          ),
                         ),
                       )
                       .toList(),
@@ -210,16 +231,17 @@ class _GroupCategoryMappingSheetState extends State<GroupCategoryMappingSheet> {
                 const SizedBox(height: 10),
                 Text(
                   _error!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
-                    color: AppColors.expense,
+                    color: context.expenseColor,
                   ),
                 ),
               ],
               const SizedBox(height: 16),
               FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: context.brandColor,
+                  foregroundColor: context.onBrand,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -232,7 +254,9 @@ class _GroupCategoryMappingSheetState extends State<GroupCategoryMappingSheet> {
               ),
               const SizedBox(height: 6),
               TextButton(
-                style: TextButton.styleFrom(foregroundColor: AppColors.expense),
+                style: TextButton.styleFrom(
+                  foregroundColor: context.expenseColor,
+                ),
                 onPressed: available && valid && mapped
                     ? () => _submit(true)
                     : null,

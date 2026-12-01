@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/string_formatter.dart';
 
 class CreateGroupCategorySheet extends StatefulWidget {
@@ -72,7 +72,8 @@ class _CreateGroupCategorySheetState extends State<CreateGroupCategorySheet> {
     if (_saving) return;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: dialogCtx.surface,
         title: const Text('Hapus kategori grup?'),
         content: Text(
           'Kategori "${widget.initialName}" dan seluruh pemetaannya dalam grup akan dihapus. '
@@ -81,11 +82,14 @@ class _CreateGroupCategorySheetState extends State<CreateGroupCategorySheet> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogCtx, false),
             child: const Text('Batal'),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(
+              foregroundColor: dialogCtx.expenseColor,
+            ),
+            onPressed: () => Navigator.pop(dialogCtx, true),
             child: const Text('Ya, hapus kategori grup'),
           ),
         ],
@@ -112,7 +116,7 @@ class _CreateGroupCategorySheetState extends State<CreateGroupCategorySheet> {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: context.surface,
     borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
     clipBehavior: Clip.antiAlias,
     child: SafeArea(
@@ -134,7 +138,7 @@ class _CreateGroupCategorySheetState extends State<CreateGroupCategorySheet> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 14),
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: context.borderColor,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -146,30 +150,34 @@ class _CreateGroupCategorySheetState extends State<CreateGroupCategorySheet> {
                     widget.categoryId == null
                         ? 'Tambah Kategori Grup'
                         : 'Edit Kategori Grup',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 20),
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 20,
+                    color: context.textMuted,
+                  ),
                   onPressed: () => Navigator.pop(context),
                   visualDensity: VisualDensity.compact,
                 ),
               ],
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Membutuhkan koneksi. Tidak mengubah kategori atau transaksi pribadi.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12, color: context.textSecondary),
             ),
             if (widget.categoryId != null) ...[
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Tipe tidak dapat diubah jika kategori sudah dipetakan.',
-                style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
+                style: TextStyle(fontSize: 11.5, color: context.textMuted),
               ),
             ],
             const SizedBox(height: 16),
@@ -179,25 +187,64 @@ class _CreateGroupCategorySheetState extends State<CreateGroupCategorySheet> {
               maxLength: 120,
               textCapitalization: TextCapitalization.words,
               inputFormatters: const [CapitalizeWordsInputFormatter()],
+              style: TextStyle(color: context.textPrimary),
               decoration: InputDecoration(
                 labelText: 'Nama kategori grup',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: context.borderColor),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: context.borderColor),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: context.brandColor,
+                    width: 1.5,
+                  ),
                 ),
               ),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _type,
+              dropdownColor: context.surface,
+              style: TextStyle(color: context.textPrimary, fontSize: 14),
               decoration: InputDecoration(
                 labelText: 'Tipe kategori',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: context.borderColor),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: context.borderColor),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: context.brandColor,
+                    width: 1.5,
+                  ),
                 ),
               ),
-              items: const [
-                DropdownMenuItem(value: 'EXPENSE', child: Text('Pengeluaran')),
-                DropdownMenuItem(value: 'INCOME', child: Text('Pemasukan')),
+              items: [
+                DropdownMenuItem(
+                  value: 'EXPENSE',
+                  child: Text(
+                    'Pengeluaran',
+                    style: TextStyle(color: context.textPrimary),
+                  ),
+                ),
+                DropdownMenuItem(
+                  value: 'INCOME',
+                  child: Text(
+                    'Pemasukan',
+                    style: TextStyle(color: context.textPrimary),
+                  ),
+                ),
               ],
               onChanged: _saving
                   ? null
@@ -207,9 +254,9 @@ class _CreateGroupCategorySheetState extends State<CreateGroupCategorySheet> {
               const SizedBox(height: 10),
               Text(
                 _error!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
-                  color: AppColors.expense,
+                  color: context.expenseColor,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -217,7 +264,8 @@ class _CreateGroupCategorySheetState extends State<CreateGroupCategorySheet> {
             const SizedBox(height: 18),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: context.brandColor,
+                foregroundColor: context.onBrand,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -230,7 +278,9 @@ class _CreateGroupCategorySheetState extends State<CreateGroupCategorySheet> {
                 AppStateScope.of(context).canManageGroupCategories) ...[
               const SizedBox(height: 8),
               TextButton.icon(
-                style: TextButton.styleFrom(foregroundColor: AppColors.expense),
+                style: TextButton.styleFrom(
+                  foregroundColor: context.expenseColor,
+                ),
                 onPressed: _saving || AppStateScope.of(context).isOfflineMode
                     ? null
                     : _delete,

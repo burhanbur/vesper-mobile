@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../data/goals_repository.dart';
 
 /// A currency-independent summary of active and achieved goals.
@@ -47,13 +48,18 @@ class GoalsOverview extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.24),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: context.isDark
+            ? Border.all(color: Colors.white.withValues(alpha: 0.08))
+            : null,
+        boxShadow: context.isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.24),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,7 +69,7 @@ class GoalsOverview extends StatelessWidget {
               const Icon(
                 Icons.flag_rounded,
                 size: 14,
-                color: AppColors.accentLight,
+                color: AppColors.sageMuted,
               ),
               const SizedBox(width: 6),
               const Expanded(
@@ -247,8 +253,12 @@ class GoalsOverview extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onCreate,
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.primary,
+                backgroundColor: context.isDark
+                    ? const Color(0xFF34D399)
+                    : Colors.white,
+                foregroundColor: context.isDark
+                    ? AppColors.primaryDark
+                    : AppColors.primary,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 13,

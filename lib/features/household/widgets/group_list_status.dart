@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 
 /// Actor-only status, with explicit distinction between verified and cached data.
 class GroupListStatus extends StatelessWidget {
@@ -26,17 +26,17 @@ class GroupListStatus extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: state.isOfflineMode
-            ? AppColors.warningLight.withValues(alpha: 0.5)
+            ? context.warningBg
             : error != null
-            ? AppColors.expenseLight.withValues(alpha: 0.5)
-            : AppColors.surfaceVariant.withValues(alpha: 0.7),
+            ? context.expenseBg
+            : context.surfaceVariant.withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: state.isOfflineMode
-              ? AppColors.warning.withValues(alpha: 0.3)
+              ? context.warningColor.withValues(alpha: 0.3)
               : error != null
-              ? AppColors.expense.withValues(alpha: 0.3)
-              : AppColors.border.withValues(alpha: 0.6),
+              ? context.expenseColor.withValues(alpha: 0.3)
+              : context.borderColor.withValues(alpha: 0.6),
         ),
       ),
       child: Column(
@@ -53,19 +53,19 @@ class GroupListStatus extends StatelessWidget {
                     : Icons.shield_outlined,
                 size: 15,
                 color: state.isOfflineMode
-                    ? AppColors.warning
+                    ? context.warningColor
                     : error != null
-                    ? AppColors.expense
-                    : AppColors.primary,
+                    ? context.expenseColor
+                    : context.brandColor,
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Status hanya milik Anda, bukan seluruh anggota grup.',
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: context.textPrimary,
                   ),
                 ),
               ),
@@ -82,7 +82,7 @@ class GroupListStatus extends StatelessWidget {
                     horizontal: 6,
                     vertical: 2,
                   ),
-                  foregroundColor: AppColors.primary,
+                  foregroundColor: context.brandColor,
                 ),
                 child: const Text('Muat ulang status'),
               ),
@@ -101,21 +101,21 @@ class GroupListStatus extends StatelessWidget {
               cached
                   ? 'Menampilkan cache terakhir. Status mungkin berubah; bukan konfirmasi status terkini.'
                   : 'Status belum tersedia. Daftar kosong bukan bukti tidak ada pembagian atau pemetaan.',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: AppColors.textSecondary,
+                color: context.textSecondary,
                 height: 1.3,
               ),
             ),
           ],
           if (state.isOfflineMode) ...[
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Offline: perubahan membutuhkan koneksi.',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: AppColors.warning,
+                color: context.warningColor,
               ),
             ),
           ],
@@ -123,9 +123,9 @@ class GroupListStatus extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               error,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: AppColors.expense,
+                color: context.expenseColor,
                 fontWeight: FontWeight.w600,
               ),
             ),

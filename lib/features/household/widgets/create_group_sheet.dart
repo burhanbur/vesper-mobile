@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/string_formatter.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../models/household.dart';
@@ -138,9 +138,9 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
         top: 16,
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      decoration: BoxDecoration(
+        color: context.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -153,7 +153,7 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: context.borderColor,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -162,7 +162,7 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
             // Tab Selector: Buat Grup vs Gabung via Kode
             Container(
               decoration: BoxDecoration(
-                color: AppColors.surfaceVariant,
+                color: context.surfaceVariant,
                 borderRadius: BorderRadius.circular(16),
               ),
               padding: const EdgeInsets.all(4),
@@ -178,10 +178,13 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
                           color: _activeTab == 0
-                              ? Colors.white
+                              ? context.surface
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
-                          boxShadow: _activeTab == 0
+                          border: _activeTab == 0 && context.isDark
+                              ? Border.all(color: context.borderColor)
+                              : null,
+                          boxShadow: _activeTab == 0 && !context.isDark
                               ? [
                                   BoxShadow(
                                     color: Colors.black.withValues(alpha: 0.05),
@@ -200,8 +203,8 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
                                   ? FontWeight.w700
                                   : FontWeight.w500,
                               color: _activeTab == 0
-                                  ? AppColors.textPrimary
-                                  : AppColors.textMuted,
+                                  ? context.textPrimary
+                                  : context.textMuted,
                             ),
                           ),
                         ),
@@ -218,10 +221,13 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
                           color: _activeTab == 1
-                              ? Colors.white
+                              ? context.surface
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
-                          boxShadow: _activeTab == 1
+                          border: _activeTab == 1 && context.isDark
+                              ? Border.all(color: context.borderColor)
+                              : null,
+                          boxShadow: _activeTab == 1 && !context.isDark
                               ? [
                                   BoxShadow(
                                     color: Colors.black.withValues(alpha: 0.05),
@@ -240,8 +246,8 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
                                   ? FontWeight.w700
                                   : FontWeight.w500,
                               color: _activeTab == 1
-                                  ? AppColors.textPrimary
-                                  : AppColors.textMuted,
+                                  ? context.textPrimary
+                                  : context.textMuted,
                             ),
                           ),
                         ),
@@ -256,12 +262,12 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
 
             if (_activeTab == 0) ...[
               // FORM: BUAT GRUP
-              const Text(
+              Text(
                 'Nama Grup Finansial',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -269,27 +275,42 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
                 controller: _nameController,
                 textCapitalization: TextCapitalization.words,
                 inputFormatters: const [CapitalizeWordsInputFormatter()],
+                style: TextStyle(color: context.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Misal: Kosan Senopati, Trip Bali, Kas Usaha',
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.groups_rounded,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: context.borderColor),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: context.borderColor),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(
+                      color: context.brandColor,
+                      width: 1.5,
+                    ),
                   ),
                   filled: true,
-                  fillColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                  fillColor: context.surfaceVariant.withValues(
+                    alpha: context.isDark ? 0.8 : 0.5,
+                  ),
                 ),
               ),
 
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Tipe Grup',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -309,14 +330,16 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppColors.primaryLight.withValues(alpha: 0.15)
-                            : AppColors.surfaceVariant,
+                            ? context.brandSoftBg
+                            : context.surfaceVariant,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: isSelected
-                              ? AppColors.primary
+                              ? context.brandColor
+                              : context.isDark
+                              ? context.borderColor
                               : Colors.transparent,
-                          width: 1.5,
+                          width: isSelected ? 1.5 : 1,
                         ),
                       ),
                       child: Row(
@@ -335,8 +358,8 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
                                   ? FontWeight.w700
                                   : FontWeight.w500,
                               color: isSelected
-                                  ? AppColors.primary
-                                  : AppColors.textPrimary,
+                                  ? context.brandSoftFg
+                                  : context.textPrimary,
                             ),
                           ),
                         ],
@@ -347,26 +370,41 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
               ),
 
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Deskripsi / Catatan (Opsional)',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: _descController,
                 maxLines: 2,
+                style: TextStyle(color: context.textPrimary),
                 decoration: InputDecoration(
                   hintText:
                       'Misal: Patungan sewa, listrik, dan kas darurat bulanan',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: context.borderColor),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: context.borderColor),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(
+                      color: context.brandColor,
+                      width: 1.5,
+                    ),
                   ),
                   filled: true,
-                  fillColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                  fillColor: context.surfaceVariant.withValues(
+                    alpha: context.isDark ? 0.8 : 0.5,
+                  ),
                 ),
               ),
 
@@ -375,51 +413,67 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
               ElevatedButton(
                 onPressed: () => _handleCreate(state),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: context.brandColor,
+                  foregroundColor: context.onBrand,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   'Buat & Aktifkan Grup',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: context.onBrand,
                   ),
                 ),
               ),
             ] else ...[
-              const Text(
+              Text(
                 'Kode Undangan Grup',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: _codeController,
                 textCapitalization: TextCapitalization.characters,
+                style: TextStyle(color: context.textPrimary),
                 decoration: InputDecoration(
                   hintText: '12 karakter, contoh: ABCD1234EFGH',
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.vpn_key_rounded,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: context.borderColor),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: context.borderColor),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(
+                      color: context.brandColor,
+                      width: 1.5,
+                    ),
                   ),
                   filled: true,
-                  fillColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                  fillColor: context.surfaceVariant.withValues(
+                    alpha: context.isDark ? 0.8 : 0.5,
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 'Minta pengelola atau pembuat grup untuk membagikan kode undangan yang tertera di halaman detail grup.',
-                style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                style: TextStyle(fontSize: 12, color: context.textMuted),
               ),
 
               const SizedBox(height: 20),
@@ -427,27 +481,28 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
               ElevatedButton(
                 onPressed: _joining ? null : () => _handleJoin(state),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: context.brandColor,
+                  foregroundColor: context.onBrand,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
                 child: _joining
-                    ? const SizedBox(
+                    ? SizedBox(
                         height: 20,
                         width: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.2,
-                          color: Colors.white,
+                          color: context.onBrand,
                         ),
                       )
-                    : const Text(
+                    : Text(
                         'Gabung ke Grup Sekarang',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: context.onBrand,
                         ),
                       ),
               ),
@@ -464,25 +519,25 @@ class _CreateOrJoinGroupSheetState extends State<CreateOrJoinGroupSheet> {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.expense.withValues(alpha: 0.1),
+        color: context.expenseBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.expense.withValues(alpha: 0.3)),
+        border: Border.all(color: context.expenseColor.withValues(alpha: 0.35)),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
-            color: AppColors.expense,
+            color: context.expenseColor,
             size: 20,
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               _errorMessage!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
-                color: AppColors.expense,
+                color: context.expenseColor,
               ),
             ),
           ),

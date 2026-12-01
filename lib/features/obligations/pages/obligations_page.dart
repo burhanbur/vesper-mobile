@@ -6,6 +6,7 @@ import '../../../core/widgets/nominal_quick_keys.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../data/obligations_controller.dart';
 import '../data/obligations_repository.dart';
 import 'obligation_amount_input.dart';
@@ -89,12 +90,12 @@ class _ObligationsPageState extends State<ObligationsPage> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : Colors.white,
+          color: selected ? context.brandColor : context.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border,
+            color: selected ? context.brandColor : context.borderColor,
           ),
-          boxShadow: selected
+          boxShadow: selected && !context.isDark
               ? [
                   BoxShadow(
                     color: AppColors.primary.withValues(alpha: 0.2),
@@ -109,7 +110,7 @@ class _ObligationsPageState extends State<ObligationsPage> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? Colors.white : AppColors.textSecondary,
+            color: selected ? context.onBrand : context.textSecondary,
           ),
         ),
       ),
@@ -230,14 +231,24 @@ class _ObligationsPageState extends State<ObligationsPage> {
               key: ValueKey('$label:$value'),
               initialValue: value,
               isExpanded: true,
+              dropdownColor: ctx.surface,
               decoration: InputDecoration(
                 labelText: label,
+                labelStyle: TextStyle(color: ctx.textSecondary),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 10,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: ctx.borderColor),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: ctx.brandColor, width: 1.5),
                 ),
               ),
               items: [
@@ -275,14 +286,24 @@ class _ObligationsPageState extends State<ObligationsPage> {
               key: ValueKey('$label:$type:$value'),
               initialValue: value,
               isExpanded: true,
+              dropdownColor: ctx.surface,
               decoration: InputDecoration(
                 labelText: label,
+                labelStyle: TextStyle(color: ctx.textSecondary),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 10,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: ctx.borderColor),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: ctx.brandColor, width: 1.5),
                 ),
               ),
               items: [
@@ -318,6 +339,7 @@ class _ObligationsPageState extends State<ObligationsPage> {
                   ),
                   decoration: InputDecoration(
                     labelText: label,
+                    labelStyle: TextStyle(color: ctx.textSecondary),
                     helperText: label == 'Jumlah pembayaran'
                         ? 'Bagian pinjaman yang dikembalikan. Isi bunga dan biaya terpisah.'
                         : null,
@@ -329,6 +351,14 @@ class _ObligationsPageState extends State<ObligationsPage> {
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: ctx.borderColor),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: ctx.brandColor, width: 1.5),
+                    ),
                   ),
                 ),
                 NominalQuickKeys(
@@ -339,7 +369,7 @@ class _ObligationsPageState extends State<ObligationsPage> {
               ],
             );
             return Material(
-              color: Colors.white,
+              color: ctx.surface,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
               child: SafeArea(
                 top: false,
@@ -360,7 +390,7 @@ class _ObligationsPageState extends State<ObligationsPage> {
                             height: 4,
                             margin: const EdgeInsets.only(bottom: 12),
                             decoration: BoxDecoration(
-                              color: AppColors.border,
+                              color: ctx.borderColor,
                               borderRadius: BorderRadius.circular(2),
                             ),
                           ),
@@ -373,15 +403,18 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                 debt == null
                                     ? 'Catat utang / piutang'
                                     : 'Catat pembayaran',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
+                                  color: ctx.textPrimary,
                                 ),
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.close_rounded),
+                              icon: Icon(
+                                Icons.close_rounded,
+                                color: ctx.textSecondary,
+                              ),
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints(),
                               onPressed: () => Navigator.pop(ctx),
@@ -399,14 +432,14 @@ class _ObligationsPageState extends State<ObligationsPage> {
                       padding: const EdgeInsets.all(10),
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceVariant,
+                        color: ctx.surfaceVariant,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Text(
+                      child: Text(
                         'IDR • Form mendukung Rupiah bulat. Pokok tidak dihitung sebagai pemasukan/pengeluaran. Pecahan tidak dibulatkan.',
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textMuted,
+                          color: ctx.textMuted,
                           height: 1.3,
                         ),
                       ),
@@ -414,14 +447,27 @@ class _ObligationsPageState extends State<ObligationsPage> {
                     if (debt == null) ...[
                       DropdownButtonFormField<String>(
                         initialValue: kind,
+                        dropdownColor: ctx.surface,
                         decoration: InputDecoration(
                           labelText: 'Jenis',
+                          labelStyle: TextStyle(color: ctx.textSecondary),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 10,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: ctx.borderColor),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: ctx.brandColor,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                         items: const [
@@ -443,12 +489,24 @@ class _ObligationsPageState extends State<ObligationsPage> {
                           labelText: kind == 'PAYABLE'
                               ? 'Saya berutang kepada'
                               : 'Yang berutang ke saya',
+                          labelStyle: TextStyle(color: ctx.textSecondary),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 10,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: ctx.borderColor),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: ctx.brandColor,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),
@@ -481,28 +539,28 @@ class _ObligationsPageState extends State<ObligationsPage> {
                           helperText: due.text.isNotEmpty
                               ? DateFormatter.calendarDate(due.text)
                               : null,
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.event_rounded,
                             size: 18,
-                            color: AppColors.primary,
+                            color: ctx.brandColor,
                           ),
                           suffixIcon: due.text.isNotEmpty
                               ? IconButton(
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.clear_rounded,
                                     size: 18,
-                                    color: AppColors.textSecondary,
+                                    color: ctx.textSecondary,
                                   ),
                                   tooltip: 'Hapus tanggal jatuh tempo',
                                   onPressed: () => update(() => due.clear()),
                                 )
-                              : const Icon(
+                              : Icon(
                                   Icons.arrow_drop_down_rounded,
                                   size: 24,
-                                  color: AppColors.textSecondary,
+                                  color: ctx.textSecondary,
                                 ),
-                          labelStyle: const TextStyle(
-                            color: AppColors.textSecondary,
+                          labelStyle: TextStyle(
+                            color: ctx.textSecondary,
                             fontSize: 13,
                           ),
                           contentPadding: const EdgeInsets.symmetric(
@@ -512,14 +570,25 @@ class _ObligationsPageState extends State<ObligationsPage> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: ctx.borderColor),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: ctx.brandColor,
+                              width: 1.5,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 10),
                       Material(
-                        color: AppColors.background,
+                        color: ctx.bg,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(color: AppColors.border),
+                          side: BorderSide(color: ctx.borderColor),
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: Column(
@@ -535,19 +604,19 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.calendar_month_rounded,
                                       size: 18,
-                                      color: AppColors.primary,
+                                      color: ctx.brandColor,
                                     ),
                                     const SizedBox(width: 8),
-                                    const Expanded(
+                                    Expanded(
                                       child: Text(
                                         'Jadwal cicilan (opsional)',
                                         style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimary,
+                                          color: ctx.textPrimary,
                                         ),
                                       ),
                                     ),
@@ -559,17 +628,17 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                         ),
                                         margin: const EdgeInsets.only(right: 6),
                                         decoration: BoxDecoration(
-                                          color: AppColors.accentLight,
+                                          color: ctx.brandSoftBg,
                                           borderRadius: BorderRadius.circular(
                                             10,
                                           ),
                                         ),
                                         child: Text(
                                           '${installments.length}x',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w700,
-                                            color: AppColors.primary,
+                                            color: ctx.brandColor,
                                           ),
                                         ),
                                       ),
@@ -578,7 +647,7 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                           ? Icons.expand_less_rounded
                                           : Icons.expand_more_rounded,
                                       size: 20,
-                                      color: AppColors.textSecondary,
+                                      color: ctx.textSecondary,
                                     ),
                                   ],
                                 ),
@@ -596,7 +665,7 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    const Divider(height: 1),
+                                    Divider(height: 1, color: ctx.dividerColor),
                                     const SizedBox(height: 10),
                                     Row(
                                       children: [
@@ -622,6 +691,13 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                 borderRadius:
                                                     BorderRadius.circular(10),
                                               ),
+                                              enabledBorder: OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                borderSide: BorderSide(
+                                                  color: ctx.borderColor,
+                                                ),
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -634,8 +710,8 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                     horizontal: 10,
                                                     vertical: 10,
                                                   ),
-                                              side: const BorderSide(
-                                                color: AppColors.border,
+                                              side: BorderSide(
+                                                color: ctx.borderColor,
                                               ),
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
@@ -664,19 +740,19 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                 });
                                               }
                                             },
-                                            icon: const Icon(
+                                            icon: Icon(
                                               Icons.event_rounded,
                                               size: 15,
-                                              color: AppColors.primary,
+                                              color: ctx.brandColor,
                                             ),
                                             label: Text(
                                               DateFormatter.calendarDate(
                                                 _isoDate(firstInstallmentDate),
                                               ),
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 12,
-                                                color: AppColors.textPrimary,
+                                                color: ctx.textPrimary,
                                               ),
                                             ),
                                           ),
@@ -684,8 +760,8 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                         const SizedBox(width: 8),
                                         FilledButton(
                                           style: FilledButton.styleFrom(
-                                            backgroundColor: AppColors.primary,
-                                            foregroundColor: Colors.white,
+                                            backgroundColor: ctx.brandColor,
+                                            foregroundColor: ctx.onBrand,
                                             padding: const EdgeInsets.symmetric(
                                               horizontal: 12,
                                               vertical: 10,
@@ -792,10 +868,10 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                 width: 24,
                                                 child: Text(
                                                   '#${i + 1}',
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontSize: 11,
                                                     fontWeight: FontWeight.w700,
-                                                    color: AppColors.textMuted,
+                                                    color: ctx.textMuted,
                                                   ),
                                                 ),
                                               ),
@@ -842,25 +918,24 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                         vertical: 8,
                                                       ),
                                                   decoration: BoxDecoration(
-                                                    color: Colors.white,
+                                                    color: ctx.surface,
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                           8,
                                                         ),
                                                     border: Border.all(
-                                                      color: AppColors.border,
+                                                      color: ctx.borderColor,
                                                     ),
                                                   ),
                                                   child: Text(
                                                     DateFormatter.calendarDate(
                                                       installments[i].date,
                                                     ),
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       fontSize: 11.5,
                                                       fontWeight:
                                                           FontWeight.w600,
-                                                      color:
-                                                          AppColors.textPrimary,
+                                                      color: ctx.textPrimary,
                                                     ),
                                                   ),
                                                 ),
@@ -883,7 +958,7 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                     prefixText: 'Rp ',
                                                     isDense: true,
                                                     filled: true,
-                                                    fillColor: Colors.white,
+                                                    fillColor: ctx.surface,
                                                     contentPadding:
                                                         const EdgeInsets.symmetric(
                                                           horizontal: 10,
@@ -895,6 +970,18 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                             8,
                                                           ),
                                                     ),
+                                                    enabledBorder:
+                                                        OutlineInputBorder(
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                8,
+                                                              ),
+                                                          borderSide:
+                                                              BorderSide(
+                                                                color: ctx
+                                                                    .borderColor,
+                                                              ),
+                                                        ),
                                                   ),
                                                 ),
                                               ),
@@ -908,10 +995,10 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                       minWidth: 28,
                                                       minHeight: 28,
                                                     ),
-                                                icon: const Icon(
+                                                icon: Icon(
                                                   Icons.close_rounded,
                                                   size: 16,
-                                                  color: AppColors.textMuted,
+                                                  color: ctx.textMuted,
                                                 ),
                                                 onPressed: () => update(() {
                                                   final removed = installments
@@ -963,8 +1050,8 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                 fontSize: 11.5,
                                                 fontWeight: FontWeight.w700,
                                                 color: matched
-                                                    ? AppColors.income
-                                                    : AppColors.warning,
+                                                    ? ctx.incomeColor
+                                                    : ctx.warningColor,
                                               ),
                                             ),
                                           );
@@ -1023,15 +1110,19 @@ class _ObligationsPageState extends State<ObligationsPage> {
                       if (linkedAccount != null)
                         Text(
                           'Menghubungkan akun ${linkedAccount['name']}. Tidak membuat arus kas baru. Saldo positif adalah piutang; saldo negatif adalah utang. Isi nama orang yang terkait, bukan nama akun.',
-                          style: const TextStyle(fontSize: 12),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: ctx.textSecondary,
+                          ),
                         ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text(
+                        title: Text(
                           'Pinjaman lama (uang sudah berpindah sebelumnya)',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
+                            color: ctx.textPrimary,
                           ),
                         ),
                         value: existing,
@@ -1044,12 +1135,9 @@ class _ObligationsPageState extends State<ObligationsPage> {
                               }),
                       ),
                       if (existing) ...[
-                        const Text(
+                        Text(
                           'Hanya mencatat sisa pinjaman, saldo rekening tidak berubah. Jika pernah dibuat sebagai akun, pilih akun lama di bawah agar tidak dihitung dua kali.',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textMuted,
-                          ),
+                          style: TextStyle(fontSize: 11, color: ctx.textMuted),
                         ),
                         const SizedBox(height: 8),
                         if (linkedAccount == null)
@@ -1063,10 +1151,7 @@ class _ObligationsPageState extends State<ObligationsPage> {
                           kind == 'PAYABLE'
                               ? 'Uang pinjaman masuk ke rekening ini.'
                               : 'Uang yang dipinjamkan keluar dari rekening ini.',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textMuted,
-                          ),
+                          style: TextStyle(fontSize: 11, color: ctx.textMuted),
                         ),
                         const SizedBox(height: 8),
                         accounts(
@@ -1082,15 +1167,15 @@ class _ObligationsPageState extends State<ObligationsPage> {
                         padding: const EdgeInsets.all(10),
                         margin: const EdgeInsets.only(bottom: 10),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceVariant,
+                          color: ctx.surfaceVariant,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
                           'Pihak: ${debt['counterparty']}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: ctx.textPrimary,
                           ),
                         ),
                       ),
@@ -1106,7 +1191,10 @@ class _ObligationsPageState extends State<ObligationsPage> {
                       const SizedBox(height: 10),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Ada bunga atau biaya tambahan'),
+                        title: Text(
+                          'Ada bunga atau biaya tambahan',
+                          style: TextStyle(color: ctx.textPrimary),
+                        ),
                         value: showCosts,
                         onChanged: (value) => update(() {
                           showCosts = value;
@@ -1137,12 +1225,9 @@ class _ObligationsPageState extends State<ObligationsPage> {
                           (v) => feeCategory = v,
                         ),
                         const SizedBox(height: 8),
-                        const Text(
+                        Text(
                           'Bunga dan biaya memakai kategori masing-masing; untuk piutang, bunga diterima dan biaya dipotong dari penerimaan kas.',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textMuted,
-                          ),
+                          style: TextStyle(fontSize: 11, color: ctx.textMuted),
                         ),
                       ],
                     ],
@@ -1167,8 +1252,8 @@ class _ObligationsPageState extends State<ObligationsPage> {
                   Expanded(
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.textPrimary,
-                        side: const BorderSide(color: AppColors.border),
+                        foregroundColor: ctx.textPrimary,
+                        side: BorderSide(color: ctx.borderColor),
                         padding: const EdgeInsets.symmetric(vertical: 11),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -1182,8 +1267,8 @@ class _ObligationsPageState extends State<ObligationsPage> {
                   Expanded(
                     child: FilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
+                        backgroundColor: ctx.brandColor,
+                        foregroundColor: ctx.onBrand,
                         padding: const EdgeInsets.symmetric(vertical: 11),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -1319,13 +1404,13 @@ class _ObligationsPageState extends State<ObligationsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        backgroundColor: Colors.white,
-        title: const Text(
+        shape: ctx.cardShape(radius: 20),
+        backgroundColor: ctx.surface,
+        title: Text(
           'Konfirmasi perubahan',
-          style: TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(fontWeight: FontWeight.w700, color: ctx.textPrimary),
         ),
-        content: Text(message),
+        content: Text(message, style: TextStyle(color: ctx.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -1350,17 +1435,18 @@ class _ObligationsPageState extends State<ObligationsPage> {
         : CurrencyFormatter.formatMinorRupiah(minor);
     String money(dynamic value) => moneyMinor(obligationMinor('$value'));
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.bg,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: const Text(
+        foregroundColor: context.textPrimary,
+        title: Text(
           'Utang & Piutang',
           style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 18,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
           ),
         ),
         actions: [
@@ -1372,18 +1458,18 @@ class _ObligationsPageState extends State<ObligationsPage> {
               state.isBalanceHidden
                   ? Icons.visibility_off_outlined
                   : Icons.visibility_outlined,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
             ),
             onPressed: () => setState(() => state.toggleHideBalance()),
           ),
           IconButton(
             tooltip: 'Tambah utang / piutang',
-            icon: const Icon(Icons.add_rounded, color: AppColors.textPrimary),
+            icon: Icon(Icons.add_rounded, color: context.textPrimary),
             onPressed: active == null ? null : () => form(),
           ),
           IconButton(
             tooltip: 'Sinkronkan',
-            icon: const Icon(Icons.sync_rounded, color: AppColors.textPrimary),
+            icon: Icon(Icons.sync_rounded, color: context.textPrimary),
             onPressed: (active == null || active.repository.source.isSyncing)
                 ? null
                 : () async {
@@ -1401,10 +1487,10 @@ class _ObligationsPageState extends State<ObligationsPage> {
         ],
       ),
       body: active == null
-          ? const Center(
+          ? Center(
               child: Text(
                 'Silakan masuk kembali.',
-                style: TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: context.textSecondary),
               ),
             )
           : ListenableBuilder(
@@ -1452,13 +1538,22 @@ class _ObligationsPageState extends State<ObligationsPage> {
                           end: Alignment.bottomRight,
                         ),
                         borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.18),
-                            blurRadius: 14,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
+                        border: context.isDark
+                            ? Border.all(
+                                color: Colors.white.withValues(alpha: 0.08),
+                              )
+                            : null,
+                        boxShadow: context.isDark
+                            ? const []
+                            : [
+                                BoxShadow(
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.18,
+                                  ),
+                                  blurRadius: 14,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1632,14 +1727,14 @@ class _ObligationsPageState extends State<ObligationsPage> {
                         padding: const EdgeInsets.all(10),
                         margin: const EdgeInsets.only(bottom: 8),
                         decoration: BoxDecoration(
-                          color: AppColors.warningLight,
+                          color: context.warningBg,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Selesaikan sinkronisasi awal sebelum mencatat pinjaman.',
                           style: TextStyle(
                             fontSize: 11.5,
-                            color: AppColors.warning,
+                            color: context.warningColor,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -1650,7 +1745,7 @@ class _ObligationsPageState extends State<ObligationsPage> {
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceVariant,
+                        color: context.surfaceVariant,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -1670,7 +1765,7 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: _statusTab == tab.$1
-                                        ? AppColors.primary
+                                        ? context.brandColor
                                         : Colors.transparent,
                                     borderRadius: BorderRadius.circular(9),
                                   ),
@@ -1681,8 +1776,8 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
                                       color: _statusTab == tab.$1
-                                          ? Colors.white
-                                          : AppColors.textSecondary,
+                                          ? context.onBrand
+                                          : context.textSecondary,
                                     ),
                                   ),
                                 ),
@@ -1723,7 +1818,7 @@ class _ObligationsPageState extends State<ObligationsPage> {
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Text(
                           active.error!,
-                          style: const TextStyle(color: AppColors.expense),
+                          style: TextStyle(color: context.expenseColor),
                         ),
                       ),
                     if (error != null)
@@ -1731,7 +1826,7 @@ class _ObligationsPageState extends State<ObligationsPage> {
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Text(
                           error!,
-                          style: const TextStyle(color: AppColors.expense),
+                          style: TextStyle(color: context.expenseColor),
                         ),
                       ),
                     for (final queued in source.outbox.where(
@@ -1741,9 +1836,9 @@ class _ObligationsPageState extends State<ObligationsPage> {
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
-                          side: const BorderSide(color: AppColors.border),
+                          side: BorderSide(color: context.borderColor),
                         ),
-                        color: Colors.white,
+                        color: context.surface,
                         margin: const EdgeInsets.only(top: 8),
                         child: Padding(
                           padding: const EdgeInsets.all(12),
@@ -1752,18 +1847,19 @@ class _ObligationsPageState extends State<ObligationsPage> {
                             children: [
                               Text(
                                 '${_obligationActionLabel(queued['payload']['action'])} • ${_outboxStatusLabel(queued['status'])}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.w700,
+                                  color: context.textPrimary,
                                 ),
                               ),
                               if (queued['cancellation_requested'] == true)
-                                const Padding(
-                                  padding: EdgeInsets.only(top: 4),
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 4),
                                   child: Text(
                                     'Memeriksa pembatalan ke server; saldo sementara hingga sinkronisasi selesai.',
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: AppColors.warning,
+                                      color: context.warningColor,
                                     ),
                                   ),
                                 ),
@@ -1772,9 +1868,9 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                   padding: const EdgeInsets.only(top: 4),
                                   child: Text(
                                     '${queued['error']}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
-                                      color: AppColors.expense,
+                                      color: context.expenseColor,
                                     ),
                                   ),
                                 ),
@@ -1834,8 +1930,8 @@ class _ObligationsPageState extends State<ObligationsPage> {
                           children: [
                             Container(
                               padding: const EdgeInsets.all(16),
-                              decoration: const BoxDecoration(
-                                color: AppColors.surfaceVariant,
+                              decoration: BoxDecoration(
+                                color: context.surfaceVariant,
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
@@ -1843,7 +1939,7 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                     ? Icons.handshake_outlined
                                     : Icons.check_circle_outline_rounded,
                                 size: 36,
-                                color: AppColors.textMuted,
+                                color: context.textMuted,
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -1851,10 +1947,10 @@ class _ObligationsPageState extends State<ObligationsPage> {
                               _statusTab == 0
                                   ? 'Belum ada pinjaman aktif.'
                                   : 'Belum ada pinjaman yang lunas.',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textSecondary,
+                                color: context.textSecondary,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -1863,9 +1959,9 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                   ? 'Catat utang atau piutang di sini. Kartu kredit dikelola di menu Akun.'
                                   : 'Pinjaman yang sudah dilunasi akan tampil di sini.',
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textMuted,
+                                color: context.textMuted,
                               ),
                             ),
                           ],
@@ -1877,21 +1973,23 @@ class _ObligationsPageState extends State<ObligationsPage> {
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
-                          side: const BorderSide(color: AppColors.border),
+                          side: BorderSide(color: context.borderColor),
                         ),
-                        color: Colors.white,
+                        color: context.surface,
                         margin: const EdgeInsets.only(bottom: 12),
                         child: ExpansionTile(
                           shape: const Border(),
                           collapsedShape: const Border(),
+                          iconColor: context.textSecondary,
+                          collapsedIconColor: context.textSecondary,
                           leading: Container(
                             width: 38,
                             height: 38,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: debt['kind'] == 'PAYABLE'
-                                  ? AppColors.expenseLight
-                                  : AppColors.incomeLight,
+                                  ? context.expenseBg
+                                  : context.incomeBg,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(
@@ -1900,8 +1998,8 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                   : Icons.arrow_downward_rounded,
                               size: 20,
                               color: debt['kind'] == 'PAYABLE'
-                                  ? AppColors.expense
-                                  : AppColors.income,
+                                  ? context.expenseColor
+                                  : context.incomeColor,
                             ),
                           ),
                           title: Row(
@@ -1909,8 +2007,9 @@ class _ObligationsPageState extends State<ObligationsPage> {
                               Expanded(
                                 child: Text(
                                   '${debt['kind'] == 'PAYABLE' ? 'Utang' : 'Piutang'} • ${debt['counterparty']}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w700,
+                                    color: context.textPrimary,
                                   ),
                                 ),
                               ),
@@ -1921,15 +2020,15 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.incomeLight,
+                                    color: context.incomeBg,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
-                                  child: const Text(
+                                  child: Text(
                                     'LUNAS',
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w800,
-                                      color: AppColors.income,
+                                      color: context.incomeColor,
                                     ),
                                   ),
                                 ),
@@ -1939,9 +2038,9 @@ class _ObligationsPageState extends State<ObligationsPage> {
                             _isSettled(debt)
                                 ? 'Lunas • pokok ${money(debt['principal'])}'
                                 : 'Sisa ${money(debt['outstanding'])} • jatuh tempo ${debt['due_date'] != null ? DateFormatter.calendarDate(debt['due_date']) : 'belum ditentukan'}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textSecondary,
+                              color: context.textSecondary,
                             ),
                           ),
                           children: [
@@ -1950,9 +2049,9 @@ class _ObligationsPageState extends State<ObligationsPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Divider(
+                                  Divider(
                                     height: 1,
-                                    color: AppColors.border,
+                                    color: context.borderColor,
                                   ),
                                   const SizedBox(height: 12),
 
@@ -1989,15 +2088,18 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                       return Container(
                                         padding: const EdgeInsets.all(12),
                                         decoration: BoxDecoration(
-                                          color: AppColors.surfaceVariant
-                                              .withValues(alpha: 0.5),
+                                          color: context.surfaceVariant
+                                              .withValues(
+                                                alpha: context.isDark
+                                                    ? 0.6
+                                                    : 0.5,
+                                              ),
                                           borderRadius: BorderRadius.circular(
                                             12,
                                           ),
                                           border: Border.all(
-                                            color: AppColors.border.withValues(
-                                              alpha: 0.7,
-                                            ),
+                                            color: context.borderColor
+                                                .withValues(alpha: 0.7),
                                           ),
                                         ),
                                         child: Column(
@@ -2017,23 +2119,23 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                       debt['kind'] == 'PAYABLE'
                                                           ? 'POKOK PINJAMAN'
                                                           : 'POKOK PIUTANG',
-                                                      style: const TextStyle(
+                                                      style: TextStyle(
                                                         fontSize: 10,
                                                         fontWeight:
                                                             FontWeight.w700,
                                                         letterSpacing: 0.5,
                                                         color:
-                                                            AppColors.textMuted,
+                                                            context.textMuted,
                                                       ),
                                                     ),
                                                     const SizedBox(height: 2),
                                                     Text(
                                                       money(debt['principal']),
-                                                      style: const TextStyle(
+                                                      style: TextStyle(
                                                         fontSize: 13.5,
                                                         fontWeight:
                                                             FontWeight.w700,
-                                                        color: AppColors
+                                                        color: context
                                                             .textPrimary,
                                                       ),
                                                     ),
@@ -2047,13 +2149,13 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                       debt['kind'] == 'PAYABLE'
                                                           ? 'SISA UTANG'
                                                           : 'SISA PIUTANG',
-                                                      style: const TextStyle(
+                                                      style: TextStyle(
                                                         fontSize: 10,
                                                         fontWeight:
                                                             FontWeight.w700,
                                                         letterSpacing: 0.5,
                                                         color:
-                                                            AppColors.textMuted,
+                                                            context.textMuted,
                                                       ),
                                                     ),
                                                     const SizedBox(height: 2),
@@ -2068,8 +2170,10 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                         color:
                                                             debt['kind'] ==
                                                                 'PAYABLE'
-                                                            ? AppColors.expense
-                                                            : AppColors.income,
+                                                            ? context
+                                                                  .expenseColor
+                                                            : context
+                                                                  .incomeColor,
                                                       ),
                                                     ),
                                                   ],
@@ -2086,15 +2190,17 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                   value: progress,
                                                   minHeight: 5,
                                                   backgroundColor:
-                                                      AppColors.border,
+                                                      context.borderColor,
                                                   valueColor:
                                                       AlwaysStoppedAnimation<
                                                         Color
                                                       >(
                                                         debt['kind'] ==
                                                                 'PAYABLE'
-                                                            ? AppColors.expense
-                                                            : AppColors.income,
+                                                            ? context
+                                                                  .expenseColor
+                                                            : context
+                                                                  .incomeColor,
                                                       ),
                                                 ),
                                               ),
@@ -2108,19 +2214,19 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                     debt['kind'] == 'PAYABLE'
                                                         ? 'Terbayar: ${moneyMinor(paidMinor)}'
                                                         : 'Diterima: ${moneyMinor(paidMinor)}',
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       fontSize: 10.5,
-                                                      color: AppColors
+                                                      color: context
                                                           .textSecondary,
                                                     ),
                                                   ),
                                                   Text(
                                                     '$percentStr%',
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       fontSize: 10.5,
                                                       fontWeight:
                                                           FontWeight.bold,
-                                                      color: AppColors
+                                                      color: context
                                                           .textSecondary,
                                                     ),
                                                   ),
@@ -2142,8 +2248,8 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                           child: FilledButton.icon(
                                             style: FilledButton.styleFrom(
                                               backgroundColor:
-                                                  AppColors.primary,
-                                              foregroundColor: Colors.white,
+                                                  context.brandColor,
+                                              foregroundColor: context.onBrand,
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
                                                     BorderRadius.circular(10),
@@ -2171,9 +2277,9 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                         child: OutlinedButton.icon(
                                           style: OutlinedButton.styleFrom(
                                             foregroundColor:
-                                                AppColors.textSecondary,
-                                            side: const BorderSide(
-                                              color: AppColors.border,
+                                                context.textSecondary,
+                                            side: BorderSide(
+                                              color: context.borderColor,
                                             ),
                                             shape: RoundedRectangleBorder(
                                               borderRadius:
@@ -2211,25 +2317,25 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                     Container(
                                       padding: const EdgeInsets.all(10),
                                       decoration: BoxDecoration(
-                                        color: AppColors.infoLight,
+                                        color: context.infoBg,
                                         borderRadius: BorderRadius.circular(8),
                                       ),
-                                      child: const Row(
+                                      child: Row(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
                                           Icon(
                                             Icons.sync_alt_rounded,
                                             size: 14,
-                                            color: AppColors.info,
+                                            color: context.infoColor,
                                           ),
-                                          SizedBox(width: 8),
+                                          const SizedBox(width: 8),
                                           Expanded(
                                             child: Text(
                                               'Menggantikan akun lama dalam net worth; pelunasan pokok juga memperbarui akun tersebut.',
                                               style: TextStyle(
                                                 fontSize: 11,
-                                                color: AppColors.info,
+                                                color: context.infoColor,
                                                 height: 1.3,
                                               ),
                                             ),
@@ -2244,20 +2350,20 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                       .schedule(debt['id'] as String)
                                       .isNotEmpty) ...[
                                     const SizedBox(height: 14),
-                                    const Row(
+                                    Row(
                                       children: [
                                         Icon(
                                           Icons.calendar_month_rounded,
                                           size: 15,
-                                          color: AppColors.primary,
+                                          color: context.brandColor,
                                         ),
-                                        SizedBox(width: 6),
+                                        const SizedBox(width: 6),
                                         Text(
                                           'Jadwal Cicilan Pokok',
                                           style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             fontSize: 12.5,
-                                            color: AppColors.textPrimary,
+                                            color: context.textPrimary,
                                           ),
                                         ),
                                       ],
@@ -2275,23 +2381,26 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                           vertical: 8,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppColors.surfaceVariant
-                                              .withValues(alpha: 0.4),
+                                          color: context.surfaceVariant
+                                              .withValues(
+                                                alpha: context.isDark
+                                                    ? 0.55
+                                                    : 0.4,
+                                              ),
                                           borderRadius: BorderRadius.circular(
                                             8,
                                           ),
                                           border: Border.all(
-                                            color: AppColors.border.withValues(
-                                              alpha: 0.6,
-                                            ),
+                                            color: context.borderColor
+                                                .withValues(alpha: 0.6),
                                           ),
                                         ),
                                         child: Row(
                                           children: [
-                                            const Icon(
+                                            Icon(
                                               Icons.event_outlined,
                                               size: 14,
-                                              color: AppColors.textMuted,
+                                              color: context.textMuted,
                                             ),
                                             const SizedBox(width: 6),
                                             Expanded(
@@ -2299,10 +2408,10 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                 DateFormatter.calendarDate(
                                                   row['due_date'],
                                                 ),
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w600,
-                                                  color: AppColors.textPrimary,
+                                                  color: context.textPrimary,
                                                 ),
                                               ),
                                             ),
@@ -2313,35 +2422,34 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                     vertical: 2,
                                                   ),
                                               decoration: BoxDecoration(
-                                                color: Colors.white,
+                                                color: context.surface,
                                                 borderRadius:
                                                     BorderRadius.circular(6),
                                                 border: Border.all(
-                                                  color: AppColors.border,
+                                                  color: context.borderColor,
                                                 ),
                                               ),
                                               child: Text(
                                                 'Sisa pokok ${money(row['remaining'])}',
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontSize: 11.5,
                                                   fontWeight: FontWeight.w600,
-                                                  color:
-                                                      AppColors.textSecondary,
+                                                  color: context.textSecondary,
                                                 ),
                                               ),
                                             ),
                                           ],
                                         ),
                                       ),
-                                    const Padding(
-                                      padding: EdgeInsets.symmetric(
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
                                         vertical: 4,
                                       ),
                                       child: Text(
                                         'Pembayaran pokok dialokasikan berurutan; bunga/biaya dicatat terpisah saat bayar.',
                                         style: TextStyle(
                                           fontSize: 11,
-                                          color: AppColors.textMuted,
+                                          color: context.textMuted,
                                           height: 1.3,
                                         ),
                                       ),
@@ -2350,20 +2458,20 @@ class _ObligationsPageState extends State<ObligationsPage> {
 
                                   // Payment & Correction History
                                   const SizedBox(height: 14),
-                                  const Row(
+                                  Row(
                                     children: [
                                       Icon(
                                         Icons.history_rounded,
                                         size: 15,
-                                        color: AppColors.primary,
+                                        color: context.brandColor,
                                       ),
-                                      SizedBox(width: 6),
+                                      const SizedBox(width: 6),
                                       Text(
                                         'Riwayat pembayaran & koreksi',
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 12.5,
-                                          color: AppColors.textPrimary,
+                                          color: context.textPrimary,
                                         ),
                                       ),
                                     ],
@@ -2377,21 +2485,25 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                         horizontal: 12,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.surfaceVariant
-                                            .withValues(alpha: 0.3),
+                                        color: context.surfaceVariant
+                                            .withValues(
+                                              alpha: context.isDark
+                                                  ? 0.45
+                                                  : 0.3,
+                                            ),
                                         borderRadius: BorderRadius.circular(10),
                                         border: Border.all(
-                                          color: AppColors.border.withValues(
+                                          color: context.borderColor.withValues(
                                             alpha: 0.5,
                                           ),
                                         ),
                                       ),
-                                      child: const Center(
+                                      child: Center(
                                         child: Text(
                                           'Belum ada pembayaran atau penyesuaian untuk pinjaman ini.',
                                           style: TextStyle(
                                             fontSize: 11.5,
-                                            color: AppColors.textMuted,
+                                            color: context.textMuted,
                                             fontStyle: FontStyle.italic,
                                           ),
                                         ),
@@ -2404,24 +2516,27 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                       margin: const EdgeInsets.only(bottom: 8),
                                       padding: const EdgeInsets.all(10),
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
+                                        color: context.isDark
+                                            ? context.bg
+                                            : context.surface,
                                         borderRadius: BorderRadius.circular(10),
                                         border: Border.all(
                                           color: event['reversed_at'] != null
-                                              ? AppColors.border
-                                              : AppColors.primary.withValues(
-                                                  alpha: 0.2,
+                                              ? context.borderColor
+                                              : context.brandColor.withValues(
+                                                  alpha: 0.25,
                                                 ),
                                         ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black.withValues(
-                                              alpha: 0.02,
-                                            ),
-                                            blurRadius: 4,
-                                            offset: const Offset(0, 1),
-                                          ),
-                                        ],
+                                        boxShadow: context.isDark
+                                            ? const []
+                                            : [
+                                                BoxShadow(
+                                                  color: Colors.black
+                                                      .withValues(alpha: 0.02),
+                                                  blurRadius: 4,
+                                                  offset: const Offset(0, 1),
+                                                ),
+                                              ],
                                       ),
                                       child: Column(
                                         crossAxisAlignment:
@@ -2441,12 +2556,11 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                   color:
                                                       event['reversed_at'] !=
                                                           null
-                                                      ? AppColors.expenseLight
+                                                      ? context.expenseBg
                                                       : (event['operation'] ==
                                                                 'REPAY'
-                                                            ? AppColors
-                                                                  .incomeLight
-                                                            : AppColors
+                                                            ? context.incomeBg
+                                                            : context
                                                                   .surfaceVariant),
                                                   borderRadius:
                                                       BorderRadius.circular(6),
@@ -2463,11 +2577,12 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                     color:
                                                         event['reversed_at'] !=
                                                             null
-                                                        ? AppColors.expense
+                                                        ? context.expenseColor
                                                         : (event['operation'] ==
                                                                   'REPAY'
-                                                              ? AppColors.income
-                                                              : AppColors
+                                                              ? context
+                                                                    .incomeColor
+                                                              : context
                                                                     .textPrimary),
                                                   ),
                                                 ),
@@ -2479,9 +2594,9 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                     context,
                                                   ).timeZone,
                                                 ),
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontSize: 11,
-                                                  color: AppColors.textMuted,
+                                                  color: context.textMuted,
                                                 ),
                                               ),
                                             ],
@@ -2494,23 +2609,23 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   children: [
-                                                    const Text(
+                                                    Text(
                                                       'POKOK',
                                                       style: TextStyle(
                                                         fontSize: 9,
                                                         fontWeight:
                                                             FontWeight.w700,
                                                         color:
-                                                            AppColors.textMuted,
+                                                            context.textMuted,
                                                       ),
                                                     ),
                                                     Text(
                                                       money(event['principal']),
-                                                      style: const TextStyle(
+                                                      style: TextStyle(
                                                         fontSize: 12,
                                                         fontWeight:
                                                             FontWeight.w600,
-                                                        color: AppColors
+                                                        color: context
                                                             .textPrimary,
                                                       ),
                                                     ),
@@ -2522,23 +2637,23 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   children: [
-                                                    const Text(
+                                                    Text(
                                                       'BUNGA',
                                                       style: TextStyle(
                                                         fontSize: 9,
                                                         fontWeight:
                                                             FontWeight.w700,
                                                         color:
-                                                            AppColors.textMuted,
+                                                            context.textMuted,
                                                       ),
                                                     ),
                                                     Text(
                                                       money(event['interest']),
-                                                      style: const TextStyle(
+                                                      style: TextStyle(
                                                         fontSize: 12,
                                                         fontWeight:
                                                             FontWeight.w600,
-                                                        color: AppColors
+                                                        color: context
                                                             .textSecondary,
                                                       ),
                                                     ),
@@ -2550,23 +2665,23 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   children: [
-                                                    const Text(
+                                                    Text(
                                                       'BIAYA',
                                                       style: TextStyle(
                                                         fontSize: 9,
                                                         fontWeight:
                                                             FontWeight.w700,
                                                         color:
-                                                            AppColors.textMuted,
+                                                            context.textMuted,
                                                       ),
                                                     ),
                                                     Text(
                                                       money(event['fee']),
-                                                      style: const TextStyle(
+                                                      style: TextStyle(
                                                         fontSize: 12,
                                                         fontWeight:
                                                             FontWeight.w600,
-                                                        color: AppColors
+                                                        color: context
                                                             .textSecondary,
                                                       ),
                                                     ),
@@ -2579,10 +2694,13 @@ class _ObligationsPageState extends State<ObligationsPage> {
                                                 OutlinedButton.icon(
                                                   style: OutlinedButton.styleFrom(
                                                     foregroundColor:
-                                                        AppColors.expense,
-                                                    side: const BorderSide(
-                                                      color: AppColors
-                                                          .expenseLight,
+                                                        context.expenseColor,
+                                                    side: BorderSide(
+                                                      color: context
+                                                          .expenseColor
+                                                          .withValues(
+                                                            alpha: 0.35,
+                                                          ),
                                                     ),
                                                     padding:
                                                         const EdgeInsets.symmetric(

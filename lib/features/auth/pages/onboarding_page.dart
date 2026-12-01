@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/constants/app_assets.dart';
 
 class OnboardingItem {
@@ -58,7 +59,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -92,13 +93,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Text(
+                      Text(
                         'VESPER',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1.5,
-                          color: AppColors.primary,
+                          color: context.brandColor,
                         ),
                       ),
                     ],
@@ -112,17 +113,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         horizontal: 14,
                         vertical: 6,
                       ),
-                      backgroundColor: AppColors.surfaceVariant,
+                      backgroundColor: context.surfaceVariant,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Lewati',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ),
@@ -147,16 +148,23 @@ class _OnboardingPageState extends State<OnboardingPage> {
             // Bottom Action Area
             Container(
               padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x0A000000),
-                    blurRadius: 16,
-                    offset: Offset(0, -4),
-                  ),
-                ],
+              decoration: BoxDecoration(
+                color: context.surface,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                ),
+                border: context.isDark
+                    ? Border(top: BorderSide(color: context.borderColor))
+                    : null,
+                boxShadow: context.isDark
+                    ? const []
+                    : const [
+                        BoxShadow(
+                          color: Color(0x0A000000),
+                          blurRadius: 16,
+                          offset: Offset(0, -4),
+                        ),
+                      ],
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -173,8 +181,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         width: isActive ? 24 : 7,
                         decoration: BoxDecoration(
                           color: isActive
-                              ? AppColors.primary
-                              : AppColors.border,
+                              ? context.brandColor
+                              : context.borderColor,
                           borderRadius: BorderRadius.circular(6),
                         ),
                       );
@@ -188,8 +196,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     child: ElevatedButton(
                       onPressed: _onNext,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
+                        backgroundColor: context.brandColor,
+                        foregroundColor: context.onBrand,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -237,24 +245,24 @@ class _OnboardingPageState extends State<OnboardingPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: AppColors.accentLight,
+              color: context.brandSoftBg,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.groups_rounded,
                   size: 16,
-                  color: AppColors.accentDark,
+                  color: context.brandSoftFg,
                 ),
-                SizedBox(width: 6),
+                const SizedBox(width: 6),
                 Text(
                   '👥 Ruang Grup & Kolaborasi Pasangan',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.accentDark,
+                    color: context.brandSoftFg,
                   ),
                 ),
               ],
@@ -263,23 +271,23 @@ class _OnboardingPageState extends State<OnboardingPage> {
           const SizedBox(height: 14),
 
           // Title
-          const Text(
+          Text(
             'Kelola Keuangan Bersama Pasangan & Grup',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
               height: 1.25,
             ),
           ),
           const SizedBox(height: 10),
 
           // Description
-          const Text(
+          Text(
             'Atur anggaran keluarga, kosan bersama, atau trip liburan dalam satu aplikasi. Setiap rekening bisa disetel pribadi atau dibagikan dengan transparansi penuh.',
             style: TextStyle(
               fontSize: 14,
-              color: AppColors.textSecondary,
+              color: context.textSecondary,
               height: 1.5,
             ),
           ),
@@ -287,10 +295,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
           // Interactive Visual Card Mockup
           Material(
-            color: Colors.white,
+            color: context.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
-              side: const BorderSide(color: AppColors.border),
+              side: BorderSide(color: context.borderColor),
             ),
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -302,17 +310,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.1),
+                          color: context.brandColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.hub_rounded,
                           size: 20,
-                          color: AppColors.primary,
+                          color: context.brandColor,
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -321,13 +329,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
+                                color: context.textPrimary,
                               ),
                             ),
                             Text(
                               'Satu akun, fleksibel untuk banyak grup',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: AppColors.textMuted,
+                                color: context.textMuted,
                               ),
                             ),
                           ],
@@ -385,11 +394,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isActive
-            ? AppColors.accentLight.withValues(alpha: 0.4)
-            : AppColors.surfaceVariant.withValues(alpha: 0.5),
+            ? (context.isDark
+                  ? context.brandSoftBg
+                  : AppColors.accentLight.withValues(alpha: 0.4))
+            : context.surfaceVariant.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isActive ? AppColors.accent : AppColors.border,
+          color: isActive ? AppColors.accent : context.borderColor,
           width: isActive ? 1.5 : 1,
         ),
       ),
@@ -399,7 +410,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.surface,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Center(
@@ -416,14 +427,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: isActive ? AppColors.primary : AppColors.textPrimary,
+                    color: isActive ? context.brandColor : context.textPrimary,
                   ),
                 ),
                 Text(
                   desc,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                   ),
                 ),
               ],
@@ -434,19 +445,19 @@ class _OnboardingPageState extends State<OnboardingPage> {
             children: [
               Text(
                 balance,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               if (isActive)
-                const Text(
+                Text(
                   '● Aktif',
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.accentDark,
+                    color: context.brandSoftFg,
                   ),
                 ),
             ],
@@ -467,20 +478,20 @@ class _OnboardingPageState extends State<OnboardingPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFFFEF3C7),
+              color: context.warningBg,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.bolt_rounded, size: 16, color: Color(0xFFB45309)),
-                SizedBox(width: 6),
+                Icon(Icons.bolt_rounded, size: 16, color: context.warningColor),
+                const SizedBox(width: 6),
                 Text(
                   '⚡ Akses Penuh Tanpa Internet',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFFB45309),
+                    color: context.warningColor,
                   ),
                 ),
               ],
@@ -489,23 +500,23 @@ class _OnboardingPageState extends State<OnboardingPage> {
           const SizedBox(height: 14),
 
           // Title
-          const Text(
+          Text(
             'Catat Mutasi Kapan Saja, Bahkan Tanpa Sinyal',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
               height: 1.25,
             ),
           ),
           const SizedBox(height: 10),
 
           // Description
-          const Text(
+          Text(
             'Semua data Anda tersimpan instan dan aman di perangkat. Begitu terhubung kembali ke internet, transaksi otomatis diselaraskan secara mulus ke akun bersama.',
             style: TextStyle(
               fontSize: 14,
-              color: AppColors.textSecondary,
+              color: context.textSecondary,
               height: 1.5,
             ),
           ),
@@ -513,10 +524,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
           // Interactive Visual Card Mockup
           Material(
-            color: Colors.white,
+            color: context.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
-              side: const BorderSide(color: AppColors.border),
+              side: BorderSide(color: context.borderColor),
             ),
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -525,35 +536,35 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   // Engine workflow cards
                   _buildEngineStep(
                     icon: Icons.edit_note_rounded,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                     title: '1. Catat Transaksi Cepat',
                     desc: 'Catat belanja di kasir seketika tanpa perlu menunggu sinyal atau loading.',
                   ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 4),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Icon(
                       Icons.arrow_downward_rounded,
                       size: 16,
-                      color: AppColors.textMuted,
+                      color: context.textMuted,
                     ),
                   ),
                   _buildEngineStep(
                     icon: Icons.storage_rounded,
-                    color: const Color(0xFF2563EB),
+                    color: context.infoColor,
                     title: '2. Penyimpanan Aman di Perangkat',
                     desc: 'Data tersimpan langsung di ponsel Anda sehingga selalu siap diakses.',
                   ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 4),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Icon(
                       Icons.arrow_downward_rounded,
                       size: 16,
-                      color: AppColors.textMuted,
+                      color: context.textMuted,
                     ),
                   ),
                   _buildEngineStep(
                     icon: Icons.cloud_sync_rounded,
-                    color: AppColors.income,
+                    color: context.incomeColor,
                     title: '3. Sinkronisasi Otomatis',
                     desc: 'Otomatis diperbarui ke pasangan & anggota saat ponsel kembali online.',
                   ),
@@ -575,9 +586,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.06),
+        color: color.withValues(alpha: context.isDark ? 0.12 : 0.06),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
+        border: Border.all(
+          color: color.withValues(alpha: context.isDark ? 0.3 : 0.2),
+        ),
       ),
       child: Row(
         children: [
@@ -587,7 +600,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
               color: color,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, size: 18, color: Colors.white),
+            child: Icon(
+              icon,
+              size: 18,
+              color: context.isDark ? AppColors.primaryDark : Colors.white,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -596,16 +613,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
+                    color: context.textPrimary,
                   ),
                 ),
                 Text(
                   desc,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                   ),
                 ),
               ],
@@ -627,24 +645,24 @@ class _OnboardingPageState extends State<OnboardingPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3E8FF),
+              color: context.investBg,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.pie_chart_rounded,
                   size: 16,
-                  color: Color(0xFF7C3AED),
+                  color: context.investColor,
                 ),
-                SizedBox(width: 6),
+                const SizedBox(width: 6),
                 Text(
                   '💎 Manajemen Kekayaan Terpadu',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF7C3AED),
+                    color: context.investColor,
                   ),
                 ),
               ],
@@ -653,23 +671,23 @@ class _OnboardingPageState extends State<OnboardingPage> {
           const SizedBox(height: 14),
 
           // Title
-          const Text(
+          Text(
             'Pantau Kas, Bank, & Portofolio Investasi',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: context.textPrimary,
               height: 1.25,
             ),
           ),
           const SizedBox(height: 10),
 
           // Description
-          const Text(
+          Text(
             'Dukungan kantong bertingkat (kantong utama dan sub-kantong), pemisahan kas cair vs investasi, dan estimasi kekayaan bersih yang tercatat rapi. Belum mencakup seluruh utang dan piutang.',
             style: TextStyle(
               fontSize: 14,
-              color: AppColors.textSecondary,
+              color: context.textSecondary,
               height: 1.5,
             ),
           ),
@@ -685,13 +703,18 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(22),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.3),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+              border: context.isDark
+                  ? Border.all(color: AppColors.accent.withValues(alpha: 0.25))
+                  : null,
+              boxShadow: context.isDark
+                  ? const []
+                  : [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.3),
+                        blurRadius: 18,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

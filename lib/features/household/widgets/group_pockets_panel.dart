@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../transactions/widgets/add_transaction_modal.dart';
 import '../data/group_pocket_repository.dart';
@@ -50,9 +51,9 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Colors.white,
+    backgroundColor: context.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (_) => child,
   );
@@ -61,13 +62,9 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: state,
     builder: (context, _) => Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
+      decoration: context.cardDecoration(radius: 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -76,17 +73,17 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.accentLight.withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(10),
+                  color: context.brandSoftBg,
+                  borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.savings_rounded,
                   size: 18,
-                  color: AppColors.primary,
+                  color: context.brandSoftFg,
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -100,22 +97,22 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
                           style: TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                            color: context.textPrimary,
                           ),
                         ),
                         _Badge(
                           text: 'TRANSPARAN',
-                          color: AppColors.income,
-                          bg: AppColors.incomeLight,
+                          color: context.incomeColor,
+                          bg: context.incomeBg,
                         ),
                       ],
                     ),
-                    SizedBox(height: 1),
+                    const SizedBox(height: 1),
                     Text(
                       'Wadah bersama untuk alokasi rekening anggota',
                       style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ],
@@ -127,7 +124,11 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
                 onPressed: state.available && !state.loading && !state.busy
                     ? state.load
                     : null,
-                icon: const Icon(Icons.refresh_rounded, size: 20),
+                icon: Icon(
+                  Icons.refresh_rounded,
+                  size: 20,
+                  color: context.textSecondary,
+                ),
               ),
             ],
           ),
@@ -135,23 +136,23 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
             margin: const EdgeInsets.only(top: 10, bottom: 12),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: AppColors.surfaceVariant.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(10),
+              color: context.surfaceVariant.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 Icon(
                   Icons.info_outline_rounded,
                   size: 14,
-                  color: AppColors.textSecondary,
+                  color: context.textSecondary,
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Saldo akun hanya ditautkan untuk dipantau bersama, tidak memindahkan dana. Semua anggota aktif dapat membuat kantong.',
                     style: TextStyle(
                       fontSize: 11,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                       height: 1.3,
                     ),
                   ),
@@ -164,12 +165,12 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.warningLight,
+                color: context.warningBg,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Text(
+              child: Text(
                 'Koneksi online dan keanggotaan aktif diperlukan.',
-                style: TextStyle(fontSize: 11.5, color: AppColors.warning),
+                style: TextStyle(fontSize: 11.5, color: context.warningColor),
               ),
             ),
           if (state.loading || state.busy)
@@ -182,14 +183,14 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.expenseLight,
+                color: context.expenseBg,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 state.error!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
-                  color: AppColors.expense,
+                  color: context.expenseColor,
                 ),
               ),
             ),
@@ -198,42 +199,42 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
               margin: const EdgeInsets.symmetric(vertical: 8),
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.surfaceVariant.withValues(alpha: 0.4),
+                color: context.surfaceVariant.withValues(alpha: 0.4),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: AppColors.border.withValues(alpha: 0.6),
+                  color: context.borderColor.withValues(alpha: 0.6),
                 ),
               ),
               child: Column(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(12),
-                    decoration: const BoxDecoration(
-                      color: AppColors.accentLight,
+                    decoration: BoxDecoration(
+                      color: context.brandSoftBg,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.savings_outlined,
                       size: 28,
-                      color: AppColors.primary,
+                      color: context.brandSoftFg,
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     'Belum ada kantong tujuan.',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Contoh: Belanja Bulanan, Dana Darurat, Tabungan Liburan bersama pasangan.',
                     style: TextStyle(
                       fontSize: 11.5,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -244,16 +245,20 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
             Container(
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.isDark
+                    ? context.surfaceVariant.withValues(alpha: 0.5)
+                    : context.surface,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border, width: 1.2),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                border: Border.all(color: context.borderColor, width: 1.2),
+                boxShadow: context.isDark
+                    ? const []
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.02),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),
@@ -272,13 +277,13 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: AppColors.accentLight,
+                              color: context.brandSoftBg,
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.savings_rounded,
                               size: 18,
-                              color: AppColors.primary,
+                              color: context.brandSoftFg,
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -288,18 +293,18 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
                               children: [
                                 Text(
                                   pocket.name,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
+                                    color: context.textPrimary,
                                   ),
                                 ),
                                 if (pocket.description?.isNotEmpty == true)
                                   Text(
                                     pocket.description!,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
-                                      color: AppColors.textSecondary,
+                                      color: context.textSecondary,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -314,8 +319,8 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
                             ),
                             decoration: BoxDecoration(
                               color: pocket.accounts.isNotEmpty
-                                  ? AppColors.incomeLight
-                                  : AppColors.surfaceVariant,
+                                  ? context.incomeBg
+                                  : context.surfaceVariant,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -324,20 +329,20 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: pocket.accounts.isNotEmpty
-                                    ? AppColors.income
-                                    : AppColors.textMuted,
+                                    ? context.incomeColor
+                                    : context.textMuted,
                               ),
                             ),
                           ),
                           const SizedBox(width: 4),
-                          const Icon(
+                          Icon(
                             Icons.chevron_right_rounded,
                             size: 18,
-                            color: AppColors.textMuted,
+                            color: context.textMuted,
                           ),
                         ],
                       ),
-                      const Divider(height: 18, color: AppColors.divider),
+                      Divider(height: 18, color: context.dividerColor),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -345,42 +350,42 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'Total Saldo Kantong',
                                 style: TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.textMuted,
+                                  color: context.textMuted,
                                 ),
                               ),
                               const SizedBox(height: 2),
                               if (pocket.balances.isEmpty)
-                                const Text(
+                                Text(
                                   'Belum ada akun tertaut',
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.textSecondary,
+                                    color: context.textSecondary,
                                   ),
                                 )
                               else
                                 for (final balance in pocket.balances)
                                   Text(
                                     money(balance.balance, balance.currency),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w800,
-                                      color: AppColors.primary,
+                                      color: context.brandColor,
                                     ),
                                   ),
                             ],
                           ),
-                          const Text(
+                          Text(
                             'Lihat rincian →',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.accentDark,
+                              color: context.brandSoftFg,
                             ),
                           ),
                         ],
@@ -398,12 +403,12 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.surfaceVariant.withValues(
+                                  color: context.surfaceVariant.withValues(
                                     alpha: 0.7,
                                   ),
                                   borderRadius: BorderRadius.circular(6),
                                   border: Border.all(
-                                    color: AppColors.border.withValues(
+                                    color: context.borderColor.withValues(
                                       alpha: 0.5,
                                     ),
                                   ),
@@ -411,18 +416,18 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.account_balance_wallet_rounded,
                                       size: 11,
-                                      color: AppColors.textSecondary,
+                                      color: context.textSecondary,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
                                       '${acc.ownerName.split(' ').first}: ${acc.name}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColors.textPrimary,
+                                        color: context.textPrimary,
                                       ),
                                     ),
                                   ],
@@ -444,7 +449,8 @@ class _GroupPocketsPanelState extends State<GroupPocketsPanel>
                   ? () => sheet(_CreatePocket(state: state))
                   : null,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: context.brandColor,
+                foregroundColor: context.onBrand,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -530,7 +536,7 @@ class _PocketSheet extends StatelessWidget {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        color: AppColors.border,
+                        color: context.borderColor,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -543,19 +549,19 @@ class _PocketSheet extends StatelessWidget {
                           children: [
                             Text(
                               title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
+                                color: context.textPrimary,
                               ),
                             ),
                             if (subtitle != null) ...[
                               const SizedBox(height: 2),
                               Text(
                                 subtitle!,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11.5,
-                                  color: AppColors.textSecondary,
+                                  color: context.textSecondary,
                                 ),
                               ),
                             ],
@@ -566,7 +572,7 @@ class _PocketSheet extends StatelessWidget {
                       IconButton(
                         tooltip: 'Tutup',
                         icon: const Icon(Icons.close_rounded, size: 20),
-                        color: AppColors.textMuted,
+                        color: context.textMuted,
                         visualDensity: VisualDensity.compact,
                         onPressed: () => Navigator.pop(context),
                       ),
@@ -575,7 +581,7 @@ class _PocketSheet extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(height: 1, color: AppColors.divider),
+            Divider(height: 1, color: context.dividerColor),
             Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
@@ -585,10 +591,10 @@ class _PocketSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.surface,
                 border: Border(
                   top: BorderSide(
-                    color: AppColors.border.withValues(alpha: 0.6),
+                    color: context.borderColor.withValues(alpha: 0.6),
                     width: 1,
                   ),
                 ),
@@ -640,12 +646,12 @@ class _CreatePocketState extends State<_CreatePocket> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Pilih Cepat atau Ketik Nama:',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: context.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
@@ -657,16 +663,17 @@ class _CreatePocketState extends State<_CreatePocket> {
                   ActionChip(
                     label: Text(
                       item.$1,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
+                        color: context.textPrimary,
                       ),
                     ),
-                    backgroundColor: AppColors.surfaceVariant.withValues(
+                    backgroundColor: context.surfaceVariant.withValues(
                       alpha: 0.8,
                     ),
                     side: BorderSide(
-                      color: AppColors.border.withValues(alpha: 0.7),
+                      color: context.borderColor.withValues(alpha: 0.7),
                     ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 4,
@@ -691,26 +698,31 @@ class _CreatePocketState extends State<_CreatePocket> {
             TextFormField(
               controller: name,
               maxLength: 120,
+              style: TextStyle(color: context.textPrimary),
               decoration: InputDecoration(
                 labelText: 'Nama kantong',
                 hintText: 'Contoh: Belanja Bulanan',
-                prefixIcon: const Icon(Icons.savings_outlined, size: 18),
+                prefixIcon: Icon(
+                  Icons.savings_outlined,
+                  size: 18,
+                  color: context.textSecondary,
+                ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 12,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: context.borderColor),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: context.borderColor),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(
-                    color: AppColors.primary,
+                  borderSide: BorderSide(
+                    color: context.brandColor,
                     width: 1.5,
                   ),
                 ),
@@ -723,26 +735,31 @@ class _CreatePocketState extends State<_CreatePocket> {
               controller: description,
               maxLength: 2000,
               maxLines: 2,
+              style: TextStyle(color: context.textPrimary),
               decoration: InputDecoration(
                 labelText: 'Deskripsi (opsional)',
                 hintText: 'Tujuan penggunaan dana ini...',
-                prefixIcon: const Icon(Icons.notes_rounded, size: 18),
+                prefixIcon: Icon(
+                  Icons.notes_rounded,
+                  size: 18,
+                  color: context.textSecondary,
+                ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 12,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: context.borderColor),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: context.borderColor),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(
-                    color: AppColors.primary,
+                  borderSide: BorderSide(
+                    color: context.brandColor,
                     width: 1.5,
                   ),
                 ),
@@ -753,23 +770,23 @@ class _CreatePocketState extends State<_CreatePocket> {
                 margin: const EdgeInsets.only(top: 8),
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.expenseLight,
+                  color: context.expenseBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   widget.state.error!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
-                    color: AppColors.expense,
+                    color: context.expenseColor,
                   ),
                 ),
               ),
             if (!widget.state.available)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   'Sesi atau koneksi berubah. Tutup dan muat ulang.',
-                  style: TextStyle(fontSize: 11.5, color: AppColors.warning),
+                  style: TextStyle(fontSize: 11.5, color: context.warningColor),
                 ),
               ),
           ],
@@ -779,7 +796,8 @@ class _CreatePocketState extends State<_CreatePocket> {
         height: 48,
         child: FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.primary,
+            backgroundColor: context.brandColor,
+            foregroundColor: context.onBrand,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -815,19 +833,23 @@ class _PocketDetails extends StatelessWidget {
   Future<void> deletePocket(BuildContext context, GroupPocket pocket) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: dialogCtx.surface,
         title: Text('Hapus kantong "${pocket.name}"?'),
         content: const Text(
           'Kantong ini akan dihapus dari grup. Rekening pribadi anggota yang tertaut tidak akan dihapus dan saldonya tetap aman.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogCtx, false),
             child: const Text('Batal'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.expense),
-            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: dialogCtx.expenseColor,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(dialogCtx, true),
             child: const Text('Hapus Kantong'),
           ),
         ],
@@ -842,19 +864,23 @@ class _PocketDetails extends StatelessWidget {
   Future<void> unlink(BuildContext context, PocketAccount account) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: dialogCtx.surface,
         title: const Text('Lepaskan akun dari kantong?'),
         content: const Text(
           'Saldo tidak berubah. Pembagian akun ke laporan grup tetap aktif. Untuk mencabut akses grup, hentikan pembagian akun secara terpisah.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogCtx, false),
             child: const Text('Batal'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.expense),
-            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: dialogCtx.expenseColor,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(dialogCtx, true),
             child: const Text('Lepaskan'),
           ),
         ],
@@ -878,14 +904,14 @@ class _PocketDetails extends StatelessWidget {
                 IconButton(
                   tooltip: 'Ubah kantong',
                   icon: const Icon(Icons.edit_outlined, size: 20),
-                  color: AppColors.primary,
+                  color: context.brandColor,
                   visualDensity: VisualDensity.compact,
                   onPressed: state.canWrite
                       ? () => showModalBottomSheet<void>(
                           context: context,
                           isScrollControlled: true,
                           useSafeArea: true,
-                          backgroundColor: Colors.white,
+                          backgroundColor: context.surface,
                           shape: const RoundedRectangleBorder(
                             borderRadius: BorderRadius.vertical(
                               top: Radius.circular(20),
@@ -899,7 +925,7 @@ class _PocketDetails extends StatelessWidget {
                 IconButton(
                   tooltip: 'Hapus kantong',
                   icon: const Icon(Icons.delete_outline_rounded, size: 20),
-                  color: AppColors.expense,
+                  color: context.expenseColor,
                   visualDensity: VisualDensity.compact,
                   onPressed: state.canWrite
                       ? () => deletePocket(context, pocket)
@@ -920,19 +946,22 @@ class _PocketDetails extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.expenseLight,
+                  color: context.expenseBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   state.error!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
-                    color: AppColors.expense,
+                    color: context.expenseColor,
                   ),
                 ),
               ),
             if (pocket == null)
-              const Text('Rincian tidak tersedia. Tutup dan muat ulang.')
+              Text(
+                'Rincian tidak tersedia. Tutup dan muat ulang.',
+                style: TextStyle(color: context.textSecondary),
+              )
             else ...[
               // Hero Balance Card
               Container(
@@ -1042,8 +1071,8 @@ class _PocketDetails extends StatelessWidget {
                       style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.primary),
+                      foregroundColor: context.brandColor,
+                      side: BorderSide(color: context.brandColor),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -1053,7 +1082,7 @@ class _PocketDetails extends StatelessWidget {
               ],
 
               const SizedBox(height: 18),
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
@@ -1061,7 +1090,7 @@ class _PocketDetails extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: context.textPrimary,
                     ),
                   ),
                   Text(
@@ -1069,7 +1098,7 @@ class _PocketDetails extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textMuted,
+                      color: context.textMuted,
                     ),
                   ),
                 ],
@@ -1083,42 +1112,42 @@ class _PocketDetails extends StatelessWidget {
                     vertical: 20,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                    color: context.surfaceVariant.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: AppColors.border.withValues(alpha: 0.7),
+                      color: context.borderColor.withValues(alpha: 0.7),
                     ),
                   ),
                   child: Column(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(10),
-                        decoration: const BoxDecoration(
-                          color: AppColors.surfaceVariant,
+                        decoration: BoxDecoration(
+                          color: context.surfaceVariant,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.link_off_rounded,
                           size: 22,
-                          color: AppColors.textMuted,
+                          color: context.textMuted,
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Belum ada akun tertaut.',
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 3),
-                      const Text(
+                      Text(
                         'Tautkan rekening kas atau bank Anda di bawah untuk menggabungkan alokasi saldo secara transparan.',
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -1134,32 +1163,38 @@ class _PocketDetails extends StatelessWidget {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.isDark
+                          ? context.surfaceVariant.withValues(alpha: 0.5)
+                          : context.surface,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.border),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.02),
-                          blurRadius: 4,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
+                      border: Border.all(color: context.borderColor),
+                      boxShadow: context.isDark
+                          ? const []
+                          : [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.02),
+                                blurRadius: 4,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
                     ),
                     child: Row(
                       children: [
                         CircleAvatar(
                           radius: 16,
                           backgroundColor: account.ownerId == state.owner
-                              ? AppColors.primary
+                              ? context.brandColor
                               : AppColors.accent,
                           child: Text(
                             account.ownerName.isNotEmpty
                                 ? account.ownerName[0].toUpperCase()
                                 : '?',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
-                              color: Colors.white,
+                              color: account.ownerId == state.owner
+                                  ? context.onBrand
+                                  : Colors.white,
                             ),
                           ),
                         ),
@@ -1173,10 +1208,10 @@ class _PocketDetails extends StatelessWidget {
                                   Flexible(
                                     child: Text(
                                       account.name,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.textPrimary,
+                                        color: context.textPrimary,
                                       ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -1189,15 +1224,15 @@ class _PocketDetails extends StatelessWidget {
                                         vertical: 1,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.accentLight,
+                                        color: context.brandSoftBg,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
-                                      child: const Text(
+                                      child: Text(
                                         'Anda',
                                         style: TextStyle(
                                           fontSize: 9,
                                           fontWeight: FontWeight.w700,
-                                          color: AppColors.primary,
+                                          color: context.brandSoftFg,
                                         ),
                                       ),
                                     ),
@@ -1207,9 +1242,9 @@ class _PocketDetails extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 'Pemilik: ${account.ownerName}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
-                                  color: AppColors.textSecondary,
+                                  color: context.textSecondary,
                                 ),
                               ),
                             ],
@@ -1221,10 +1256,10 @@ class _PocketDetails extends StatelessWidget {
                           children: [
                             Text(
                               money(account.balance, account.currency),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.primary,
+                                color: context.brandColor,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -1237,8 +1272,8 @@ class _PocketDetails extends StatelessWidget {
                                     initialAccountId: account.id,
                                   ),
                                   borderRadius: BorderRadius.circular(4),
-                                  child: const Padding(
-                                    padding: EdgeInsets.symmetric(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
                                       horizontal: 4,
                                       vertical: 2,
                                     ),
@@ -1248,15 +1283,15 @@ class _PocketDetails extends StatelessWidget {
                                         Icon(
                                           Icons.add_circle_outline_rounded,
                                           size: 11,
-                                          color: AppColors.primary,
+                                          color: context.brandColor,
                                         ),
-                                        SizedBox(width: 2),
+                                        const SizedBox(width: 2),
                                         Text(
                                           'Catat',
                                           style: TextStyle(
                                             fontSize: 10,
                                             fontWeight: FontWeight.w700,
-                                            color: AppColors.primary,
+                                            color: context.brandColor,
                                           ),
                                         ),
                                       ],
@@ -1270,8 +1305,8 @@ class _PocketDetails extends StatelessWidget {
                                         ? () => unlink(context, account)
                                         : null,
                                     borderRadius: BorderRadius.circular(4),
-                                    child: const Padding(
-                                      padding: EdgeInsets.symmetric(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
                                         horizontal: 4,
                                         vertical: 2,
                                       ),
@@ -1281,15 +1316,15 @@ class _PocketDetails extends StatelessWidget {
                                           Icon(
                                             Icons.link_off_rounded,
                                             size: 11,
-                                            color: AppColors.expense,
+                                            color: context.expenseColor,
                                           ),
-                                          SizedBox(width: 2),
+                                          const SizedBox(width: 2),
                                           Text(
                                             'Lepas',
                                             style: TextStyle(
                                               fontSize: 10,
                                               fontWeight: FontWeight.w600,
-                                              color: AppColors.expense,
+                                              color: context.expenseColor,
                                             ),
                                           ),
                                         ],
@@ -1312,7 +1347,8 @@ class _PocketDetails extends StatelessWidget {
           height: 48,
           child: FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: context.brandColor,
+              foregroundColor: context.onBrand,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -1322,7 +1358,7 @@ class _PocketDetails extends StatelessWidget {
                     context: context,
                     isScrollControlled: true,
                     useSafeArea: true,
-                    backgroundColor: Colors.white,
+                    backgroundColor: context.surface,
                     shape: const RoundedRectangleBorder(
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(20),
@@ -1384,25 +1420,30 @@ class _EditPocketState extends State<_EditPocket> {
             TextFormField(
               controller: name,
               maxLength: 120,
+              style: TextStyle(color: context.textPrimary),
               decoration: InputDecoration(
                 labelText: 'Nama kantong',
-                prefixIcon: const Icon(Icons.savings_outlined, size: 18),
+                prefixIcon: Icon(
+                  Icons.savings_outlined,
+                  size: 18,
+                  color: context.textSecondary,
+                ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 12,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: context.borderColor),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: context.borderColor),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(
-                    color: AppColors.primary,
+                  borderSide: BorderSide(
+                    color: context.brandColor,
                     width: 1.5,
                   ),
                 ),
@@ -1415,25 +1456,30 @@ class _EditPocketState extends State<_EditPocket> {
               controller: description,
               maxLength: 2000,
               maxLines: 2,
+              style: TextStyle(color: context.textPrimary),
               decoration: InputDecoration(
                 labelText: 'Deskripsi (opsional)',
-                prefixIcon: const Icon(Icons.notes_rounded, size: 18),
+                prefixIcon: Icon(
+                  Icons.notes_rounded,
+                  size: 18,
+                  color: context.textSecondary,
+                ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 12,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: context.borderColor),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: context.borderColor),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(
-                    color: AppColors.primary,
+                  borderSide: BorderSide(
+                    color: context.brandColor,
                     width: 1.5,
                   ),
                 ),
@@ -1444,14 +1490,14 @@ class _EditPocketState extends State<_EditPocket> {
                 margin: const EdgeInsets.only(top: 8),
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.expenseLight,
+                  color: context.expenseBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   widget.state.error!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
-                    color: AppColors.expense,
+                    color: context.expenseColor,
                   ),
                 ),
               ),
@@ -1462,7 +1508,8 @@ class _EditPocketState extends State<_EditPocket> {
         height: 48,
         child: FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.primary,
+            backgroundColor: context.brandColor,
+            foregroundColor: context.onBrand,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -1521,27 +1568,27 @@ class _AssignPocketState extends State<_AssignPocket> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.surfaceVariant.withValues(alpha: 0.6),
+                color: context.surfaceVariant.withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: AppColors.border.withValues(alpha: 0.6),
+                  color: context.borderColor.withValues(alpha: 0.6),
                 ),
               ),
-              child: const Row(
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
                     Icons.shield_outlined,
                     size: 16,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Hanya akun sendiri yang aktif tanpa anak. Seluruh saldo ditampilkan kepada anggota grup beserta nama akun dan pemilik. Satu akun hanya boleh berada di satu kantong per grup.',
                       style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.textSecondary,
+                        color: context.textSecondary,
                         height: 1.35,
                       ),
                     ),
@@ -1555,23 +1602,23 @@ class _AssignPocketState extends State<_AssignPocket> {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.expenseLight,
+                  color: context.expenseBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   state.error!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
-                    color: AppColors.expense,
+                    color: context.expenseColor,
                   ),
                 ),
               ),
-            const Text(
+            Text(
               'Pilih Rekening Pribadi:',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: context.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
@@ -1579,15 +1626,15 @@ class _AssignPocketState extends State<_AssignPocket> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant.withValues(alpha: 0.4),
+                  color: context.surfaceVariant.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
                     'Tidak ada akun yang tersedia. Sinkronkan akun dan muat ulang kantong.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -1604,15 +1651,15 @@ class _AssignPocketState extends State<_AssignPocket> {
                     margin: const EdgeInsets.only(bottom: 8),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppColors.surfaceVariant
+                          ? context.surfaceVariant
                           : isAlreadyAssigned
-                          ? AppColors.surfaceVariant.withValues(alpha: 0.3)
-                          : Colors.white,
+                          ? context.surfaceVariant.withValues(alpha: 0.3)
+                          : context.surface,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: isSelected
-                            ? AppColors.primary
-                            : AppColors.border,
+                            ? context.brandColor
+                            : context.borderColor,
                         width: isSelected ? 1.8 : 1.0,
                       ),
                     ),
@@ -1634,26 +1681,26 @@ class _AssignPocketState extends State<_AssignPocket> {
                                   : Icons.radio_button_off,
                               size: 20,
                               color: isSelected
-                                  ? AppColors.primary
+                                  ? context.brandColor
                                   : isAlreadyAssigned
-                                  ? AppColors.border
-                                  : AppColors.textMuted,
+                                  ? context.borderColor
+                                  : context.textMuted,
                             ),
                             const SizedBox(width: 10),
                             Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? AppColors.accentLight
-                                    : AppColors.surfaceVariant,
+                                    ? context.brandSoftBg
+                                    : context.surfaceVariant,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Icon(
                                 Icons.account_balance_wallet_rounded,
                                 size: 16,
                                 color: isSelected
-                                    ? AppColors.primary
-                                    : AppColors.textSecondary,
+                                    ? context.brandSoftFg
+                                    : context.textSecondary,
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -1669,8 +1716,8 @@ class _AssignPocketState extends State<_AssignPocket> {
                                           ? FontWeight.w700
                                           : FontWeight.w600,
                                       color: isAlreadyAssigned
-                                          ? AppColors.textMuted
-                                          : AppColors.textPrimary,
+                                          ? context.textMuted
+                                          : context.textPrimary,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
@@ -1686,8 +1733,8 @@ class _AssignPocketState extends State<_AssignPocket> {
                                     style: TextStyle(
                                       fontSize: 11.5,
                                       color: isAlreadyAssigned
-                                          ? AppColors.textMuted
-                                          : AppColors.textSecondary,
+                                          ? context.textMuted
+                                          : context.textSecondary,
                                       fontWeight: isAlreadyAssigned
                                           ? FontWeight.w500
                                           : FontWeight.w600,
@@ -1706,15 +1753,16 @@ class _AssignPocketState extends State<_AssignPocket> {
             const SizedBox(height: 10),
             Container(
               decoration: BoxDecoration(
-                color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                color: context.surfaceVariant.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: AppColors.border.withValues(alpha: 0.7),
+                  color: context.borderColor.withValues(alpha: 0.7),
                 ),
               ),
               child: CheckboxListTile(
                 value: consent,
-                activeColor: AppColors.primary,
+                activeColor: context.brandColor,
+                checkColor: context.onBrand,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 2,
@@ -1722,11 +1770,11 @@ class _AssignPocketState extends State<_AssignPocket> {
                 onChanged: state.canWrite
                     ? (v) => setState(() => consent = v ?? false)
                     : null,
-                title: const Text(
+                title: Text(
                   'Saya setuju membagikan akun ini. Pembagian juga dapat menyertakan riwayat transaksi melalui pemetaan kategori laporan grup. Tidak ada dana dipindahkan.',
                   style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.textPrimary,
+                    color: context.textPrimary,
                     height: 1.35,
                   ),
                 ),
@@ -1738,7 +1786,8 @@ class _AssignPocketState extends State<_AssignPocket> {
           height: 48,
           child: FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: context.brandColor,
+              foregroundColor: context.onBrand,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),

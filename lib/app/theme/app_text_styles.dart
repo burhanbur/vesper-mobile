@@ -69,7 +69,7 @@ class AppTextStyles {
   static TextStyle money({
     double fontSize = 15,
     FontWeight fontWeight = FontWeight.w700,
-    Color color = AppColors.textPrimary,
+    Color? color,
     double? letterSpacing,
     double? height,
   }) {

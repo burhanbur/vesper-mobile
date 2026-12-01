@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme_ext.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/security/local_data_failure.dart';
@@ -166,7 +167,7 @@ class _LoginPageState extends State<LoginPage>
         ?.notifier
         ?.localStorageError;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
@@ -187,8 +188,11 @@ class _LoginPageState extends State<LoginPage>
               // Segmented Tab Bar (Masuk / Daftar)
               Container(
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant,
+                  color: context.surfaceVariant,
                   borderRadius: BorderRadius.circular(16),
+                  border: context.isDark
+                      ? Border.all(color: context.borderColor)
+                      : null,
                 ),
                 padding: const EdgeInsets.all(4),
                 child: TabBar(
@@ -197,18 +201,20 @@ class _LoginPageState extends State<LoginPage>
                   indicatorPadding: EdgeInsets.zero,
                   splashBorderRadius: BorderRadius.circular(12),
                   indicator: BoxDecoration(
-                    color: AppColors.primary,
+                    color: context.brandColor,
                     borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.2),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    boxShadow: context.isDark
+                        ? null
+                        : [
+                            BoxShadow(
+                              color: AppColors.primary.withValues(alpha: 0.2),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                   ),
-                  labelColor: Colors.white,
-                  unselectedLabelColor: AppColors.textSecondary,
+                  labelColor: context.onBrand,
+                  unselectedLabelColor: context.textSecondary,
                   labelStyle: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
@@ -242,17 +248,17 @@ class _LoginPageState extends State<LoginPage>
               Center(
                 child: TextButton.icon(
                   onPressed: () => AppStateScope.of(context).showOnboarding(),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.auto_stories_rounded,
                     size: 16,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                   ),
-                  label: const Text(
+                  label: Text(
                     '✦ Lihat Panduan & Pengenalan Fitur Vesper',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: context.brandColor,
                     ),
                   ),
                 ),
@@ -275,9 +281,13 @@ class _LoginPageState extends State<LoginPage>
           decoration: BoxDecoration(
             color: AppColors.primary,
             borderRadius: BorderRadius.circular(22),
+            border: context.isDark
+                ? Border.all(color: AppColors.accent.withValues(alpha: 0.3))
+                : null,
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.3),
+                color: (context.isDark ? Colors.black : AppColors.primary)
+                    .withValues(alpha: context.isDark ? 0.4 : 0.3),
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),
@@ -297,22 +307,22 @@ class _LoginPageState extends State<LoginPage>
           ),
         ),
         const SizedBox(height: 16),
-        const Text(
+        Text(
           'Vesper Finance',
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
             letterSpacing: -0.5,
           ),
         ),
         const SizedBox(height: 4),
-        const Text(
+        Text(
           'Personal & Household Wealth Management',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w500,
-            color: AppColors.textSecondary,
+            color: context.textSecondary,
           ),
         ),
       ],
@@ -363,7 +373,7 @@ class _LoginPageState extends State<LoginPage>
                 _loginObscurePassword
                     ? Icons.visibility_outlined
                     : Icons.visibility_off_outlined,
-                color: AppColors.textSecondary,
+                color: context.textSecondary,
                 size: 20,
               ),
               onPressed: () {
@@ -384,7 +394,8 @@ class _LoginPageState extends State<LoginPage>
                   width: 24,
                   child: Checkbox(
                     value: _rememberMe,
-                    activeColor: AppColors.primary,
+                    activeColor: context.brandColor,
+                    checkColor: context.onBrand,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4),
                     ),
@@ -394,11 +405,11 @@ class _LoginPageState extends State<LoginPage>
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Text(
+                Text(
                   'Ingat Saya',
                   style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textSecondary,
+                    color: context.textSecondary,
                   ),
                 ),
               ],
@@ -408,21 +419,21 @@ class _LoginPageState extends State<LoginPage>
                 showDialog<void>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    title: const Text(
+                    backgroundColor: ctx.surface,
+                    shape: ctx.cardShape(radius: 20),
+                    title: Text(
                       'Lupa Kata Sandi?',
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
+                        color: ctx.textPrimary,
                       ),
                     ),
-                    content: const Text(
+                    content: Text(
                       'Hubungi administrator server Vesper Anda atau buka halaman reset kata sandi pada portal web Vesper untuk mengatur ulang akses akun.',
                       style: TextStyle(
                         fontSize: 13.5,
-                        color: AppColors.textSecondary,
+                        color: ctx.textSecondary,
                         height: 1.45,
                       ),
                     ),
@@ -436,7 +447,7 @@ class _LoginPageState extends State<LoginPage>
                 );
               },
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.primary,
+                foregroundColor: context.brandColor,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -454,21 +465,21 @@ class _LoginPageState extends State<LoginPage>
         ElevatedButton(
           onPressed: _isLoading ? null : () => _handleLogin(),
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+            backgroundColor: context.brandColor,
+            foregroundColor: context.onBrand,
             padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
-            elevation: 2,
+            elevation: context.isDark ? 0 : 2,
           ),
           child: _isLoading
-              ? const SizedBox(
+              ? SizedBox(
                   height: 20,
                   width: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    valueColor: AlwaysStoppedAnimation<Color>(context.onBrand),
                   ),
                 )
               : const Row(
@@ -549,7 +560,7 @@ class _LoginPageState extends State<LoginPage>
                 _regObscurePassword
                     ? Icons.visibility_outlined
                     : Icons.visibility_off_outlined,
-                color: AppColors.textSecondary,
+                color: context.textSecondary,
                 size: 20,
               ),
               onPressed: () {
@@ -562,21 +573,22 @@ class _LoginPageState extends State<LoginPage>
           ElevatedButton(
             onPressed: _isLoading ? null : _handleRegister,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
+              backgroundColor: context.brandColor,
+              foregroundColor: context.onBrand,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
-              elevation: 2,
+              elevation: context.isDark ? 0 : 2,
             ),
             child: _isLoading
-                ? const SizedBox(
+                ? SizedBox(
                     height: 20,
                     width: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(context.onBrand),
                     ),
                   )
                 : const Row(
@@ -621,10 +633,10 @@ class _LoginPageState extends State<LoginPage>
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: context.textPrimary,
           ),
         ),
         const SizedBox(height: 6),
@@ -638,39 +650,39 @@ class _LoginPageState extends State<LoginPage>
           obscureText: obscureText,
           onChanged: onChanged,
           onSubmitted: onSubmitted,
-          style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+          style: TextStyle(fontSize: 14, color: context.textPrimary),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(
-              color: AppColors.textMuted,
+            hintStyle: TextStyle(
+              color: context.textMuted,
               fontSize: 13,
             ),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: context.surface,
             prefixIcon: Icon(
               icon,
-              color: hasError ? AppColors.expense : AppColors.textSecondary,
+              color: hasError ? context.expenseColor : context.textSecondary,
               size: 20,
             ),
             suffixIcon: suffixIcon,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide(
-                color: hasError ? AppColors.expense : AppColors.border,
+                color: hasError ? context.expenseColor : context.borderColor,
                 width: hasError ? 1.4 : 1,
               ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide(
-                color: hasError ? AppColors.expense : AppColors.border,
+                color: hasError ? context.expenseColor : context.borderColor,
                 width: hasError ? 1.4 : 1,
               ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide(
-                color: hasError ? AppColors.expense : AppColors.primary,
+                color: hasError ? context.expenseColor : context.brandColor,
                 width: 1.6,
               ),
             ),
@@ -686,10 +698,10 @@ class _LoginPageState extends State<LoginPage>
             padding: const EdgeInsets.only(left: 4),
             child: Text(
               errorText,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
-                color: AppColors.expense,
+                color: context.expenseColor,
               ),
             ),
           ),

@@ -8,6 +8,7 @@ import '../../features/offline/widgets/offline_mode_sheet.dart';
 import '../../features/settings/pages/edit_profile_page.dart';
 import '../app_state.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme_ext.dart';
 
 class AppHeader extends StatelessWidget {
   final VoidCallback? onHouseholdTap;
@@ -34,7 +35,7 @@ class AppHeader extends StatelessWidget {
         : 'Pengguna';
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: const EdgeInsets.fromLTRB(20, 12, 16, 10),
       child: SizedBox(
         width: double.infinity,
         child: Wrap(
@@ -43,11 +44,10 @@ class AppHeader extends StatelessWidget {
           spacing: 12,
           runSpacing: 8,
           children: [
-            // Left: Avatar (Profile) + Greeting + Household Selector
+            // Left: Avatar (Profile) + Greeting + Active Group
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Avatar with Gradient & Subtle Ring → Opens Profile
                 Tooltip(
                   message: 'Profil saya',
                   child: Material(
@@ -75,17 +75,16 @@ class AppHeader extends StatelessWidget {
                           gradient: const LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [AppColors.primaryLight, AppColors.primary],
-                          ),
-                          border: Border.all(
-                            color: AppColors.accent.withValues(alpha: 0.35),
-                            width: 1.5,
+                            colors: [
+                              AppColors.primaryLight,
+                              AppColors.primaryDark,
+                            ],
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.18),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
+                              color: AppColors.primary.withValues(alpha: 0.24),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
                             ),
                           ],
                         ),
@@ -93,10 +92,10 @@ class AppHeader extends StatelessWidget {
                           child: Text(
                             initials,
                             style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
                               color: Colors.white,
-                              letterSpacing: 0.5,
+                              letterSpacing: 0.4,
                             ),
                           ),
                         ),
@@ -104,9 +103,9 @@ class AppHeader extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
 
-                // Greeting & Household Dropdown
+                // Greeting & Household Switcher
                 Flexible(
                   child: InkWell(
                     onTap: onHouseholdTap,
@@ -122,9 +121,9 @@ class AppHeader extends StatelessWidget {
                         children: [
                           Text(
                             'Halo, $greetingName',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textMuted,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: context.textMuted,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -135,19 +134,19 @@ class AppHeader extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   state.household.name,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
-                                    letterSpacing: -0.2,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: context.textPrimary,
+                                    letterSpacing: -0.3,
                                   ),
                                 ),
                               ),
                               const SizedBox(width: 3),
-                              const Icon(
+                              Icon(
                                 Icons.keyboard_arrow_down_rounded,
                                 size: 18,
-                                color: AppColors.textSecondary,
+                                color: context.textSecondary,
                               ),
                             ],
                           ),
@@ -159,7 +158,7 @@ class AppHeader extends StatelessWidget {
               ],
             ),
 
-            // Right: Status Badge (only when Offline / Syncing / Pending / Error) + Notification Bell
+            // Right: Status Pill (only when Offline / Syncing / Pending / Error) + Elevated Bell
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -177,18 +176,12 @@ class AppHeader extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
                         height: 36,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 11),
                         decoration: BoxDecoration(
                           color: state.isOfflineMode || state.dataError != null
-                              ? AppColors.warningLight
-                              : AppColors.accentLight.withValues(alpha: 0.85),
+                              ? context.warningBg
+                              : context.brandSoftBg,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: state.isOfflineMode ||
-                                    state.dataError != null
-                                ? AppColors.warning.withValues(alpha: 0.35)
-                                : AppColors.accent.withValues(alpha: 0.3),
-                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -198,10 +191,11 @@ class AppHeader extends StatelessWidget {
                               height: 7,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: state.isOfflineMode ||
+                                color:
+                                    state.isOfflineMode ||
                                         state.dataError != null
-                                    ? AppColors.warning
-                                    : AppColors.accentDark,
+                                    ? context.warningColor
+                                    : context.brandSoftFg,
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -216,10 +210,11 @@ class AppHeader extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: state.isOfflineMode ||
+                                color:
+                                    state.isOfflineMode ||
                                         state.dataError != null
-                                    ? AppColors.warning
-                                    : AppColors.accentDark,
+                                    ? context.warningColor
+                                    : context.brandSoftFg,
                               ),
                             ),
                           ],
@@ -227,36 +222,34 @@ class AppHeader extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                 ],
 
-                // Notification Bell (with unread badge)
+                // Elevated Circular Notification Bell
                 IconButton(
                   tooltip: 'Notifikasi',
-                  onPressed: () => NotificationsSheet.show(context),
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    NotificationsSheet.show(context);
+                  },
                   icon: Container(
-                    width: 38,
-                    height: 38,
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
+                      color: context.surface,
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppColors.border.withValues(alpha: 0.8),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.03),
-                          blurRadius: 4,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
+                      border: context.isDark
+                          ? Border.all(color: context.borderColor)
+                          : null,
+                      boxShadow: context.softCardShadow,
                     ),
                     child: Stack(
                       alignment: Alignment.center,
                       clipBehavior: Clip.none,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.notifications_none_rounded,
-                          color: AppColors.textPrimary,
+                          color: context.textPrimary,
                           size: 20,
                         ),
                         if (state.unreadNotificationCount > 0)
@@ -264,11 +257,15 @@ class AppHeader extends StatelessWidget {
                             right: 9,
                             top: 8,
                             child: Container(
-                              width: 7,
-                              height: 7,
-                              decoration: const BoxDecoration(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
                                 color: AppColors.expense,
                                 shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: context.surface,
+                                  width: 1.5,
+                                ),
                               ),
                             ),
                           ),

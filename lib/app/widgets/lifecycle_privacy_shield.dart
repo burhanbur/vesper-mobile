@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_theme_ext.dart';
 
 /// Conceals application content while inactive. Not an authentication lock.
 class LifecyclePrivacyShield extends StatefulWidget {
@@ -51,15 +52,21 @@ class _LifecyclePrivacyShieldState extends State<LifecyclePrivacyShield>
       if (_concealed)
         Positioned.fill(
           child: DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF07211C),
-                  AppColors.primaryDark,
-                  AppColors.primary,
-                ],
+                colors: context.isDark
+                    ? const [
+                        Color(0xFF050A0E),
+                        Color(0xFF081B18),
+                        AppColors.primaryDark,
+                      ]
+                    : const [
+                        Color(0xFF07211C),
+                        AppColors.primaryDark,
+                        AppColors.primary,
+                      ],
               ),
             ),
             child: Center(
