@@ -650,9 +650,19 @@ class BillsRepository {
         'transfer_id': null,
       };
       if (feeMinor > BigInt.zero && feeLedger != null) {
-        final feeCat = categories('EXPENSE')
-            .where((c) => c['name'] == 'Biaya Admin')
-            .firstOrNull;
+        final adminMatches =
+            categories('EXPENSE')
+                .where(
+                  (c) => '${c['name'] ?? ''}'.trim().toLowerCase() == 'admin',
+                )
+                .toList()
+              ..sort((a, b) {
+                final aExact = '${a['name'] ?? ''}'.trim() == 'Admin' ? 0 : 1;
+                final bExact = '${b['name'] ?? ''}'.trim() == 'Admin' ? 0 : 1;
+                if (aExact != bExact) return aExact.compareTo(bExact);
+                return '${a['id']}'.compareTo('${b['id']}');
+              });
+        final feeCat = adminMatches.firstOrNull;
         changes['transactions:$feeLedger'] = {
           'id': feeLedger,
           'account_id': account['id'],

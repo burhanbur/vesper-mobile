@@ -1480,18 +1480,25 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     final matches =
         repo
             .rows('categories')
-            .where((row) => valid(row) && row['name'] == 'Biaya Admin')
+            .where(
+              (row) =>
+                  valid(row) &&
+                  '${row['name'] ?? ''}'.trim().toLowerCase() == 'admin',
+            )
             .toList()
-          ..sort(
-            (a, b) => (a['id'] as String).compareTo(b['id'] as String),
-          );
+          ..sort((a, b) {
+            final aExact = '${a['name'] ?? ''}'.trim() == 'Admin' ? 0 : 1;
+            final bExact = '${b['name'] ?? ''}'.trim() == 'Admin' ? 0 : 1;
+            if (aExact != bExact) return aExact.compareTo(bExact);
+            return (a['id'] as String).compareTo(b['id'] as String);
+          });
     if (matches.isNotEmpty) {
       return matches.first['id'] as String;
     }
     return repo.mutate('categories', 'CREATE', {
-      'name': 'Biaya Admin',
+      'name': 'Admin',
       'type': 'EXPENSE',
-      'icon': 'receipt',
+      'icon': 'receipt_long',
       'color': '#64748B',
     });
   }

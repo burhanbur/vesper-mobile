@@ -237,6 +237,13 @@ void main() {
           'amount': '100000.00',
           'admin_fee': '2500.00',
         };
+        source.entities['categories']['cat_admin'] = {
+          'id': 'cat_admin',
+          'user_id': 'owner',
+          'name': 'Admin',
+          'type': 'EXPENSE',
+          'version': '1',
+        };
         final acc = source.row('accounts', cashId)!;
         source.entities['accounts'][cashId] = {
           ...acc,
@@ -292,12 +299,12 @@ void main() {
 
       // 500,000 - 100,000 - 2,500 = 397,500
       expect(source.row('accounts', cashId)!['balance'], '397500.00');
-      expect(
-        source
-            .rows('transactions')
-            .where((t) => t['description'] == 'Biaya admin: Rent'),
-        hasLength(1),
-      );
+      final feeTxs = source
+          .rows('transactions')
+          .where((t) => t['description'] == 'Biaya admin: Rent')
+          .toList();
+      expect(feeTxs, hasLength(1));
+      expect(feeTxs.single['category_id'], 'cat_admin');
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },

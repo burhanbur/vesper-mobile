@@ -347,18 +347,109 @@ void main() {
       expect(state.getAccountById('acc_1')!.balance, 47500);
       expect(state.getAccountById('acc_2')!.balance, 70000);
 
-      // 2 transfer legs + 1 expense transaction for Biaya Admin
+      // 2 transfer legs + 1 expense transaction using Admin category
       expect(state.transactions, hasLength(3));
       final feeTx = state.transactions.singleWhere(
         (t) => t.type == TransactionType.expense,
       );
       expect(feeTx.amount, 2500);
       expect(feeTx.accountId, 'acc_1');
-      expect(feeTx.categoryName, 'Biaya Admin');
+      expect(feeTx.categoryName, 'Admin');
+      expect(
+        state.categories.where((c) => c.name == 'Biaya Admin'),
+        isEmpty,
+      );
 
       // Outbox should contain transfer + category + expense transaction
       final outboxTypes = repo.outbox.map((e) => (e as Map)['entity_type']);
       expect(outboxTypes, containsAll(['transfers', 'categories', 'transactions']));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'AddTransactionModal reuses existing Admin category for admin fee without creating Biaya Admin',
+    (tester) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final store = LocalStore(sqlite3.openInMemory());
+      final repo = FinanceRepository(_LocalClient(), store, 'user');
+      repo.atomic(() {
+        repo.entities['accounts'] = {
+          'acc_1': {
+            'id': 'acc_1',
+            'name': 'Mandiri',
+            'user_id': 'user',
+            'currency': 'IDR',
+            'balance': '100000.00',
+            'version': '1',
+          },
+          'acc_2': {
+            'id': 'acc_2',
+            'name': 'BCA',
+            'user_id': 'user',
+            'currency': 'IDR',
+            'balance': '20000.00',
+            'version': '1',
+          },
+        };
+        repo.entities['categories'] = {
+          'cat_admin': {
+            'id': 'cat_admin',
+            'name': 'Admin',
+            'type': 'EXPENSE',
+            'user_id': 'user',
+          },
+        };
+      });
+
+      final state = AppState(repository: repo)..currentUserId = 'user';
+      state.toggleOfflineMode();
+      addTearDown(state.dispose);
+      addTearDown(store.close);
+
+      await tester.pumpWidget(
+        AppStateScope(
+          state: state,
+          child: MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => AddTransactionModal.show(context),
+                  child: const Text('Buka Modal'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Buka Modal'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Transfer'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).first, '50000');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(ActionChip, 'Rp 2.500'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('transaction_save_button')));
+      await tester.pumpAndSettle();
+
+      final feeTx = state.transactions.singleWhere(
+        (t) => t.type == TransactionType.expense,
+      );
+      expect(feeTx.categoryId, 'cat_admin');
+      expect(feeTx.categoryName, 'Admin');
+      expect(state.categories.map((c) => c.name), ['Admin']);
+      final outboxTypes = repo.outbox.map((e) => (e as Map)['entity_type']);
+      expect(outboxTypes, isNot(contains('categories')));
       expect(tester.takeException(), isNull);
     },
   );
@@ -467,7 +558,7 @@ void main() {
       // Balance: 200,000 - 100,000 - 2,500 = 97,500
       expect(state.getAccountById('acc_1')!.balance, 97500);
 
-      // 2 expense transactions: primary 'Tagihan' (100,000) + 'Biaya Admin' (2,500)
+      // 2 expense transactions: primary 'Tagihan' (100,000) + 'Admin' (2,500)
       expect(state.transactions, hasLength(2));
       final primaryTx = state.transactions.singleWhere(
         (t) => t.categoryName == 'Tagihan',
@@ -476,12 +567,16 @@ void main() {
       expect(primaryTx.note, 'Bayar listrik');
 
       final feeTx = state.transactions.singleWhere(
-        (t) => t.categoryName == 'Biaya Admin',
+        (t) => t.categoryName == 'Admin',
       );
       expect(feeTx.type, TransactionType.expense);
       expect(feeTx.amount, 2500);
       expect(feeTx.accountId, 'acc_1');
       expect(feeTx.note, 'Biaya admin: Bayar listrik');
+      expect(
+        state.categories.where((c) => c.name == 'Biaya Admin'),
+        isEmpty,
+      );
 
       // Outbox should contain category + 2 expense transactions
       final outboxTypes = repo.outbox
